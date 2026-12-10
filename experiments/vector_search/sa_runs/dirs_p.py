@@ -8,7 +8,7 @@ from .dirs_m import CTiers
 from .dirs_k import counts
 from qvs.sa import topk, tier_assign, empirical_propensity
 
-CAL = "item_unbiased"
+CAL = "val"            # calibration chosen on Q_val among VAL_CANDS (round-1: no single choice wins on both datasets)
 
 
 def err_sq(T, b):

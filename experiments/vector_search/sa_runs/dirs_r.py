@@ -54,7 +54,7 @@ def r02(C):
         T = CTiers(C, base, (B, B + 1)); rng = np.random.default_rng(C.seed)
         for r in (4, 16):
             frac = min(1.0, 32 * r / C.d); bits = tier_assign(rng.random(C.n), C.n, (B, B + 1, frac))
-            C.row(base=base, B=B, r=r, variant="same_bits_as_extra_code", bits_per_dim=float(bits.mean()), **T.eval(bits, "item_unbiased"))
+            C.row(base=base, B=B, r=r, variant="same_bits_as_extra_code", bits_per_dim=float(bits.mean()), **T.eval(bits, "val"))
 
 
 @D("R03", "what explains propensity? Spearman of empirical propensity with <mq, x>, |x|, x' Sq x, and the analytic propensity")
@@ -76,7 +76,7 @@ def r04(C):
                    ("empirical", emp(C))):
         for pl in ((1, 3, 0.5), (1, 2, 0.5)):
             bits = tier_assign(sc, C.n, pl)
-            for cal in ("none", "item_unbiased"): C.row(score=nm, plan=str(pl), cal=cal, **T.eval(bits, cal))
+            for cal in ("none", "item_unbiased", "val"): C.row(score=nm, plan=str(pl), cal=cal, **T.eval(bits, cal))
     C.row(score="uniform2", **T.eval(np.full(C.n, 2, np.int8)))
 
 
@@ -103,7 +103,7 @@ def r06(C):
                 T.Yh[b] = np.c_[Yc[b].astype(F32) * f[:, None], ex]; T.Qm[b] = np.c_[Qc[b], add]
             C.row(base=base, variant="channel+tiers", cal=cal, **T.eval(bits, "none"))
         T2 = CTiers(C, base, (1, 3))
-        for cal in ("none", "item_unbiased"): C.row(base=base, variant="tiers", cal=cal, **T2.eval(bits, cal))
+        for cal in ("none", "item_unbiased", "val"): C.row(base=base, variant="tiers", cal=cal, **T2.eval(bits, cal))
         C.row(base=base, variant="channel_uniform2", **channel_eval(C, base, 2, Pm))
 
 

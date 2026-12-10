@@ -10,14 +10,14 @@ from .dirs_g import subctx
 from .dirs_h import kmeans_w, assign_pq
 from qvs.sa import topk, tier_assign, recall_rows
 
-CAL = "item_unbiased"; F32 = np.float32
+CAL = "val"; F32 = np.float32
 
 
 def compare(C, T, bits, rows=None, gt=None, **kw):
     """recall@10 of uniform 2 / tiers / tiers+cal on the given Qall rows (default: all test rows)."""
     rows = np.arange(C.nv, len(C.Qall)) if rows is None else rows; gt = C.gt if gt is None else gt
     r = lambda b, cal: float(recall_rows(T.topk(b, cal, rows=rows), gt, 10).mean() / 10)
-    C.row(**kw, nq=len(rows), uniform2=r(np.full(C.n, 2, np.int8), "none"), tiers=r(bits, "none"), tiers_cal=r(bits, CAL))
+    C.row(**kw, nq=len(rows), uniform2=r(np.full(C.n, 2, np.int8), "none"), tiers=r(bits, "none"), tiers_cal=r(bits, CAL), cal_chosen=T.choose_cal(bits) if CAL == "val" else CAL)
 
 
 @D("T01", "drift: propensity from half of 16 query clusters; test on test queries of the held-out clusters vs of the seen clusters")

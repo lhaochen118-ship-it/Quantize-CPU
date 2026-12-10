@@ -24,7 +24,7 @@ def kstar(C, base, levels):
     return {b: (choose_kappa(C, base, b)[0] if not base.startswith("iso") else 1.0) for b in levels}
 
 
-def val_pick(C, T, p, budget, cals=("none", "item_unbiased")):
+def val_pick(C, T, p, budget, cals=("none", "val")):
     """All plans within the budget x calibrations; the one with the best r10_val (ties -> uniform, then 'none')."""
     res = []
     for pl in PLANS[budget]:
@@ -53,7 +53,7 @@ def s02(C):
         for kn, kap in (("1", None), ("star", ks)):
             T = CTiers(C, base, (1, 2, 3), kappa=kap)
             for tn, bits in (("uniform", u), ("tiers", bt)):
-                for cal in ("none", "item_unbiased"): C.row(base=base, kappa=kn, tiers=tn, cal=cal, **T.eval(bits, cal))
+                for cal in ("none", "item_unbiased", "val"): C.row(base=base, kappa=kn, tiers=tn, cal=cal, **T.eval(bits, cal))
 
 
 @D("S03", "matched-bit baselines vs stack v2 at 1 / 2 bits: PQ (rand rot), LVQ (rot), ext-RaBitQ-like, iso + factor")
@@ -68,7 +68,7 @@ def s03(C):
         m, _ = C.eval_enc(L, Yh); C.row(method="ext_rabitq_like", B=B, **m); del Yh
         T = CTiers(C, "iso_identity", (B,)); C.row(method="iso+factor", B=B, **T.eval(np.full(C.n, B, np.int8), "item_unbiased"))
         Tj = CTiers(C, "joint_qaware", (B,), kappa=kstar(C, "joint_qaware", (B,)))
-        for cal in ("none", "item_unbiased"): C.row(method=f"joint_kstar_{cal}", B=B, **Tj.eval(np.full(C.n, B, np.int8), cal))
+        for cal in ("none", "item_unbiased", "item_ls"): C.row(method=f"joint_kstar_{cal}", B=B, **Tj.eval(np.full(C.n, B, np.int8), cal))
 
 
 @D("S04", "seeds: stack v2 val-chosen config at 2 bits under 3 rotation seeds (spread of test recall and of the chosen config)")
@@ -97,7 +97,7 @@ def s06(C):
     p = emp(C)
     for base in ("joint_qaware", "iso_identity"):
         T = CTiers(C, base, (1, 2), kappa=kstar(C, base, (1, 2)))
-        for cal in ("none", "item_unbiased"):
+        for cal in ("none", "item_unbiased", "val"):
             C.row(base=base, avgbits=1.0, plan="uniform1", cal=cal, **T.eval(np.full(C.n, 1, np.int8), cal))
             b = tier_assign(p, C.n, (1, 2, 0.25)); C.row(base=base, avgbits=float(b.mean()), plan="(1,2,0.25)", cal=cal, **T.eval(b, cal))
 
@@ -115,12 +115,12 @@ def s07(C):
     C.row(variant="tiers_topk_vs_uniform1_topk_time_ratio", ratio=tt / max(tu, 1e-9), note="float16 decoded scan; packed-code kernels not measured")
 
 
-@D("S08", "per-tier kappa + calibration: (kappa_lo, kappa_hi) grid chosen on Q_val with item_unbiased, joint basis, 1/3 tiers")
+@D("S08", "per-tier kappa + calibration: (kappa_lo, kappa_hi) grid chosen on Q_val with val-chosen calibration, joint basis, 1/3 tiers")
 def s08(C):
     p = emp(C); bits = tier_assign(p, C.n, (1, 3, 0.5)); res = []
     for klo in (1.0, 1.25, 1.5, 2.0):
         for khi in (1.0, 1.25, 1.5):
-            T = CTiers(C, "joint_qaware", (1, 3), kappa={1: klo, 3: khi}); m = T.eval(bits, "item_unbiased"); res.append((klo, khi, m))
+            T = CTiers(C, "joint_qaware", (1, 3), kappa={1: klo, 3: khi}); m = T.eval(bits, "val"); res.append((klo, khi, m))
             C.row(k_lo=klo, k_hi=khi, **m)
     b = max(res, key=lambda r: (round(r[2]["r10_val"], 6), r[0] == 1.0 and r[1] == 1.0))
     C.row(summary="val_choice", k_lo=b[0], k_hi=b[1], r10=b[2]["r10"], best_test=max(r[2]["r10"] for r in res))
@@ -134,7 +134,7 @@ def s09(C):
     p = emp(C); bits = tier_assign(p, C.n, (1, 3, 0.5)); cs = (C.Qall @ Cn.T)                      # exact centroid term
     for base in ("iso_identity", "joint_qaware"):
         T = CTiers(S, base, (1, 2, 3))
-        for nm, bb, cal in (("uniform2", np.full(C.n, 2, np.int8), "none"), ("tiers", bits, "none"), ("tiers_cal", bits, "item_unbiased")):
+        for nm, bb, cal in (("uniform2", np.full(C.n, 2, np.int8), "none"), ("tiers", bits, "none"), ("tiers_ls", bits, "item_ls"), ("tiers_unb", bits, "item_unbiased")):
             I = ivf_topk(T, bb, cal, cs, a); C.row(base=base, config=nm, **C.evaluate(I))
 
 
@@ -158,6 +158,6 @@ def s10(C):
     from .dirs_r import qdirs, channel_eval
     Pm = qdirs(C, "mean"); p = emp(C); bits = tier_assign(p, C.n, (1, 3, 0.5))
     T = CTiers(C, "joint_qaware", (1, 2, 3)); C.row(variant="joint_uniform2", **T.eval(np.full(C.n, 2, np.int8)))
-    C.row(variant="joint_tiers_cal", **T.eval(bits, "item_unbiased"))
+    C.row(variant="joint_tiers_cal", **T.eval(bits, "val"))
     C.row(variant="joint_uniform2+channel", **channel_eval(C, "joint_qaware", 2, Pm))
     C.row(variant="joint_uniform2+channel+factor", **channel_eval(C, "joint_qaware", 2, Pm, cal="item_unbiased"))

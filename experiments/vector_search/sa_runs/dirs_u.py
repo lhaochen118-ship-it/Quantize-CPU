@@ -7,7 +7,7 @@ from .dirs_m import CTiers
 from .dirs_g import subctx
 from qvs.sa import tier_assign, recall_rows, topk
 
-CAL = "item_unbiased"; F32 = np.float32
+CAL = "val"; F32 = np.float32
 
 
 def core_rows(C, S, **kw):

@@ -9,14 +9,15 @@ import hashlib
 from qvs.sa import topk, gather_scores, tier_assign, recall_rows
 
 F32 = np.float32
-CALS = ("none", "tier_ls", "tier_unbiased", "item_unbiased", "item_ls", "affine")
+CALS = ("none", "tier_ls", "tier_unbiased", "item_unbiased", "item_ls", "affine", "val")
+VAL_CANDS = ("none", "tier_ls", "item_ls", "item_unbiased", "affine")   # "val": the one with the best recall on Q_val
 
 
 class CTiers:
     """Per bit level b: encoder e_b (same base, same rotation seed), decoded codes, and per-item statistics
     ip = <y, yhat>, n2 = |yhat|^2, y2 = |y|^2 (y = e_b.transform(x)), from which every calibration is formed."""
     def __init__(self, C, base="iso_identity", levels=(1, 3), kappa=None):
-        self.C = C; self.e, self.Yh, self.st = {}, {}, {}
+        self.C = C; self.base = base; self.e, self.Yh, self.st = {}, {}, {}
         for b in levels:
             k = (kappa or {}).get(b, 1.0); e = C.enc(base, b, k); self.e[b] = e
             Yh = np.empty((C.n, C.d), np.float16); ip = np.empty(C.n); n2 = np.empty(C.n); y2 = np.empty(C.n)
@@ -37,9 +38,9 @@ class CTiers:
         raise ValueError(cal)
 
     def fit_affine(self, bits, nq=2000, L=100):
-        self.aff = {}; self.affkey = hashlib.md5(np.ascontiguousarray(bits).tobytes()).hexdigest()
         """Per tier b: regress the exact score on the estimated one over (calibration query, candidate) pairs, where
-        candidates are each query's top-L items of tier b (Q_cal only: no val/test labels)."""
+        candidates are each query's top-L items of tier b (Q_cal only: no val/test labels). This is E[s | s_hat]."""
+        self.aff = {}; self.affkey = hashlib.md5(np.ascontiguousarray(bits).tobytes()).hexdigest()
         C = self.C; Q = C.Qc[:nq]
         for b in np.unique(bits):
             idx = np.nonzero(bits == b)[0]; e = self.e[b]
@@ -48,8 +49,21 @@ class CTiers:
             A = np.c_[V.ravel(), np.ones(V.size)]; coef, *_ = np.linalg.lstsq(A, S.ravel(), rcond=None)
             self.aff[int(b)] = (float(coef[0]), float(coef[1]))
 
+    def choose_cal(self, bits):
+        """Calibration chosen on Q_val only (recall@10 of the val rows vs the val GT); ties -> earlier in VAL_CANDS."""
+        key = hashlib.md5(np.ascontiguousarray(bits).tobytes()).hexdigest(); self._calc = getattr(self, "_calc", {})
+        if key not in self._calc:
+            rows = np.arange(self.C.nv); best = None
+            for cal in VAL_CANDS:
+                r = float(recall_rows(self.topk(bits, cal, rows=rows), self.C.gv, 10).mean())
+                if best is None or r > best[1] + 1e-9: best = (cal, r)
+            self._calc[key] = best[0]
+            self.C.row(diag="cal_choice", base=self.base, avgbits=float(np.mean(bits)), cal_chosen=best[0], val_r10=best[1] / 10)
+        return self._calc[key]
+
     def topk(self, bits, cal="none", rows=None, K=100, optimism=0.0):
         Is, Vs = [], []
+        if cal == "val": cal = self.choose_cal(bits)
         if cal == "affine" and self.affkey != hashlib.md5(np.ascontiguousarray(bits).tobytes()).hexdigest(): self.fit_affine(bits)
         for b in np.unique(bits):
             idx = np.nonzero(bits == b)[0]; f = self.factor(b, cal, idx).astype(F32)
@@ -64,7 +78,9 @@ class CTiers:
         return np.take_along_axis(I, np.argsort(-V, 1)[:, :K], 1)
 
     def eval(self, bits, cal="none", **kw):
-        return self.C.evaluate(self.topk(bits, cal, **kw))
+        m = self.C.evaluate(self.topk(bits, cal, **kw))
+        if cal == "val": m["cal_chosen"] = self.choose_cal(bits)
+        return m
 
     def set_noise(self):
         """Per-tier RMS coordinate error |y - yhat| / sqrt(d) (for the optimism term)."""

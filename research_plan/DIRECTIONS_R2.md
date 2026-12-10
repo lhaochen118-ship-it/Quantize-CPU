@@ -9,6 +9,7 @@ python -m experiments.vector_search.sa_runs.directions --data msm --dir M01 --se
 ## Giao thức (giữ nguyên vòng 1)
 
 - Q_cal = learn[:90k], Q_val = learn[90k:91k] (mọi lựa chọn), Q_test = test[:2000] (chỉ báo cáo).
+- Calibration giữa các tier (cập nhật trước wave đầy đủ): vòng 1 cho thấy dấu ngược nhau giữa dataset (I04: item_unbiased cứu tier trên DBpedia nhưng phá tier trên T2I, LS thì ngược lại). Vì vậy mọi nhánh "đã hiệu chuẩn" dùng chế độ `val`: chọn một trong none / tier_ls / item_ls / item_unbiased / affine theo recall@10 trên Q_val, rồi báo cáo trên Q_test. Lựa chọn được ghi vào dòng `diag=cal_choice` (và cột `cal_chosen`).
 - Hàng có `oracle=1` dùng nhãn Q_test, chỉ là cận trên hoặc chẩn đoán, không dùng để chọn.
 - Dữ liệu: T2I-1M (d=200), DBpedia-1536 (300k item, GT tính lại), **mới:** MSMARCO-e5small-1M (d=384, `nhatlong1103/msmarco-e5small-1m`, GT chính xác) làm bộ dữ liệu thật thứ ba để kiểm tra tái lập.
 - Bộ nhớ được tính đủ: mỗi float phụ = 32 bit/item.

@@ -170,7 +170,8 @@ def a09(C):
         s_true = gather_scores(Qa, C.X, I)
         for eps_rel in (0.0, 0.1, 0.5):
             eps = eps_rel * r["sb"][:, None]
-            ok = (s_true >= Vex[:, 9, None] - eps).sum(1)
+            tol = 1e-5 * np.abs(Vex[:, 9, None]) + 1e-6           # matmul vs einsum rounding: an exact neighbour must count at eps = 0
+            ok = (s_true >= Vex[:, 9, None] - eps - tol).sum(1)
             C.row(method=r["method"], B=r["B"], eps_over_sigma_b=eps_rel, tie_aware_recall=float(np.mean(np.minimum(ok, 10) / 10)),
                   strict_recall=float(r["act"][10].mean()))
 

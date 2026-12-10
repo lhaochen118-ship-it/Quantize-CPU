@@ -72,7 +72,7 @@ def k04(C):
         p = emp(S, 30000); T = CTiers(S, "iso_identity", (1, 2, 3)); bits = tier_assign(p, S.n, (1, 3, 0.5))
         h = counts(S, S.Qc[:5000], 10)
         C.row(t=t, gini_N10=gini(h), skew_N10=float(skew(h)), uniform2=T.eval(np.full(S.n, 2, np.int8))["r10"],
-              tiers_none=T.eval(bits)["r10"], tiers_cal=T.eval(bits, "item_unbiased")["r10"], tiers_aff=T.eval(bits, "affine")["r10"])
+              tiers_none=T.eval(bits)["r10"], tiers_unb=T.eval(bits, "item_unbiased")["r10"], tiers_aff=T.eval(bits, "affine")["r10"], tiers_val=T.eval(bits, "val")["r10"])
 
 
 @D("K05", "safe BTQ: choose {uniform, tier plans} x {none, calibrated} on Q_val only; report the chosen test recall vs uniform")
@@ -80,9 +80,9 @@ def k05(C):
     p = emp(C)
     for base in ("iso_identity", "joint_qaware"):
         T = CTiers(C, base, (1, 2, 3, 4)); u2 = np.full(C.n, 2, np.int8)
-        cands = [("uniform2", "none", u2), ("uniform2", "item_unbiased", u2)]
+        cands = [("uniform2", "none", u2), ("uniform2", "item_unbiased", u2), ("uniform2", "item_ls", u2)]
         for pl in ((1, 3, 0.5), (1, 4, 1 / 3), (1, 2, 0.5)):
-            cands += [(str(pl), cal, tier_assign(p, C.n, pl)) for cal in ("none", "item_unbiased", "affine")]
+            cands += [(str(pl), cal, tier_assign(p, C.n, pl)) for cal in ("none", "item_unbiased", "item_ls", "affine")]
         res = [(nm, cal, T.eval(b, cal)) for nm, cal, b in cands if b.mean() <= 2.0 + 1e-6]
         for nm, cal, m in res: C.row(base=base, plan=nm, cal=cal, **m)
         best = max(res, key=lambda r: (round(r[2]["r10_val"], 6), r[0] == "uniform2"))
@@ -103,7 +103,7 @@ def k06(C):
     for nm, p in srcs.items():
         bits = tier_assign(p, C.n, (1, 3, 0.5))
         C.row(score=nm, spearman_vs_learn=float(spearmanr(p, srcs["learn"])[0]), spearman_vs_test_oracle=float(spearmanr(p, o)[0]),
-              cal="item_unbiased", **T.eval(bits, "item_unbiased"))
+              cal="val", **T.eval(bits, "val"))
 
 
 @D("K07", "learn -> test shift: propensity from test-query half A (queries only, no labels) evaluated on half B vs from learn")
@@ -116,14 +116,14 @@ def k07(C):
     C.row(score="uniform2", r10_half_B=r10(np.full(C.n, 2, np.int8), "none"))
     for nm, p in (("test_half_A", pA), ("learn_same_size", pL), ("learn_90k", pL90)):
         bits = tier_assign(p, C.n, (1, 3, 0.5))
-        C.row(score=nm, nq=len(A) if nm != "learn_90k" else 90000, r10_half_B_none=r10(bits, "none"), r10_half_B_cal=r10(bits, "item_unbiased"))
+        C.row(score=nm, nq=len(A) if nm != "learn_90k" else 90000, r10_half_B_none=r10(bits, "none"), r10_half_B_cal=r10(bits, "val"))
 
 
 @D("K08", "who loses under tiers: per-query recall change (tiers+cal vs uniform 2) vs query propensity mass of its true top-10")
 def k08(C):
     p = emp(C); T = CTiers(C, "iso_identity", (1, 2, 3)); bits = tier_assign(p, C.n, (1, 3, 0.5))
     from qvs.sa import recall_rows as rr
-    u = rr(T.topk(np.full(C.n, 2, np.int8))[C.nv:], C.gt, 10); t = rr(T.topk(bits, "item_unbiased")[C.nv:], C.gt, 10)
+    u = rr(T.topk(np.full(C.n, 2, np.int8))[C.nv:], C.gt, 10); t = rr(T.topk(bits, "val")[C.nv:], C.gt, 10)
     hi = (bits[C.gt[:, :10]] == 3).mean(1); d = (t - u) / 10
     for lo, up in ((0, .2), (.2, .4), (.4, .6), (.6, .8), (.8, 1.01)):
         s = (hi >= lo) & (hi < up)
@@ -142,8 +142,8 @@ def k09(C):
         I, _ = topk(np.asarray(Cn, np.float32), C.X, 100)
         p = np.bincount(I.ravel(), weights=np.repeat(w, 100), minlength=C.n) + 1e-9 * np.arange(C.n)[::-1] / C.n
         bits = tier_assign(p, C.n, (1, 3, 0.5))
-        C.row(centroids=m, spearman_vs_90k=float(spearmanr(p, ref)[0]), **T.eval(bits, "item_unbiased"))
-    C.row(centroids=0, source="90k_raw", **T.eval(tier_assign(ref, C.n, (1, 3, 0.5)), "item_unbiased"))
+        C.row(centroids=m, spearman_vs_90k=float(spearmanr(p, ref)[0]), **T.eval(bits, "val"))
+    C.row(centroids=0, source="90k_raw", **T.eval(tier_assign(ref, C.n, (1, 3, 0.5)), "val"))
 
 
 @D("K10", "hi-tier stability: Jaccard of hi-tier sets from disjoint calibration halves at f = 0.05 / 0.1 / 0.25 / 0.5")

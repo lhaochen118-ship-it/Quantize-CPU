@@ -14,9 +14,11 @@ F32 = np.float32
 def per_tier(T, bits, cal, K):
     """Per tier b: (global indices, scores) of each query's top-K within the tier."""
     out = {}
+    if cal == "val": cal = T.choose_cal(bits)
+    if cal == "affine": T.topk(bits, "affine", rows=np.arange(1), K=1)          # fits the per-tier affine map if needed
     for b in np.unique(bits):
-        idx = np.nonzero(bits == b)[0]; f = T.factor(b, cal, idx).astype(F32)
-        I, V = topk(T.Qm[b], T.Yh[b][idx].astype(F32) * f[:, None], min(K, len(idx)), T.off[b]); out[int(b)] = (idx[I], V)
+        idx = np.nonzero(bits == b)[0]; f = T.factor(b, cal, idx).astype(F32); a, c = T.aff.get(int(b), (1.0, 0.0)) if cal == "affine" else (1.0, 0.0)
+        I, V = topk(T.Qm[b], T.Yh[b][idx].astype(F32) * (a * f)[:, None], min(K, len(idx)), T.off[b] * a + c); out[int(b)] = (idx[I], V)
     return out
 
 
@@ -61,9 +63,10 @@ def l01(C):
     p, T = setup(C); bits = tier_assign(p, C.n, (1, 3, 0.5)); u = np.full(C.n, 2, np.int8)
     for L in (100, 200, 400):
         C.row(plan="uniform2", rule="score", cal="none", L=L, **after_rerank(C, merge(per_tier(T, u, "none", L), "score", L)))
-        for cal in ("none", "item_unbiased"):
+        for cal in ("none", "item_unbiased", "val"):
             parts = per_tier(T, bits, cal, L)
-            for rule in ("score", "z", "rank"): C.row(plan="1/3@0.5", rule=rule, cal=cal, L=L, **after_rerank(C, merge(parts, rule, L)))
+            ch = T.choose_cal(bits) if cal == "val" else cal
+            for rule in ("score", "z", "rank"): C.row(plan="1/3@0.5", rule=rule, cal=cal, cal_chosen=ch, L=L, **after_rerank(C, merge(parts, rule, L)))
 
 
 @D("L02", "quota merge: share of the candidate list given to the low tier (0.1 .. 0.9), L = 200, recall after rerank")
@@ -80,7 +83,7 @@ def l03(C):
     p, T = setup(C, levels=(1, 2, 3, 4)); res = []
     for pl in ((1, 3, 0.5), (1, 4, 1 / 3), (2, 3, 0.0), (1, 3, 0.25), (1, 2, 0.0)):
         bits = tier_assign(p, C.n, pl) if pl[2] > 0 else np.full(C.n, pl[0], np.int8)
-        for cal in ("none", "item_unbiased"):
+        for cal in ("none", "item_unbiased", "val"):
             I = T.topk(bits, cal); m = C.evaluate(I)
             ev = I[:C.nv]; exv = gather_scores(C.Qv, C.X, ev); rv = np.take_along_axis(ev, np.argsort(-exv, 1), 1)
             m["r10_rerank100_val"] = float(recall_rows(rv, C.gv, 10).mean() / 10); res.append((str(pl), cal, float(bits.mean()), m))
@@ -96,14 +99,14 @@ def l04(C):
     p, T = setup(C, "joint_qaware", (2, 3, 4))
     for pl in ((2, 3, 0.5), (2, 4, 0.5), (2, 3, 0.25)):
         bits = tier_assign(p, C.n, pl)
-        for cal in ("none", "item_unbiased"): C.row(plan=str(pl), avgbits=float(bits.mean()), cal=cal, **T.eval(bits, cal))
+        for cal in ("none", "item_unbiased", "val"): C.row(plan=str(pl), avgbits=float(bits.mean()), cal=cal, **T.eval(bits, cal))
     for b in (2, 3): C.row(plan=f"uniform{b}", avgbits=float(b), **T.eval(np.full(C.n, b, np.int8)))
 
 
 @D("L05", "rerank depth needed for recall@10 >= 0.9 / 0.95 / 0.99 per configuration (uniform, tiers, calibrated tiers)")
 def l05(C):
     p, T = setup(C, "joint_qaware"); bits = tier_assign(p, C.n, (1, 3, 0.5))
-    for nm, b, cal in (("uniform2", np.full(C.n, 2, np.int8), "none"), ("tiers", bits, "none"), ("tiers_cal", bits, "item_unbiased"),
+    for nm, b, cal in (("uniform2", np.full(C.n, 2, np.int8), "none"), ("tiers", bits, "none"), ("tiers_cal", bits, "val"),
                        ("uniform1", np.full(C.n, 1, np.int8), "none")):
         I = T.topk(b, cal, K=800)[C.nv:]; ex = gather_scores(C.Qt, C.X, I); out = {}
         for L in (10, 20, 50, 100, 200, 400, 800):
@@ -122,7 +125,7 @@ def l06(C):
 @D("L07", "recall@100 of the candidate list (L = 100 / 1000) under tiers vs uniform: is the loss confined to the rerank boundary?")
 def l07(C):
     p, T = setup(C, "joint_qaware"); bits = tier_assign(p, C.n, (1, 3, 0.5))
-    for nm, b, cal in (("uniform2", np.full(C.n, 2, np.int8), "none"), ("tiers", bits, "none"), ("tiers_cal", bits, "item_unbiased")):
+    for nm, b, cal in (("uniform2", np.full(C.n, 2, np.int8), "none"), ("tiers", bits, "none"), ("tiers_cal", bits, "val")):
         for L in (100, 1000):
             I = T.topk(b, cal, K=L)[C.nv:]
             C.row(config=nm, L=L, r100_in_list=in_list(I, C.gt, 100), r10_in_list=in_list(I, C.gt, 10))
@@ -131,7 +134,7 @@ def l07(C):
 @D("L08", "where do missed neighbours live: share of missed true top-10 (after rerank100) in the low tier vs its population share")
 def l08(C):
     p, T = setup(C); bits = tier_assign(p, C.n, (1, 3, 0.5))
-    for cal in ("none", "item_unbiased"):
+    for cal in ("none", "item_unbiased", "val"):
         I = T.topk(bits, cal)[C.nv:]; miss_lo = miss = 0
         for i in range(len(I)):
             m = np.setdiff1d(C.gt[i, :10], I[i]); miss += len(m); miss_lo += int((bits[m] == 1).sum())
@@ -143,7 +146,7 @@ def l08(C):
 def l09(C):
     p = emp(C); T = CTiers(C, "iso_identity", (1, 2, 4)); o = np.argsort(-p); bits = np.full(C.n, 1, np.int8)
     bits[o[: int(0.85 * C.n)]] = 2; bits[o[: int(0.05 * C.n)]] = 4
-    for cal in ("none", "item_unbiased", "tier_unbiased"):
+    for cal in ("none", "item_unbiased", "item_ls", "tier_unbiased"):
         parts = per_tier(T, bits, cal, 100)
         for rule in ("score", "z"): C.row(cal=cal, rule=rule, avgbits=float(bits.mean()), **after_rerank(C, merge(parts, rule, 100)))
 
@@ -151,7 +154,7 @@ def l09(C):
 @D("L10", "k-dependence of the tier effect: recall@1 / @10 / @50 / @100 (codes only and after rerank 200), tiers_cal vs uniform")
 def l10(C):
     p, T = setup(C, "joint_qaware"); bits = tier_assign(p, C.n, (1, 3, 0.5))
-    for nm, b, cal in (("uniform2", np.full(C.n, 2, np.int8), "none"), ("tiers_cal", bits, "item_unbiased"), ("tiers", bits, "none")):
+    for nm, b, cal in (("uniform2", np.full(C.n, 2, np.int8), "none"), ("tiers_cal", bits, "val"), ("tiers", bits, "none")):
         I = T.topk(b, cal, K=200)[C.nv:]; ex = gather_scores(C.Qt, C.X, I); rr = np.take_along_axis(I, np.argsort(-ex, 1), 1)
         C.row(config=nm, **{f"r{k}": float(recall_rows(I, C.gt, k).mean() / k) for k in (1, 10, 50, 100)},
               **{f"r{k}_rerank200": float(recall_rows(rr, C.gt, k).mean() / k) for k in (1, 10, 50, 100)})

@@ -39,3 +39,4 @@ _Nguồn: HMM-Develop nhánh `hmm-2nd-idea` + `hmm-navigation-5` (28/10–11/11/
   - `os.walk` không theo symlink thư mục → `followlinks=True`.
   - Nhiều job cùng tạo symlink trong `/tmp` → mỗi tiến trình dùng `tempfile.mkdtemp()` riêng.
 - **Monitor log orchestrator (10/12/2026):** bộ lọc `rc=[1-9]` không khớp dòng thật `1 job(s) with rc != 0`, nên monitor wave im lặng khi job lỗi (chỉ monitor riêng của smoke bắt được). Bộ lọc phải lấy **đúng chuỗi trong code** (`grep -n "rc != 0" kaggle_ops/orchestrate.py`) và gồm mọi trạng thái kết thúc: `rc != 0|FAILED|collect failed|ORCH_EXIT|Traceback|rate limit`. Sau khi đổi bộ lọc, `grep` lại toàn bộ log để tìm lỗi đã bị bỏ sót.
+- **Monitor trên file chưa tồn tại (10/12/2026):** `tail -f` một file chưa được tạo sẽ thoát ngay, nên monitor tắt im lặng. Luôn dùng `tail -F` (chờ file xuất hiện, theo cả khi file bị xoay vòng).

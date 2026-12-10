@@ -83,3 +83,4 @@ Người dùng giao "tự chạy tiếp 12 tiếng". Mẫu đã dùng:
 - 03/11: code xong phải tự rà lại code + công thức và **chạy thử đầu-cuối** trước khi chạy thật.
 - Thăm dò bằng chính job thật của đợt trước khi chạy đợt lớn: đo thời gian mỗi đơn vị dưới tải đầy, RAM đỉnh, so GPU với CPU.
 - Tách job theo seed để cắt đuôi dài (61 → ~20 phút).
+- **Ước lượng chi phí hướng mới (10/12/2026, vòng 3 họ X):** đếm số lần encode và số hàng query×item của mỗi hướng bằng một wrapper đếm trên bài toán synth nhỏ, rồi nhân với đơn giá đo riêng theo d (build, encode mỗi hàng, top-k mỗi hàng query). Cách này tin cậy hơn nhiều so với lấy thời gian smoke nhân tỉ lệ, vì thời gian smoke bị méo khi máy đang tải nặng (5 helper cùng smoke trên 4 lõi, load ~10).

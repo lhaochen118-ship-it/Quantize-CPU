@@ -40,7 +40,7 @@ SYNTH_ONLY = {"G04", "G05", "G06"}          # build their own synthetic problems
 TINY = "synth:d=32,n=20000,mtest=500"
 
 
-ROUNDS = {1: "ABCDEFGHIJ", 2: "KLMNPQRSTU"}
+ROUNDS = {1: "ABCDEFGHIJ", 2: "KLMNPQRSTU", 3: "VWXYZ"}
 
 
 def direction_ids(rnd=1):
@@ -90,7 +90,27 @@ def directions_wave2(est=None):
     return out
 
 
+R3_DATA = ("t2i", "dbp", "msm", "deep")          # + "hpq" once the HotpotQA-bge dataset is published
+
+
+def directions_smoke3():
+    """Round-3 Kaggle smoke: 50k items of T2I (d=200) and DBpedia (d=1536, the largest d; rule Q16)."""
+    return [job(f"directions --data {data} --nitems 50000 --dir {did} --seed 0", DS[data], 4, 4)
+            for did in direction_ids(3) for data in ("t2i", "dbp")]
+
+
+def directions_wave3(est=None, datasets=R3_DATA):
+    """Round 3: every direction on each real dataset (DBpedia at 300k items, as in rounds 1-2)."""
+    est = est or {}; out = []
+    for did in direction_ids(3):
+        for data in datasets:
+            sub = " --nitems 300000" if data == "dbp" else ""
+            out.append(job(f"directions --data {data} --dir {did} --seed 0{sub}", DS[data], *est.get((did, data), (50, 12))))
+    return out
+
+
 if __name__ == "__main__":
     for j in {"w1": wave1, "d1smoke": directions_smoke, "d1": directions_wave, "d2smoke": directions_smoke2,
-              "d2": directions_wave2}[sys.argv[1]]():
+              "d2": directions_wave2,
+              "d3smoke": directions_smoke3, "d3": directions_wave3}[sys.argv[1]]():
         print(json.dumps(j))

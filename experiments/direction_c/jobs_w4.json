@@ -1,0 +1,217 @@
+[
+ {
+  "name": "e2-l1b-gptq-b4-g128-none",
+  "J": {
+   "ncalib": 128,
+   "seqlen": 2048,
+   "percdamp": 0.01,
+   "kind": "e2",
+   "model": "unsloth/Llama-3.2-1B",
+   "tokens": "tokens_llama3.npz",
+   "method": "gptq",
+   "bits": 4,
+   "groupsize": 128,
+   "rotation": "none"
+  },
+  "account": "Mucnokieu",
+  "owner": "mucnokieu"
+ },
+ {
+  "name": "e2-l1b-gptq-b3-g128-none",
+  "J": {
+   "ncalib": 128,
+   "seqlen": 2048,
+   "percdamp": 0.01,
+   "kind": "e2",
+   "model": "unsloth/Llama-3.2-1B",
+   "tokens": "tokens_llama3.npz",
+   "method": "gptq",
+   "bits": 3,
+   "groupsize": 128,
+   "rotation": "none"
+  },
+  "account": "Mxuanquy",
+  "owner": "mxuanquy"
+ },
+ {
+  "name": "e2-l1b-gptqmse-b2-g128-none",
+  "J": {
+   "ncalib": 128,
+   "seqlen": 2048,
+   "percdamp": 0.01,
+   "kind": "e2",
+   "model": "unsloth/Llama-3.2-1B",
+   "tokens": "tokens_llama3.npz",
+   "method": "gptq_mse",
+   "bits": 2,
+   "groupsize": 128,
+   "rotation": "none",
+   "eval_c4": 64
+  },
+  "account": "Mucnokieu",
+  "owner": "mucnokieu"
+ },
+ {
+  "name": "e2-l1b-gptqlut-b2-g128-none",
+  "J": {
+   "ncalib": 128,
+   "seqlen": 2048,
+   "percdamp": 0.01,
+   "kind": "e2",
+   "model": "unsloth/Llama-3.2-1B",
+   "tokens": "tokens_llama3.npz",
+   "method": "gptq_lut",
+   "bits": 2,
+   "groupsize": 128,
+   "rotation": "none",
+   "eval_c4": 64
+  },
+  "account": "loinguyentran",
+  "owner": "loinguyentran"
+ },
+ {
+  "name": "e2-l1b-gptqmse-b3-g128-none",
+  "J": {
+   "ncalib": 128,
+   "seqlen": 2048,
+   "percdamp": 0.01,
+   "kind": "e2",
+   "model": "unsloth/Llama-3.2-1B",
+   "tokens": "tokens_llama3.npz",
+   "method": "gptq_mse",
+   "bits": 3,
+   "groupsize": 128,
+   "rotation": "none",
+   "eval_c4": 64
+  },
+  "account": null,
+  "owner": null
+ },
+ {
+  "name": "e2-l1b-gptq-b2-g128-none",
+  "J": {
+   "ncalib": 128,
+   "seqlen": 2048,
+   "percdamp": 0.01,
+   "kind": "e2",
+   "model": "unsloth/Llama-3.2-1B",
+   "tokens": "tokens_llama3.npz",
+   "method": "gptq",
+   "bits": 2,
+   "groupsize": 128,
+   "rotation": "none",
+   "eval_c4": 64
+  },
+  "account": null,
+  "owner": null
+ },
+ {
+  "name": "e2-l1b-rtn-b4-g128-none",
+  "J": {
+   "ncalib": 128,
+   "seqlen": 2048,
+   "percdamp": 0.01,
+   "kind": "e2",
+   "model": "unsloth/Llama-3.2-1B",
+   "tokens": "tokens_llama3.npz",
+   "method": "rtn",
+   "bits": 4,
+   "groupsize": 128,
+   "rotation": "none",
+   "eval_c4": 64
+  },
+  "account": null,
+  "owner": null
+ },
+ {
+  "name": "e2-q06-gptqmse-b2-g128-haar0",
+  "J": {
+   "ncalib": 128,
+   "seqlen": 2048,
+   "percdamp": 0.01,
+   "kind": "e2",
+   "model": "Qwen/Qwen3-0.6B",
+   "tokens": "tokens_qwen3.npz",
+   "method": "gptq_mse",
+   "bits": 2,
+   "groupsize": 128,
+   "rotation": "haar:0",
+   "eval_c4": 64
+  },
+  "account": null,
+  "owner": null
+ },
+ {
+  "name": "e2-q06-gptqlut-b2-g128-haar0",
+  "J": {
+   "ncalib": 128,
+   "seqlen": 2048,
+   "percdamp": 0.01,
+   "kind": "e2",
+   "model": "Qwen/Qwen3-0.6B",
+   "tokens": "tokens_qwen3.npz",
+   "method": "gptq_lut",
+   "bits": 2,
+   "groupsize": 128,
+   "rotation": "haar:0",
+   "eval_c4": 64
+  },
+  "account": null,
+  "owner": null
+ },
+ {
+  "name": "e2c4-q06-gptq-b4-g128-none",
+  "J": {
+   "ncalib": 128,
+   "seqlen": 2048,
+   "percdamp": 0.01,
+   "kind": "e2",
+   "model": "Qwen/Qwen3-0.6B",
+   "tokens": "tokens_qwen3.npz",
+   "method": "gptq",
+   "bits": 4,
+   "groupsize": 128,
+   "rotation": "none",
+   "eval_c4": 64
+  },
+  "account": "Mucnokieu",
+  "owner": "mucnokieu"
+ },
+ {
+  "name": "e2c4-q06-rtn-b4-g128-none",
+  "J": {
+   "ncalib": 128,
+   "seqlen": 2048,
+   "percdamp": 0.01,
+   "kind": "e2",
+   "model": "Qwen/Qwen3-0.6B",
+   "tokens": "tokens_qwen3.npz",
+   "method": "rtn",
+   "bits": 4,
+   "groupsize": 128,
+   "rotation": "none",
+   "eval_c4": 64
+  },
+  "account": null,
+  "owner": null
+ },
+ {
+  "name": "e2c4-q06-fp",
+  "J": {
+   "ncalib": 128,
+   "seqlen": 2048,
+   "percdamp": 0.01,
+   "kind": "e2",
+   "model": "Qwen/Qwen3-0.6B",
+   "tokens": "tokens_qwen3.npz",
+   "method": "fp",
+   "bits": null,
+   "groupsize": 128,
+   "rotation": "none",
+   "eval_c4": 64,
+   "eval_nmax": 1
+  },
+  "account": null,
+  "owner": null
+ }
+]

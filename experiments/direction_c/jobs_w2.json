@@ -1,0 +1,214 @@
+[
+ {
+  "name": "e3-q06-L0-14",
+  "J": {
+   "ncalib": 128,
+   "seqlen": 2048,
+   "percdamp": 0.01,
+   "kind": "e3",
+   "model": "Qwen/Qwen3-0.6B",
+   "tokens": "tokens_qwen3.npz",
+   "layer_range": [
+    0,
+    14
+   ],
+   "bits": [
+    2,
+    3,
+    4,
+    8
+   ],
+   "groupsize": 128,
+   "rotations": [
+    "none"
+   ],
+   "tier_sets": [
+    [
+     0,
+     2,
+     4,
+     8
+    ],
+    [
+     2,
+     4,
+     8
+    ],
+    [
+     0,
+     2,
+     3,
+     4
+    ]
+   ],
+   "allocs": [
+    "meas",
+    "model"
+   ],
+   "targets": [
+    2.140625,
+    2.5,
+    3.1484375
+   ],
+   "eval_fp": false
+  },
+  "account": "Mxuanquy",
+  "owner": "mxuanquy"
+ },
+ {
+  "name": "e3-q06-L14-28",
+  "J": {
+   "ncalib": 128,
+   "seqlen": 2048,
+   "percdamp": 0.01,
+   "kind": "e3",
+   "model": "Qwen/Qwen3-0.6B",
+   "tokens": "tokens_qwen3.npz",
+   "layer_range": [
+    14,
+    28
+   ],
+   "bits": [
+    2,
+    3,
+    4,
+    8
+   ],
+   "groupsize": 128,
+   "rotations": [
+    "none"
+   ],
+   "tier_sets": [
+    [
+     0,
+     2,
+     4,
+     8
+    ],
+    [
+     2,
+     4,
+     8
+    ],
+    [
+     0,
+     2,
+     3,
+     4
+    ]
+   ],
+   "allocs": [
+    "meas",
+    "model"
+   ],
+   "targets": [
+    2.140625,
+    2.5,
+    3.1484375
+   ],
+   "eval_fp": false
+  },
+  "account": "huyenco",
+  "owner": "huyenco"
+ },
+ {
+  "name": "e2-q06-tiered0248-R2p14062",
+  "J": {
+   "ncalib": 128,
+   "seqlen": 2048,
+   "percdamp": 0.01,
+   "kind": "e2",
+   "model": "Qwen/Qwen3-0.6B",
+   "tokens": "tokens_qwen3.npz",
+   "method": "tiered",
+   "bits": null,
+   "groupsize": 128,
+   "rotation": "none",
+   "tiers": [
+    0,
+    2,
+    4,
+    8
+   ],
+   "target_bits": 2.140625,
+   "alloc": "meas"
+  },
+  "account": "loinguyentran",
+  "owner": "loinguyentran"
+ },
+ {
+  "name": "e2-q06-tiered0248-R2p5",
+  "J": {
+   "ncalib": 128,
+   "seqlen": 2048,
+   "percdamp": 0.01,
+   "kind": "e2",
+   "model": "Qwen/Qwen3-0.6B",
+   "tokens": "tokens_qwen3.npz",
+   "method": "tiered",
+   "bits": null,
+   "groupsize": 128,
+   "rotation": "none",
+   "tiers": [
+    0,
+    2,
+    4,
+    8
+   ],
+   "target_bits": 2.5,
+   "alloc": "meas"
+  },
+  "account": "Mucnokieu",
+  "owner": "mucnokieu"
+ },
+ {
+  "name": "e2-q06-tiered0234-R2p14062",
+  "J": {
+   "ncalib": 128,
+   "seqlen": 2048,
+   "percdamp": 0.01,
+   "kind": "e2",
+   "model": "Qwen/Qwen3-0.6B",
+   "tokens": "tokens_qwen3.npz",
+   "method": "tiered",
+   "bits": null,
+   "groupsize": 128,
+   "rotation": "none",
+   "tiers": [
+    0,
+    2,
+    3,
+    4
+   ],
+   "target_bits": 2.140625,
+   "alloc": "meas"
+  },
+  "account": "Mxuanquy",
+  "owner": "mxuanquy"
+ },
+ {
+  "name": "e2-q06-tiered0234-R2p5",
+  "J": {
+   "ncalib": 128,
+   "seqlen": 2048,
+   "percdamp": 0.01,
+   "kind": "e2",
+   "model": "Qwen/Qwen3-0.6B",
+   "tokens": "tokens_qwen3.npz",
+   "method": "tiered",
+   "bits": null,
+   "groupsize": 128,
+   "rotation": "none",
+   "tiers": [
+    0,
+    2,
+    3,
+    4
+   ],
+   "target_bits": 2.5,
+   "alloc": "meas"
+  },
+  "account": "Mucnokieu",
+  "owner": "mucnokieu"
+ }
+]

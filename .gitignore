@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+kaggle_ops/state/*.tmp
+# tokens are never in the repo: they live in $SP/secrets/accounts.tsv
+accounts.tsv

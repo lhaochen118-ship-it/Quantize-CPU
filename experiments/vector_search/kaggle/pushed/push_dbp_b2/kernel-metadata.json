@@ -1,0 +1,1 @@
+{"id": "yuan1103/qvs-e2-dbp-b2", "title": "qvs-e2-dbp-b2", "code_file": "run.py", "language": "python", "kernel_type": "script", "is_private": true, "enable_gpu": false, "enable_internet": true, "dataset_sources": ["nhatlong1103/dbpedia-openai1536-split-gt"], "competition_sources": [], "kernel_sources": []}

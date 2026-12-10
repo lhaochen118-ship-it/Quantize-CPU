@@ -1,0 +1,406 @@
+[
+ {
+  "name": "e2-q06-gptqmse-b2-g128-none",
+  "J": {
+   "ncalib": 128,
+   "seqlen": 2048,
+   "percdamp": 0.01,
+   "kind": "e2",
+   "model": "Qwen/Qwen3-0.6B",
+   "tokens": "tokens_qwen3.npz",
+   "method": "gptq_mse",
+   "bits": 2,
+   "groupsize": 128,
+   "rotation": "none"
+  },
+  "account": "huyenco",
+  "owner": "huyenco"
+ },
+ {
+  "name": "e2-q06-gptqmse-b3-g128-none",
+  "J": {
+   "ncalib": 128,
+   "seqlen": 2048,
+   "percdamp": 0.01,
+   "kind": "e2",
+   "model": "Qwen/Qwen3-0.6B",
+   "tokens": "tokens_qwen3.npz",
+   "method": "gptq_mse",
+   "bits": 3,
+   "groupsize": 128,
+   "rotation": "none"
+  },
+  "account": "huyenco",
+  "owner": "huyenco"
+ },
+ {
+  "name": "e2-q06-gptqlut-b2-g128-none",
+  "J": {
+   "ncalib": 128,
+   "seqlen": 2048,
+   "percdamp": 0.01,
+   "kind": "e2",
+   "model": "Qwen/Qwen3-0.6B",
+   "tokens": "tokens_qwen3.npz",
+   "method": "gptq_lut",
+   "bits": 2,
+   "groupsize": 128,
+   "rotation": "none"
+  },
+  "account": "huyenco",
+  "owner": "huyenco"
+ },
+ {
+  "name": "e2-q06-gptqlut-b3-g128-none",
+  "J": {
+   "ncalib": 128,
+   "seqlen": 2048,
+   "percdamp": 0.01,
+   "kind": "e2",
+   "model": "Qwen/Qwen3-0.6B",
+   "tokens": "tokens_qwen3.npz",
+   "method": "gptq_lut",
+   "bits": 3,
+   "groupsize": 128,
+   "rotation": "none"
+  },
+  "account": "loinguyentran",
+  "owner": "loinguyentran"
+ },
+ {
+  "name": "e4-q06-L0-7",
+  "J": {
+   "ncalib": 128,
+   "seqlen": 2048,
+   "percdamp": 0.01,
+   "kind": "e4",
+   "model": "Qwen/Qwen3-0.6B",
+   "tokens": "tokens_qwen3.npz",
+   "bits": [
+    2,
+    3,
+    4
+   ],
+   "groupsize": 128,
+   "rotations": [
+    "none",
+    "haar:0"
+   ],
+   "eval_fp": false,
+   "layer_range": [
+    0,
+    7
+   ]
+  },
+  "account": "loinguyentran",
+  "owner": "loinguyentran"
+ },
+ {
+  "name": "e4-q06-L7-14",
+  "J": {
+   "ncalib": 128,
+   "seqlen": 2048,
+   "percdamp": 0.01,
+   "kind": "e4",
+   "model": "Qwen/Qwen3-0.6B",
+   "tokens": "tokens_qwen3.npz",
+   "bits": [
+    2,
+    3,
+    4
+   ],
+   "groupsize": 128,
+   "rotations": [
+    "none",
+    "haar:0"
+   ],
+   "eval_fp": false,
+   "layer_range": [
+    7,
+    14
+   ]
+  },
+  "account": "Mucnokieu",
+  "owner": "mucnokieu"
+ },
+ {
+  "name": "e4-q06-L14-21",
+  "J": {
+   "ncalib": 128,
+   "seqlen": 2048,
+   "percdamp": 0.01,
+   "kind": "e4",
+   "model": "Qwen/Qwen3-0.6B",
+   "tokens": "tokens_qwen3.npz",
+   "bits": [
+    2,
+    3,
+    4
+   ],
+   "groupsize": 128,
+   "rotations": [
+    "none",
+    "haar:0"
+   ],
+   "eval_fp": false,
+   "layer_range": [
+    14,
+    21
+   ]
+  },
+  "account": "Mucnokieu",
+  "owner": "mucnokieu"
+ },
+ {
+  "name": "e4-q06-L21-28",
+  "J": {
+   "ncalib": 128,
+   "seqlen": 2048,
+   "percdamp": 0.01,
+   "kind": "e4",
+   "model": "Qwen/Qwen3-0.6B",
+   "tokens": "tokens_qwen3.npz",
+   "bits": [
+    2,
+    3,
+    4
+   ],
+   "groupsize": 128,
+   "rotations": [
+    "none",
+    "haar:0"
+   ],
+   "eval_fp": false,
+   "layer_range": [
+    21,
+    28
+   ]
+  },
+  "account": "Mucnokieu",
+  "owner": "mucnokieu"
+ },
+ {
+  "name": "e4-q17-L0-7",
+  "J": {
+   "ncalib": 128,
+   "seqlen": 2048,
+   "percdamp": 0.01,
+   "kind": "e4",
+   "model": "Qwen/Qwen3-1.7B",
+   "tokens": "tokens_qwen3.npz",
+   "bits": [
+    2,
+    3,
+    4
+   ],
+   "groupsize": 128,
+   "rotations": [
+    "none",
+    "haar:0"
+   ],
+   "eval_fp": false,
+   "layer_range": [
+    0,
+    7
+   ]
+  },
+  "account": "Mxuanquy",
+  "owner": "mxuanquy"
+ },
+ {
+  "name": "e4-q17-L7-14",
+  "J": {
+   "ncalib": 128,
+   "seqlen": 2048,
+   "percdamp": 0.01,
+   "kind": "e4",
+   "model": "Qwen/Qwen3-1.7B",
+   "tokens": "tokens_qwen3.npz",
+   "bits": [
+    2,
+    3,
+    4
+   ],
+   "groupsize": 128,
+   "rotations": [
+    "none",
+    "haar:0"
+   ],
+   "eval_fp": false,
+   "layer_range": [
+    7,
+    14
+   ]
+  },
+  "account": "huyenco",
+  "owner": "huyenco"
+ },
+ {
+  "name": "e4-q17-L14-21",
+  "J": {
+   "ncalib": 128,
+   "seqlen": 2048,
+   "percdamp": 0.01,
+   "kind": "e4",
+   "model": "Qwen/Qwen3-1.7B",
+   "tokens": "tokens_qwen3.npz",
+   "bits": [
+    2,
+    3,
+    4
+   ],
+   "groupsize": 128,
+   "rotations": [
+    "none",
+    "haar:0"
+   ],
+   "eval_fp": false,
+   "layer_range": [
+    14,
+    21
+   ]
+  },
+  "account": "huyenco",
+  "owner": "huyenco"
+ },
+ {
+  "name": "e4-q17-L21-28",
+  "J": {
+   "ncalib": 128,
+   "seqlen": 2048,
+   "percdamp": 0.01,
+   "kind": "e4",
+   "model": "Qwen/Qwen3-1.7B",
+   "tokens": "tokens_qwen3.npz",
+   "bits": [
+    2,
+    3,
+    4
+   ],
+   "groupsize": 128,
+   "rotations": [
+    "none",
+    "haar:0"
+   ],
+   "eval_fp": false,
+   "layer_range": [
+    21,
+    28
+   ]
+  },
+  "account": "loinguyentran",
+  "owner": "loinguyentran"
+ },
+ {
+  "name": "e4-l1b-L0-4",
+  "J": {
+   "ncalib": 128,
+   "seqlen": 2048,
+   "percdamp": 0.01,
+   "kind": "e4",
+   "model": "unsloth/Llama-3.2-1B",
+   "tokens": "tokens_llama3.npz",
+   "bits": [
+    2,
+    3,
+    4
+   ],
+   "groupsize": 128,
+   "rotations": [
+    "none",
+    "haar:0"
+   ],
+   "eval_fp": false,
+   "layer_range": [
+    0,
+    4
+   ]
+  },
+  "account": "Mxuanquy",
+  "owner": "mxuanquy"
+ },
+ {
+  "name": "e4-l1b-L4-8",
+  "J": {
+   "ncalib": 128,
+   "seqlen": 2048,
+   "percdamp": 0.01,
+   "kind": "e4",
+   "model": "unsloth/Llama-3.2-1B",
+   "tokens": "tokens_llama3.npz",
+   "bits": [
+    2,
+    3,
+    4
+   ],
+   "groupsize": 128,
+   "rotations": [
+    "none",
+    "haar:0"
+   ],
+   "eval_fp": false,
+   "layer_range": [
+    4,
+    8
+   ]
+  },
+  "account": "loinguyentran",
+  "owner": "loinguyentran"
+ },
+ {
+  "name": "e4-l1b-L8-12",
+  "J": {
+   "ncalib": 128,
+   "seqlen": 2048,
+   "percdamp": 0.01,
+   "kind": "e4",
+   "model": "unsloth/Llama-3.2-1B",
+   "tokens": "tokens_llama3.npz",
+   "bits": [
+    2,
+    3,
+    4
+   ],
+   "groupsize": 128,
+   "rotations": [
+    "none",
+    "haar:0"
+   ],
+   "eval_fp": false,
+   "layer_range": [
+    8,
+    12
+   ]
+  },
+  "account": "loinguyentran",
+  "owner": "loinguyentran"
+ },
+ {
+  "name": "e4-l1b-L12-16",
+  "J": {
+   "ncalib": 128,
+   "seqlen": 2048,
+   "percdamp": 0.01,
+   "kind": "e4",
+   "model": "unsloth/Llama-3.2-1B",
+   "tokens": "tokens_llama3.npz",
+   "bits": [
+    2,
+    3,
+    4
+   ],
+   "groupsize": 128,
+   "rotations": [
+    "none",
+    "haar:0"
+   ],
+   "eval_fp": false,
+   "layer_range": [
+    12,
+    16
+   ]
+  },
+  "account": "Mxuanquy",
+  "owner": "mxuanquy"
+ }
+]

@@ -1,0 +1,486 @@
+[
+ {
+  "B": 1,
+  "method": "rand",
+  "mse": 0.13682085275650024,
+  "sigma_b": 2.181572914123535,
+  "r_act": 0.0186,
+  "pred_boundary": 0.014099999999999998,
+  "pred_mse": 0.4338
+ },
+ {
+  "B": 1,
+  "method": "pca_recon",
+  "mse": 0.04424459859728813,
+  "sigma_b": 0.9292908906936646,
+  "r_act": 0.2021,
+  "pred_boundary": 0.0841,
+  "pred_mse": 0.6416000000000001
+ },
+ {
+  "B": 1,
+  "method": "joint_qaware",
+  "mse": 0.01039693970233202,
+  "sigma_b": 0.5216302275657654,
+  "r_act": 0.3672,
+  "pred_boundary": 0.244,
+  "pred_mse": 0.8134
+ },
+ {
+  "B": 1,
+  "method": "iso_identity",
+  "mse": 0.20628972351551056,
+  "sigma_b": 0.8611145615577698,
+  "r_act": 0.22290000000000001,
+  "pred_boundary": 0.1075,
+  "pred_mse": 0.3476
+ },
+ {
+  "B": 1,
+  "method": "iso_geomean",
+  "mse": 0.10056792944669724,
+  "sigma_b": 0.45435792207717896,
+  "r_act": 0.4062,
+  "pred_boundary": 0.34609999999999996,
+  "pred_mse": 0.4967
+ },
+ {
+  "B": 1,
+  "method": "rand_dither_k1.0",
+  "mse": 0.15988844633102417,
+  "sigma_b": 2.79803466796875,
+  "r_act": 0.0246,
+  "pred_boundary": 0.0093,
+  "pred_mse": 0.40170000000000006,
+  "clipfrac": 0.13909296875
+ },
+ {
+  "B": 1,
+  "method": "rand_nodither_k1.0",
+  "mse": 0.13682085275650024,
+  "sigma_b": 2.1815731525421143,
+  "r_act": 0.0186,
+  "pred_boundary": 0.0132,
+  "pred_mse": 0.434
+ },
+ {
+  "B": 1,
+  "method": "rand_dither_k1.5",
+  "mse": 0.20396530628204346,
+  "sigma_b": 2.3887667655944824,
+  "r_act": 0.0373,
+  "pred_boundary": 0.013000000000000001,
+  "pred_mse": 0.354,
+  "clipfrac": 0.0484390625
+ },
+ {
+  "B": 1,
+  "method": "rand_nodither_k1.5",
+  "mse": 0.19825926423072815,
+  "sigma_b": 2.1815719604492188,
+  "r_act": 0.0186,
+  "pred_boundary": 0.013300000000000001,
+  "pred_mse": 0.3633
+ },
+ {
+  "B": 1,
+  "method": "rand_dither_k2.0",
+  "mse": 0.3082094192504883,
+  "sigma_b": 2.1370224952697754,
+  "r_act": 0.045200000000000004,
+  "pred_boundary": 0.0156,
+  "pred_mse": 0.2716,
+  "clipfrac": 0.01753890625
+ },
+ {
+  "B": 1,
+  "method": "rand_nodither_k2.0",
+  "mse": 0.3677850365638733,
+  "sigma_b": 2.1815731525421143,
+  "r_act": 0.0186,
+  "pred_boundary": 0.0117,
+  "pred_mse": 0.24359999999999998
+ },
+ {
+  "B": 1,
+  "method": "rand_dither_k3.0",
+  "mse": 0.6536568403244019,
+  "sigma_b": 1.59787917137146,
+  "r_act": 0.05620000000000001,
+  "pred_boundary": 0.028999999999999998,
+  "pred_mse": 0.1472,
+  "clipfrac": 0.00249453125
+ },
+ {
+  "B": 1,
+  "method": "rand_nodither_k3.0",
+  "mse": 1.0310986042022705,
+  "sigma_b": 2.181572437286377,
+  "r_act": 0.0186,
+  "pred_boundary": 0.013500000000000002,
+  "pred_mse": 0.088
+ },
+ {
+  "B": 2,
+  "method": "rand",
+  "mse": 0.04865989834070206,
+  "sigma_b": 1.1589382886886597,
+  "r_act": 0.1651,
+  "pred_boundary": 0.0581,
+  "pred_mse": 0.6233
+ },
+ {
+  "B": 2,
+  "method": "pca_recon",
+  "mse": 0.016747336834669113,
+  "sigma_b": 0.5419442653656006,
+  "r_act": 0.3807,
+  "pred_boundary": 0.2386,
+  "pred_mse": 0.7726
+ },
+ {
+  "B": 2,
+  "method": "joint_qaware",
+  "mse": 0.003682564478367567,
+  "sigma_b": 0.3323168158531189,
+  "r_act": 0.5342,
+  "pred_boundary": 0.4655,
+  "pred_mse": 0.8797
+ },
+ {
+  "B": 2,
+  "method": "iso_identity",
+  "mse": 0.11641283333301544,
+  "sigma_b": 0.5432525873184204,
+  "r_act": 0.363,
+  "pred_boundary": 0.26139999999999997,
+  "pred_mse": 0.4666
+ },
+ {
+  "B": 2,
+  "method": "iso_geomean",
+  "mse": 0.04169634357094765,
+  "sigma_b": 0.29336151480674744,
+  "r_act": 0.5456000000000001,
+  "pred_boundary": 0.5191,
+  "pred_mse": 0.6475
+ },
+ {
+  "B": 2,
+  "method": "rand_dither_k1.0",
+  "mse": 0.05205212160944939,
+  "sigma_b": 1.1867316961288452,
+  "r_act": 0.1561,
+  "pred_boundary": 0.0523,
+  "pred_mse": 0.6119,
+  "clipfrac": 0.0585240625
+ },
+ {
+  "B": 2,
+  "method": "rand_nodither_k1.0",
+  "mse": 0.04865989834070206,
+  "sigma_b": 1.1589382886886597,
+  "r_act": 0.1651,
+  "pred_boundary": 0.05789999999999999,
+  "pred_mse": 0.6288
+ },
+ {
+  "B": 2,
+  "method": "rand_dither_k1.5",
+  "mse": 0.06836984306573868,
+  "sigma_b": 0.762051522731781,
+  "r_act": 0.255,
+  "pred_boundary": 0.1383,
+  "pred_mse": 0.5652,
+  "clipfrac": 0.01028734375
+ },
+ {
+  "B": 2,
+  "method": "rand_nodither_k1.5",
+  "mse": 0.06732449680566788,
+  "sigma_b": 0.739966869354248,
+  "r_act": 0.2691,
+  "pred_boundary": 0.1449,
+  "pred_mse": 0.5722
+ },
+ {
+  "B": 2,
+  "method": "rand_dither_k2.0",
+  "mse": 0.11310572922229767,
+  "sigma_b": 0.5540828704833984,
+  "r_act": 0.3109,
+  "pred_boundary": 0.2298,
+  "pred_mse": 0.4723,
+  "clipfrac": 0.00183234375
+ },
+ {
+  "B": 2,
+  "method": "rand_nodither_k2.0",
+  "mse": 0.11753688752651215,
+  "sigma_b": 0.5095574855804443,
+  "r_act": 0.3456,
+  "pred_boundary": 0.2604,
+  "pred_mse": 0.4707
+ },
+ {
+  "B": 2,
+  "method": "rand_dither_k3.0",
+  "mse": 0.25236615538597107,
+  "sigma_b": 0.467309832572937,
+  "r_act": 0.3473,
+  "pred_boundary": 0.3258,
+  "pred_mse": 0.314,
+  "clipfrac": 6.859375e-05
+ },
+ {
+  "B": 2,
+  "method": "rand_nodither_k3.0",
+  "mse": 0.3053978979587555,
+  "sigma_b": 0.461515873670578,
+  "r_act": 0.3486,
+  "pred_boundary": 0.3352,
+  "pred_mse": 0.27440000000000003
+ },
+ {
+  "B": 3,
+  "method": "rand",
+  "mse": 0.0173228420317173,
+  "sigma_b": 0.7050613164901733,
+  "r_act": 0.322,
+  "pred_boundary": 0.1668,
+  "pred_mse": 0.7687999999999999
+ },
+ {
+  "B": 3,
+  "method": "pca_recon",
+  "mse": 0.006066360045224428,
+  "sigma_b": 0.3652670979499817,
+  "r_act": 0.5055,
+  "pred_boundary": 0.3842,
+  "pred_mse": 0.8525
+ },
+ {
+  "B": 3,
+  "method": "joint_qaware",
+  "mse": 0.001475860015489161,
+  "sigma_b": 0.2793219983577728,
+  "r_act": 0.5948,
+  "pred_boundary": 0.5299,
+  "pred_mse": 0.9191
+ },
+ {
+  "B": 3,
+  "method": "iso_identity",
+  "mse": 0.0723772719502449,
+  "sigma_b": 0.41660380363464355,
+  "r_act": 0.4478,
+  "pred_boundary": 0.3812,
+  "pred_mse": 0.5654
+ },
+ {
+  "B": 3,
+  "method": "iso_geomean",
+  "mse": 0.020351001992821693,
+  "sigma_b": 0.21691499650478363,
+  "r_act": 0.6472,
+  "pred_boundary": 0.633,
+  "pred_mse": 0.7409
+ },
+ {
+  "B": 3,
+  "method": "rand_dither_k1.0",
+  "mse": 0.017739292234182358,
+  "sigma_b": 0.7218829393386841,
+  "r_act": 0.3131,
+  "pred_boundary": 0.1621,
+  "pred_mse": 0.7631,
+  "clipfrac": 0.02745984375
+ },
+ {
+  "B": 3,
+  "method": "rand_nodither_k1.0",
+  "mse": 0.0173228420317173,
+  "sigma_b": 0.7050614356994629,
+  "r_act": 0.322,
+  "pred_boundary": 0.17170000000000002,
+  "pred_mse": 0.7647
+ },
+ {
+  "B": 3,
+  "method": "rand_dither_k1.5",
+  "mse": 0.022877255454659462,
+  "sigma_b": 0.3693343997001648,
+  "r_act": 0.4908,
+  "pred_boundary": 0.38170000000000004,
+  "pred_mse": 0.7259,
+  "clipfrac": 0.00292625
+ },
+ {
+  "B": 3,
+  "method": "rand_nodither_k1.5",
+  "mse": 0.02270657755434513,
+  "sigma_b": 0.37104663252830505,
+  "r_act": 0.5048,
+  "pred_boundary": 0.3926,
+  "pred_mse": 0.7304
+ },
+ {
+  "B": 3,
+  "method": "rand_dither_k2.0",
+  "mse": 0.03901897370815277,
+  "sigma_b": 0.23617058992385864,
+  "r_act": 0.623,
+  "pred_boundary": 0.5945,
+  "pred_mse": 0.6633,
+  "clipfrac": 0.00033125
+ },
+ {
+  "B": 3,
+  "method": "rand_nodither_k2.0",
+  "mse": 0.038938622921705246,
+  "sigma_b": 0.23116062581539154,
+  "r_act": 0.622,
+  "pred_boundary": 0.58,
+  "pred_mse": 0.6571
+ },
+ {
+  "B": 3,
+  "method": "rand_dither_k3.0",
+  "mse": 0.08701585978269577,
+  "sigma_b": 0.24396324157714844,
+  "r_act": 0.6032,
+  "pred_boundary": 0.5981,
+  "pred_mse": 0.5227,
+  "clipfrac": 4.53125e-06
+ },
+ {
+  "B": 3,
+  "method": "rand_nodither_k3.0",
+  "mse": 0.0891108363866806,
+  "sigma_b": 0.24136748909950256,
+  "r_act": 0.6087,
+  "pred_boundary": 0.6113999999999999,
+  "pred_mse": 0.5157
+ },
+ {
+  "B": 4,
+  "method": "rand",
+  "mse": 0.006303810048848391,
+  "sigma_b": 0.49575352668762207,
+  "r_act": 0.44020000000000004,
+  "pred_boundary": 0.2861,
+  "pred_mse": 0.8533
+ },
+ {
+  "B": 4,
+  "method": "pca_recon",
+  "mse": 0.0022902311757206917,
+  "sigma_b": 0.27202630043029785,
+  "r_act": 0.6064,
+  "pred_boundary": 0.5191,
+  "pred_mse": 0.9054
+ },
+ {
+  "B": 4,
+  "method": "joint_qaware",
+  "mse": 0.0006560817710123956,
+  "sigma_b": 0.2450241595506668,
+  "r_act": 0.6306,
+  "pred_boundary": 0.5785,
+  "pred_mse": 0.9412
+ },
+ {
+  "B": 4,
+  "method": "iso_identity",
+  "mse": 0.047882601618766785,
+  "sigma_b": 0.3493233323097229,
+  "r_act": 0.5135,
+  "pred_boundary": 0.4699,
+  "pred_mse": 0.63
+ },
+ {
+  "B": 4,
+  "method": "iso_geomean",
+  "mse": 0.010965097695589066,
+  "sigma_b": 0.17722007632255554,
+  "r_act": 0.7069,
+  "pred_boundary": 0.7041000000000001,
+  "pred_mse": 0.8073
+ },
+ {
+  "B": 4,
+  "method": "rand_dither_k1.0",
+  "mse": 0.006348767317831516,
+  "sigma_b": 0.494393527507782,
+  "r_act": 0.43600000000000005,
+  "pred_boundary": 0.2844,
+  "pred_mse": 0.8496,
+  "clipfrac": 0.01351515625
+ },
+ {
+  "B": 4,
+  "method": "rand_nodither_k1.0",
+  "mse": 0.006303810048848391,
+  "sigma_b": 0.49575358629226685,
+  "r_act": 0.44020000000000004,
+  "pred_boundary": 0.281,
+  "pred_mse": 0.8489000000000001
+ },
+ {
+  "B": 4,
+  "method": "rand_dither_k1.5",
+  "mse": 0.007486300077289343,
+  "sigma_b": 0.21036528050899506,
+  "r_act": 0.6865,
+  "pred_boundary": 0.6043999999999999,
+  "pred_mse": 0.8345,
+  "clipfrac": 0.0009659375
+ },
+ {
+  "B": 4,
+  "method": "rand_nodither_k1.5",
+  "mse": 0.007454208098351955,
+  "sigma_b": 0.21339139342308044,
+  "r_act": 0.6814,
+  "pred_boundary": 0.605,
+  "pred_mse": 0.8359
+ },
+ {
+  "B": 4,
+  "method": "rand_dither_k2.0",
+  "mse": 0.012775188311934471,
+  "sigma_b": 0.11939166486263275,
+  "r_act": 0.7965,
+  "pred_boundary": 0.7767999999999999,
+  "pred_mse": 0.7913,
+  "clipfrac": 7.671875e-05
+ },
+ {
+  "B": 4,
+  "method": "rand_nodither_k2.0",
+  "mse": 0.012736942619085312,
+  "sigma_b": 0.12140490114688873,
+  "r_act": 0.7923,
+  "pred_boundary": 0.7711,
+  "pred_mse": 0.7935
+ },
+ {
+  "B": 4,
+  "method": "rand_dither_k3.0",
+  "mse": 0.028619589284062386,
+  "sigma_b": 0.13516908884048462,
+  "r_act": 0.7527,
+  "pred_boundary": 0.7633,
+  "pred_mse": 0.7013,
+  "clipfrac": 3.125e-07
+ },
+ {
+  "B": 4,
+  "method": "rand_nodither_k3.0",
+  "mse": 0.0285599697381258,
+  "sigma_b": 0.13521136343479156,
+  "r_act": 0.764,
+  "pred_boundary": 0.767,
+  "pred_mse": 0.7046
+ }
+]

@@ -1,0 +1,53 @@
+{"B": 1, "method": "rand", "mse": 0.1368, "sigma_b": 2.1816, "r_act": 0.0186, "pred_boundary": 0.0141, "pred_mse": 0.4338}
+{"B": 1, "method": "pca_recon", "mse": 0.0442, "sigma_b": 0.9293, "r_act": 0.2021, "pred_boundary": 0.0841, "pred_mse": 0.6416}
+{"B": 1, "method": "joint_qaware", "mse": 0.0104, "sigma_b": 0.5216, "r_act": 0.3672, "pred_boundary": 0.244, "pred_mse": 0.8134}
+{"B": 1, "method": "iso_identity", "mse": 0.2063, "sigma_b": 0.8611, "r_act": 0.2229, "pred_boundary": 0.1075, "pred_mse": 0.3476}
+{"B": 1, "method": "iso_geomean", "mse": 0.1006, "sigma_b": 0.4544, "r_act": 0.4062, "pred_boundary": 0.3461, "pred_mse": 0.4967}
+{"B": 1, "method": "rand_dither_k1.0", "mse": 0.1599, "sigma_b": 2.798, "r_act": 0.0246, "pred_boundary": 0.0093, "pred_mse": 0.4017, "clipfrac": 0.1391}
+{"B": 1, "method": "rand_nodither_k1.0", "mse": 0.1368, "sigma_b": 2.1816, "r_act": 0.0186, "pred_boundary": 0.0132, "pred_mse": 0.434}
+{"B": 1, "method": "rand_dither_k1.5", "mse": 0.204, "sigma_b": 2.3888, "r_act": 0.0373, "pred_boundary": 0.013, "pred_mse": 0.354, "clipfrac": 0.0484}
+{"B": 1, "method": "rand_nodither_k1.5", "mse": 0.1983, "sigma_b": 2.1816, "r_act": 0.0186, "pred_boundary": 0.0133, "pred_mse": 0.3633}
+{"B": 1, "method": "rand_dither_k2.0", "mse": 0.3082, "sigma_b": 2.137, "r_act": 0.0452, "pred_boundary": 0.0156, "pred_mse": 0.2716, "clipfrac": 0.0175}
+{"B": 1, "method": "rand_nodither_k2.0", "mse": 0.3678, "sigma_b": 2.1816, "r_act": 0.0186, "pred_boundary": 0.0117, "pred_mse": 0.2436}
+{"B": 1, "method": "rand_dither_k3.0", "mse": 0.6537, "sigma_b": 1.5979, "r_act": 0.0562, "pred_boundary": 0.029, "pred_mse": 0.1472, "clipfrac": 0.0025}
+{"B": 1, "method": "rand_nodither_k3.0", "mse": 1.0311, "sigma_b": 2.1816, "r_act": 0.0186, "pred_boundary": 0.0135, "pred_mse": 0.088}
+{"B": 2, "method": "rand", "mse": 0.0487, "sigma_b": 1.1589, "r_act": 0.1651, "pred_boundary": 0.0581, "pred_mse": 0.6233}
+{"B": 2, "method": "pca_recon", "mse": 0.0167, "sigma_b": 0.5419, "r_act": 0.3807, "pred_boundary": 0.2386, "pred_mse": 0.7726}
+{"B": 2, "method": "joint_qaware", "mse": 0.0037, "sigma_b": 0.3323, "r_act": 0.5342, "pred_boundary": 0.4655, "pred_mse": 0.8797}
+{"B": 2, "method": "iso_identity", "mse": 0.1164, "sigma_b": 0.5433, "r_act": 0.363, "pred_boundary": 0.2614, "pred_mse": 0.4666}
+{"B": 2, "method": "iso_geomean", "mse": 0.0417, "sigma_b": 0.2934, "r_act": 0.5456, "pred_boundary": 0.5191, "pred_mse": 0.6475}
+{"B": 2, "method": "rand_dither_k1.0", "mse": 0.0521, "sigma_b": 1.1867, "r_act": 0.1561, "pred_boundary": 0.0523, "pred_mse": 0.6119, "clipfrac": 0.0585}
+{"B": 2, "method": "rand_nodither_k1.0", "mse": 0.0487, "sigma_b": 1.1589, "r_act": 0.1651, "pred_boundary": 0.0579, "pred_mse": 0.6288}
+{"B": 2, "method": "rand_dither_k1.5", "mse": 0.0684, "sigma_b": 0.7621, "r_act": 0.255, "pred_boundary": 0.1383, "pred_mse": 0.5652, "clipfrac": 0.0103}
+{"B": 2, "method": "rand_nodither_k1.5", "mse": 0.0673, "sigma_b": 0.74, "r_act": 0.2691, "pred_boundary": 0.1449, "pred_mse": 0.5722}
+{"B": 2, "method": "rand_dither_k2.0", "mse": 0.1131, "sigma_b": 0.5541, "r_act": 0.3109, "pred_boundary": 0.2298, "pred_mse": 0.4723, "clipfrac": 0.0018}
+{"B": 2, "method": "rand_nodither_k2.0", "mse": 0.1175, "sigma_b": 0.5096, "r_act": 0.3456, "pred_boundary": 0.2604, "pred_mse": 0.4707}
+{"B": 2, "method": "rand_dither_k3.0", "mse": 0.2524, "sigma_b": 0.4673, "r_act": 0.3473, "pred_boundary": 0.3258, "pred_mse": 0.314, "clipfrac": 0.0001}
+{"B": 2, "method": "rand_nodither_k3.0", "mse": 0.3054, "sigma_b": 0.4615, "r_act": 0.3486, "pred_boundary": 0.3352, "pred_mse": 0.2744}
+{"B": 3, "method": "rand", "mse": 0.0173, "sigma_b": 0.7051, "r_act": 0.322, "pred_boundary": 0.1668, "pred_mse": 0.7688}
+{"B": 3, "method": "pca_recon", "mse": 0.0061, "sigma_b": 0.3653, "r_act": 0.5055, "pred_boundary": 0.3842, "pred_mse": 0.8525}
+{"B": 3, "method": "joint_qaware", "mse": 0.0015, "sigma_b": 0.2793, "r_act": 0.5948, "pred_boundary": 0.5299, "pred_mse": 0.9191}
+{"B": 3, "method": "iso_identity", "mse": 0.0724, "sigma_b": 0.4166, "r_act": 0.4478, "pred_boundary": 0.3812, "pred_mse": 0.5654}
+{"B": 3, "method": "iso_geomean", "mse": 0.0204, "sigma_b": 0.2169, "r_act": 0.6472, "pred_boundary": 0.633, "pred_mse": 0.7409}
+{"B": 3, "method": "rand_dither_k1.0", "mse": 0.0177, "sigma_b": 0.7219, "r_act": 0.3131, "pred_boundary": 0.1621, "pred_mse": 0.7631, "clipfrac": 0.0275}
+{"B": 3, "method": "rand_nodither_k1.0", "mse": 0.0173, "sigma_b": 0.7051, "r_act": 0.322, "pred_boundary": 0.1717, "pred_mse": 0.7647}
+{"B": 3, "method": "rand_dither_k1.5", "mse": 0.0229, "sigma_b": 0.3693, "r_act": 0.4908, "pred_boundary": 0.3817, "pred_mse": 0.7259, "clipfrac": 0.0029}
+{"B": 3, "method": "rand_nodither_k1.5", "mse": 0.0227, "sigma_b": 0.371, "r_act": 0.5048, "pred_boundary": 0.3926, "pred_mse": 0.7304}
+{"B": 3, "method": "rand_dither_k2.0", "mse": 0.039, "sigma_b": 0.2362, "r_act": 0.623, "pred_boundary": 0.5945, "pred_mse": 0.6633, "clipfrac": 0.0003}
+{"B": 3, "method": "rand_nodither_k2.0", "mse": 0.0389, "sigma_b": 0.2312, "r_act": 0.622, "pred_boundary": 0.58, "pred_mse": 0.6571}
+{"B": 3, "method": "rand_dither_k3.0", "mse": 0.087, "sigma_b": 0.244, "r_act": 0.6032, "pred_boundary": 0.5981, "pred_mse": 0.5227, "clipfrac": 0.0}
+{"B": 3, "method": "rand_nodither_k3.0", "mse": 0.0891, "sigma_b": 0.2414, "r_act": 0.6087, "pred_boundary": 0.6114, "pred_mse": 0.5157}
+{"B": 4, "method": "rand", "mse": 0.0063, "sigma_b": 0.4958, "r_act": 0.4402, "pred_boundary": 0.2861, "pred_mse": 0.8533}
+{"B": 4, "method": "pca_recon", "mse": 0.0023, "sigma_b": 0.272, "r_act": 0.6064, "pred_boundary": 0.5191, "pred_mse": 0.9054}
+{"B": 4, "method": "joint_qaware", "mse": 0.0007, "sigma_b": 0.245, "r_act": 0.6306, "pred_boundary": 0.5785, "pred_mse": 0.9412}
+{"B": 4, "method": "iso_identity", "mse": 0.0479, "sigma_b": 0.3493, "r_act": 0.5135, "pred_boundary": 0.4699, "pred_mse": 0.63}
+{"B": 4, "method": "iso_geomean", "mse": 0.011, "sigma_b": 0.1772, "r_act": 0.7069, "pred_boundary": 0.7041, "pred_mse": 0.8073}
+{"B": 4, "method": "rand_dither_k1.0", "mse": 0.0063, "sigma_b": 0.4944, "r_act": 0.436, "pred_boundary": 0.2844, "pred_mse": 0.8496, "clipfrac": 0.0135}
+{"B": 4, "method": "rand_nodither_k1.0", "mse": 0.0063, "sigma_b": 0.4958, "r_act": 0.4402, "pred_boundary": 0.281, "pred_mse": 0.8489}
+{"B": 4, "method": "rand_dither_k1.5", "mse": 0.0075, "sigma_b": 0.2104, "r_act": 0.6865, "pred_boundary": 0.6044, "pred_mse": 0.8345, "clipfrac": 0.001}
+{"B": 4, "method": "rand_nodither_k1.5", "mse": 0.0075, "sigma_b": 0.2134, "r_act": 0.6814, "pred_boundary": 0.605, "pred_mse": 0.8359}
+{"B": 4, "method": "rand_dither_k2.0", "mse": 0.0128, "sigma_b": 0.1194, "r_act": 0.7965, "pred_boundary": 0.7768, "pred_mse": 0.7913, "clipfrac": 0.0001}
+{"B": 4, "method": "rand_nodither_k2.0", "mse": 0.0127, "sigma_b": 0.1214, "r_act": 0.7923, "pred_boundary": 0.7711, "pred_mse": 0.7935}
+{"B": 4, "method": "rand_dither_k3.0", "mse": 0.0286, "sigma_b": 0.1352, "r_act": 0.7527, "pred_boundary": 0.7633, "pred_mse": 0.7013, "clipfrac": 0.0}
+{"B": 4, "method": "rand_nodither_k3.0", "mse": 0.0286, "sigma_b": 0.1352, "r_act": 0.764, "pred_boundary": 0.767, "pred_mse": 0.7046}
+DONE

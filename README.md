@@ -16,7 +16,7 @@ Các hướng cần GPU đã được tách ra và do một khung chat khác x�
 
 ## Đã tách ra (cần GPU, khung chat khác xử lý)
 
-Các tài liệu dưới đây đã được bỏ khỏi repo này. Bản đầy đủ vẫn còn nguyên trên nhánh `research/query-aware-vector-quant`:
+Các tài liệu dưới đây đã được bỏ khỏi repo này. Bản gốc vẫn còn trên nhánh `research/query-aware-vector-quant` (tài liệu nghiên cứu) và `query-aware` (công cụ GPU):
 
 | Tài liệu đã bỏ | Nội dung | Lý do |
 |---|---|---|
@@ -26,10 +26,27 @@ Các tài liệu dưới đây đã được bỏ khỏi repo này. Bản đầy
 | `docs/02_topic_selection.md`, `docs/07_idea_bank.md` | 10 đề tài và 24 ý tưởng vòng 2, mọi ước lượng chi phí tính theo GPU-giờ | Danh mục ý tưởng GPU |
 | `handoff/` (V9.0), `integration/`, `sources/` | Chương trình cũ 12 bước: pilot LLM SEA-PTQ / PGRE / CNRG (Bước 5 "BLOCKED cho LLM/GPU") và bảng ghép nguồn | Pilot GPU |
 | `state/budget.md` | Ngân sách GPU-giờ | Không dùng GPU |
+| `kaggle_ops/gpu_dispatch.py`, `gpu_guard.py`, `gpu_probe/`, `multigpu/`, test GPU; `quy_tac_toi_uu/03_QUY_TAC_GPU.md`; `experiences_GPU.md`, `findings_GPU.md` | Công cụ, quy tắc và bài học GPU (bản gốc trên nhánh `query-aware`) | Chỉ dùng cho GPU |
+
+## Công cụ và quy tắc vận hành (CPU)
+
+Agent đọc [`CLAUDE.md`](CLAUDE.md) trước. Công cụ điều phối Kaggle chỉ còn phần CPU; phần GPU nằm ở nhánh `query-aware`.
+
+| Đường dẫn | Nội dung |
+|---|---|
+| `CLAUDE.md` | Thứ tự đọc và quy tắc bắt buộc cho agent |
+| `quy_tac_toi_uu/` | Quy tắc tối ưu bắt buộc: token, code, giờ chạy, tài nguyên Kaggle, dataset |
+| `experience_faults/`, `experience_good/` | Lỗi đã mắc và cách làm đã kiểm chứng, chia theo chủ đề |
+| `positive_findings/`, `negative_findings/` | Phát hiện đo được: cái gì hiệu quả, cái gì là ngõ cụt |
+| `DATASETS.md` | Dataset public trên Kaggle (`nhatlong1103`, `yuan1103`) để import, không tính lại |
+| `kaggle_ops/` | Kế hoạch phiên CPU, orchestrator, runner CPU, `pmap`, publish dataset, test giả lập |
 
 ## Cấu trúc repo
 
 ```
+CLAUDE.md, DATASETS.md                 ← hướng dẫn agent, danh mục dataset
+kaggle_ops/, quy_tac_toi_uu/           ← công cụ điều phối CPU, quy tắc bắt buộc
+experience_*/, *_findings/             ← bài học và phát hiện đã đo
 HANDOFF_WORK.md, HANDOFF_RESEARCH.md   ← trạng thái hiện tại (đọc trước)
 experiments/
   vector_search/   ← hướng B: qvs/ (core, methods), run_e1*.py, kaggle/ (kernel CPU), results/, tests/

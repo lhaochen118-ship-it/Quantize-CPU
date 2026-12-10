@@ -1,0 +1,40 @@
+# Lỗi đã mắc: quy trình agent, container, git
+
+Mỗi dòng là thời gian đã mất thật. Thêm lỗi mới theo mẫu trong `experience_faults/README.md`.
+
+_Nguồn: HMM-Develop nhánh `hmm-core-localization` (27/11–08/12/2026); mã `Axx/Rxx/Dxx` tra trong `research/ISSUES.md`, `ENGINEERING_LESSONS.md`, `DECISIONS.md` của repo đó._
+
+## Sự cố → quy tắc
+
+| Mã | Chuyện gì xảy ra | Quy tắc |
+|---|---|---|
+| A30/R4 | Container restart giết job cục bộ | Job > 10 phút không chạy cục bộ; job cục bộ phải resumable |
+| A79/A86/A99g | Giới hạn 5 giờ dừng cả 7 agent; restart giết mọi orchestrator cục bộ (Kaggle vẫn chạy); 3 restart/24 h; mất 2–4 h dispatch | Mọi trạng thái trên đĩa; resume bằng một lệnh; hẹn giờ check-in sau khi reset giới hạn |
+| A67/A93/A94b | Mất chat / container mới → mất scratchpad: token, feature bank ~19 GB, artifact `.npz` | Artifact giữ trên Kaggle dataset/output; script tái dựng spec từ kernel đã chạy |
+| A80/A97 | Đĩa local 100 % → orchestrator chết, output bị cắt âm thầm | Kiểm đĩa trước dispatch/collect; xoá staging ngay |
+| A77 | `git add -A` cuốn code dở của agent khác vào commit khoá đợt | `git add` theo đường dẫn; chỉ build từ commit đã xem diff |
+| R14 | Poller lặp sự kiện cũ; merge tay quên commit | `.merged`; `collect.sh` tự merge + commit + push |
+| — | Ước đoán thời gian thực sai | Luôn kiểm `date -u` thay vì đoán |
+
+## Bổ sung từ nhánh cũ: container, tiến trình, git
+
+_Nguồn: HMM-Develop nhánh `hmm-2nd-idea` + `hmm-navigation-5` (28/10–11/11/2026)._
+
+
+- **Dừng tiến trình:**
+  - `pkill -f <mẫu>` khớp cả shell của chính mình (exit 144). Dùng `pgrep -f "[r]un_x.py"` hoặc PID cụ thể.
+  - Dừng bằng PID của tiến trình **python**, không phải vỏ bash (từng có hai monitor ghi cùng một state).
+  - `cd X && cmd &` chỉ đổi thư mục trong subshell → dùng đường dẫn tuyệt đối.
+  - `rm` với biến → `"${M:?}"`.
+- **Monitor:**
+  - Monitor chết vì `ProxyError … IntrospectToken` nhưng vẫn ghi `DONE:error` dù kernel còn RUNNING. Lỗi mạng của chính mình không được coi là trạng thái kernel.
+  - Lập lịch poll phải hỏi kernel quá hạn lâu nhất trước. Ưu tiên tài khoản của lần gọi trước làm 21 kernel không được hỏi trong 50 phút.
+- **Giới hạn của agent:**
+  - Tác vụ nền có trần khoảng 2 giờ.
+  - Waiter chờ một đợt đã dừng sẽ chờ mãi.
+  - `… | tail -20` mất hết output khi job bị `timeout` giết → ghi thẳng ra file log với `flush=True`.
+- **Container:** 4 CPU, 15 GB RAM. Sau khi khởi động lại phải cài lại các gói pip đã cài thêm. Ghi tên đợt đang chạy vào file trạng thái để resume.
+- **Git:**
+  - Không force-push. Hai phiên push cùng branch → `git fetch` và merge/rebase trước khi push.
+  - `os.walk` không theo symlink thư mục → `followlinks=True`.
+  - Nhiều job cùng tạo symlink trong `/tmp` → mỗi tiến trình dùng `tempfile.mkdtemp()` riêng.

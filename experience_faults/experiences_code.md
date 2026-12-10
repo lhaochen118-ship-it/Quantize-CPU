@@ -1,0 +1,32 @@
+# Lỗi đã mắc: code (bug, kiểm chứng, so sánh số)
+
+Mỗi dòng là thời gian đã mất thật. Thêm lỗi mới theo mẫu trong `experience_faults/README.md`.
+
+_Nguồn: HMM-Develop nhánh `hmm-core-localization` (27/11–08/12/2026); mã `Axx/Rxx/Dxx` tra trong `research/ISSUES.md`, `ENGINEERING_LESSONS.md`, `DECISIONS.md` của repo đó._
+
+## Sự cố → quy tắc
+
+| Mã | Chuyện gì xảy ra | Quy tắc |
+|---|---|---|
+| A29/R3 | OpenCV ném lỗi trên cặp suy biến → chết cả chunk | `try/except` quanh mọi lời gọi RANSAC/PnP |
+| A91c/A53 | Merge đồng thời mất dòng / nhân bản dòng | Khoá file; khoá dòng theo id; `.merged` |
+| A36/R21 | 195 run mang `git_commit = "nogit"` | Ghi `build_commit` + `code_sha` lúc build |
+| R17 | Chờ bằng `pgrep -f <mẫu>` khớp chính nó → chờ mãi | Chờ theo PID hoặc file cờ |
+| A88 | Canary 3 phiên bắt 2 bug trước đợt đầy đủ; scorer in "GO 0/0" trên tập rỗng | Luôn canary + known-answer check cho scorer |
+| A95 | Bộ lọc đường dẫn khớp nhầm thư mục mask → dữ liệu rác, không lỗi | Bộ lọc chính xác; known-answer check (so chỉ số với số đã biết) |
+| A99 | Typo tên dataset, `np.diff(None)`, tràn số `exp` giết job | Canary phủ mọi loại dataset / cấu hình; tính trong log-domain |
+| A90 | Giả định 2 fold mỗi ô, thực tế có ô 3 fold → thêm một đợt | Đọc cấu trúc từ dữ liệu, không giả định |
+| A68 | VM AMD trên Kaggle: `np.logspace` khác 1 ulp so với local | Không so float bằng `==` giữa các máy |
+
+## Lỗi mới (phiên 10/12/2026, khi port `kaggle_ops`)
+
+| Mã/ngày | Chuyện gì xảy ra | Quy tắc |
+|---|---|---|
+| Q1 10/12 | Script sửa file cắt đoạn bằng `s[s.index(A):s.index(B)]`. B xuất hiện sớm hơn A (trong đoạn vừa chèn) → đoạn rỗng → `s.replace("", x)` sẽ chèn x vào **giữa mọi ký tự** và phá cả file. Chỉ được cứu nhờ một assert khác dừng script trước khi ghi | Tìm điểm cuối **sau** điểm đầu: `s.index(B, i)`. Hàm `rep(a, b)` phải `assert a and a in s`. Ghi file **một lần ở cuối**, sau khi mọi thay thế đã qua |
+| Q2 10/12 | Guard GPU chỉ kiểm **số lượng** GPU → 2 × T4 trên tier RTX vẫn `GPU_OK` (A96 không bị bắt) | Guard kiểm cả **tên** GPU (`expect_name`); dispatcher kiểm lại tên trong log (`wrong_gpu`) |
+| Q3 10/12 | Một heredoc dài sửa nhiều file lỗi ở giữa (một chuỗi không khớp) → không file nào được ghi, phải gửi lại cả heredoc (tốn token gấp đôi) | Script sửa nhiều chỗ lưu thành **file** trong scratchpad, lỗi thì sửa dòng hỏng và chạy lại file |
+| Q4 10/12 | Một assert in cả dict job (≈ 10 000 token log) khi test lỗi | Thông điệp assert chỉ in vài trường (`status`, `error`, danh sách ngắn) |
+| Q5 10/12 | Vòng đẩy job dừng (`break`) khi hết slot — đúng khi chỉ có một pool, nhưng khi thêm pool T4 riêng thì job T4 hết slot sẽ chặn cả job RTX/L4 phía sau | Mỗi pool slot một vòng riêng (job lớn trước, job T4 sau); `break` chỉ trong pool của nó |
+| Q6 10/12 | CLI `publish_dataset.py` tự cắt `sys.argv` → `--help` hay thiếu tham số thì `IndexError`. Test chỉ gọi hàm, không gọi CLI nên không bắt được | CLI luôn dùng `argparse`. Trước commit, chạy `--help` và một lệnh `--dry-run` cho mọi CLI mới |
+| Q7 10/12 | Rà soát: phiên CPU-trên-VM-L4 của `orchestrate.py` chỉ đếm phiên của chính nó, không thấy slot GPU mà `gpu_dispatch.py` đang giữ → có thể đẩy phiên thứ 3 → lỗi "Maximum batch GPU session count", tài khoản bị đưa vào `avoid` | Mọi công cụ dùng chung một tài nguyên phải đọc sổ của nhau theo **cả hai chiều** (orchestrate đọc `$SP/gpu_slots.json`, dispatcher đọc state orchestrate). Test: `test_gpu_book_respected` |
+| Q8 10/12 | Rà soát: hạn mức 30 GPU-giờ/tuần chỉ được **ghi** vào ledger, không được **dùng** → dispatcher có thể đẩy job vào tài khoản đã cạn hạn mức (job chạy dở bị dừng giữa chừng, mất giờ) | Một sổ ghi chép mà không có code đọc là sổ chết: khi thêm ledger, thêm luôn chỗ dùng + test (`test_weekly_quota`) |

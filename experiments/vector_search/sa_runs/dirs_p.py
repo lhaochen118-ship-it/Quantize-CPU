@@ -57,11 +57,12 @@ def p03(C):
         C.row(variant=str(pl), avgbits=float(b.mean()), cal=CAL, **T.eval(b, CAL))
 
 
-@D("P04", "graph-smoothed propensity: counts propagated over the item 10-NN graph (helps items never seen by calibration queries)")
+@D("P04", "graph-smoothed propensity: counts of items near the tier cut (30-70% quantile, 30k-query log) mixed with their item 10-NN mean")
 def p04(C):
     p = emp(C, 30000); T = CTiers(C, "iso_identity", (1, 3)); rng = np.random.default_rng(C.seed)
-    cold = np.nonzero(p < 1e-6)[0]; sub = cold if len(cold) <= 50000 else rng.choice(cold, 50000, replace=False)
-    Ig, _ = topk(C.X[sub], C.X, 11); sm = p.copy(); C.row(cold_frac=float(len(cold) / C.n), smoothed_items=len(sub))
+    lo_q, hi_q = np.quantile(p, [0.3, 0.7]); cold = np.nonzero((p >= lo_q) & (p <= hi_q))[0]   # items near the 50% tier cut
+    sub = cold if len(cold) <= 50000 else rng.choice(cold, 50000, replace=False)
+    Ig, _ = topk(C.X[sub], C.X, 11); sm = p.copy(); C.row(band_frac=float(len(cold) / C.n), smoothed_items=len(sub))
     for a in (0.25, 0.5, 1.0):
         q = p.copy(); q[sub] = (1 - a) * p[sub] + a * p[Ig[:, 1:]].mean(1)
         eval_scores(C, T, {f"smoothed_a{a}": q})

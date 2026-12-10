@@ -74,8 +74,8 @@ def u06(C):
 def u07(C):
     p = emp(C); bits = tier_assign(p, C.n, (1, 3, 0.5)); T = CTiers(C, "iso_identity", (1, 2, 3)); rng = np.random.default_rng(C.seed)
     d = (recall_rows(T.topk(bits, CAL)[C.nv:], C.gt, 10) - recall_rows(T.topk(np.full(C.n, 2, np.int8))[C.nv:], C.gt, 10)) / 10
-    for m in (500, 1000, len(d)):
-        ms = [d[rng.choice(len(d), m, replace=False)].mean() for _ in range(500)]
+    for m in sorted({min(500, len(d)), min(1000, len(d)), len(d)}):          # bootstrap subsets (with replacement)
+        ms = [d[rng.integers(0, len(d), m)].mean() for _ in range(500)]
         C.row(nq=m, mean=float(np.mean(ms)), sd=float(np.std(ms)), frac_sign_flip=float(np.mean(np.sign(ms) != np.sign(d.mean()))))
 
 

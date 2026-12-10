@@ -21,7 +21,9 @@ Chưa có. Ghi kết quả dương tính (cấu hình quantize giữ chính xác
 | 10/12/2026 | **Moment từ 10% item đủ (J05):** dbp 0.9419 so với 0.9422; t2i 0.5064 so với 0.5087. | T2I-1M (d=200) và DBpedia-1536 (300k item); Q_test = 2000 query; CI95 toàn độ rộng ≈ 0.012–0.017 | `research_plan/RESULTS_R1.md` (vòng 1, 183 khoá đủ dữ liệu) |
 | 10/12/2026 | **joint_qaware thắng PQ (xoay ngẫu nhiên, 8 bit/mã con) ở cùng số bit trên cả hai dataset (H01):** dbp 0.8671 so với 0.8105 (1 bit), 0.9422 so với 0.8979 (2 bit); t2i 0.5087 so với 0.4468 (2 bit). Đuôi phân phối: CVaR10 dbp 0.828 so với rand 0.742 (J07). | T2I-1M và DBpedia-1536 (300k item); Q_test 2000 query | `research_plan/RESULTS_R1.md` (phụ lục DBpedia) |
 - **Sàn lỗi MSMARCO là do bảng clip Gauss (10/12/2026, smoke vòng 3 họ W, msm 50k item):** điểm chọn và điểm ngẫu nhiên bị clip như nhau (5,1% vs 5,2% ở 2 bit), kurtosis toạ độ thấp; nhưng bảng clip Gauss giả định tỉ lệ vượt ~6e-5 ở 8 bit → phần lỗi do clip tăng từ 27% (1 bit) lên 79% (8 bit), RMSE điểm gần như phẳng từ 6 đến 8 bit. κ chọn trên Q_val (1,8) hoặc "joint+" (clip chọn trên val + gain + hệ số 4 bit) gỡ sàn: r10 4 bit 0,783 → 0,933. Mới là smoke 50k; chờ số 1M.
-\n### Vòng 2 (10/12/2026; seed 0; Q_test 2000; t2i 1M d=200, dbp 300k d=1536, msm 1M d=384; nguồn research_plan/RESULTS_R2.md)\n
+
+### Vòng 2 (10/12/2026; seed 0; Q_test 2000; t2i 1M d=200, dbp 300k d=1536, msm 1M d=384; nguồn research_plan/RESULTS_R2.md)
+
 
 #### precision
 - Cơ sở joint_qaware thắng PQ / LVQ / ext-RaBitQ-like cùng số bit, cả 3 dataset. B2 r10: t2i .5383 vs PQ .4458; dbp .9478 vs .898; msm .7836 vs .5958. B1: .2469 vs .1923, .8789 vs .8104, .5553 vs .2554. (S03; U10: joint luôn là base tốt nhất)

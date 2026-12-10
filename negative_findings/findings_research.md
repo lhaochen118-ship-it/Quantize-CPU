@@ -20,7 +20,9 @@ Chưa có. Ghi hướng đã thử mà không hiệu quả (kèm số) vào đâ
 | 10/12/2026 | **Routing / skip / cache không có giá trị:** J02 0.5085 so với joint 0.5087; F08 bỏ 10% rerank 0.9525 → 0.9135; F02 −0.016 đến −0.024 ở L=20; D09 cache float + 1 bit 0.2401 / 0.3555; D10 đếm online ≤ log hiệu chuẩn. | T2I-1M (d=200) và DBpedia-1536 (300k item); Q_test = 2000 query; CI95 toàn độ rộng ≈ 0.012–0.017 | `research_plan/RESULTS_R1.md` (vòng 1, 183 khoá đủ dữ liệu) |
 | 10/12/2026 | **Calibration giữa các tier đổi dấu theo dataset (I04):** rescale unbiased trong tier: dbp 0.6773 → 0.8915, t2i 0.5482 → 0.2894 (LS thì t2i +0.028). Không có một calibration cố định dùng được cho cả hai → vòng 2 chọn calibration trên Q_val. | T2I-1M (d=200) và DBpedia-1536 (300k item); Q_test = 2000 query; CI95 toàn độ rộng ≈ 0.012–0.017 | `research_plan/RESULTS_R1.md` (vòng 1, 183 khoá đủ dữ liệu) |
 | 10/12/2026 | **OPQ-lite và lọc 1 bit + tinh 3 bit không thắng ở cùng bộ nhớ:** OPQ-lite dbp 0.6454 (1 bit) so với PQ 0.8105 (thắng joint ở t2i 1 bit không lặp lại); F03 dbp bằng đúng 3 bit (0.9700) dù tốn 4 bit bộ nhớ, thua 4 bit (0.9846). E08 với pca không hợp lệ (ngưỡng 1 bit áp lên mọi chiều, bỏ qua phân bổ bit hỗn hợp); chỉ hàng rand hợp lệ: không có tác dụng. | T2I-1M và DBpedia-1536 (300k item); Q_test 2000 query | `research_plan/RESULTS_R1.md` (phụ lục DBpedia) |
-\n### Vòng 2 (10/12/2026; seed 0; Q_test 2000; t2i 1M d=200, dbp 300k d=1536, msm 1M d=384; nguồn research_plan/RESULTS_R2.md)\n
+
+### Vòng 2 (10/12/2026; seed 0; Q_test 2000; t2i 1M d=200, dbp 300k d=1536, msm 1M d=384; nguồn research_plan/RESULTS_R2.md)
+
 
 #### research
 - Tier làm hại rerank / sinh ứng viên. rr100 iso: t2i .7097 vs uniform .8782; msm .8368 vs .9617. joint L để đạt 0.9: t2i 400 vs 100; msm 100 vs 20. r10@L1000: t2i .9569 vs .9994. dbp bão hoà. (K05, L01, L05, L07)

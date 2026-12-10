@@ -8,5 +8,6 @@
 | `04_TOI_UU_GIO_CHAY.md` | Trước mỗi đợt commit session | Giảm giờ CPU/GPU và thời gian chờ, giữ độ chính xác |
 | `05_TAI_NGUYEN_KAGGLE.md` | Khi chia việc | 2 GPU + 5 CPU mỗi tài khoản; lấp đầy một tài khoản trước; đẩy hết lên Kaggle |
 | `06_DATASET_TAI_SU_DUNG.md` | Khi có kết quả/dữ liệu dùng lại được | Dataset public trên `nhatlong1103` (bận → `yuan1103`), ghi `DATASETS.md` |
+| `07_CHECKLIST_TRUOC_MOI_WAVE.md` | **Trước mỗi wave** | Mỗi lỗi đã mắc thành một dòng kiểm tra bắt buộc |
 
 Khi 00 mâu thuẫn với 01–06 thì 01–06 thắng (mới hơn, người dùng chốt 10/12/2026).

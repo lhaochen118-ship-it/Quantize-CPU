@@ -50,7 +50,8 @@ KAGGLE_API_TOKEN="$t" exec timeout ${KAG_TIMEOUT:-120} kaggle "$@"
 - Cần nhiều tài khoản hơn số đã cấp → **hỏi người dùng**.
 - Thứ tự ưu tiên CPU ở dự án trước: nhatlong1103 → yuan1103 → synchan5704 → loinguyentran → mucnokieu → huyenco → còn lại.
   (Dự án này: hỏi người dùng xác nhận lại danh sách và thứ tự.)
-- Tài khoản xấu: `yeshenhi` (4/4 phiên GPU không có GPU) và `mxuanquy` (6/6) → người dùng chốt chỉ dùng T4 x2 (D48).
+- Tài khoản xấu: `yeshenhi` (4/4 phiên GPU không có GPU) và `mxuanquy` (6/6) → ở dự án trước người dùng chốt chỉ dùng T4 x2 (D48). **Dự án này không dùng T4** → hai tài khoản này chỉ chạy CPU
+  (`kaggle_ops/config.json: gpu_excluded`).
   `thanhnhan2007` chưa chấp nhận luật cuộc thi của L4 → loại khỏi tier L4.
 - Pool GPU theo thứ tự trong TSV: "extract" = tài khoản 1–10, "compute" = 11–20 (khi cần 2 làn GPU song song).
 

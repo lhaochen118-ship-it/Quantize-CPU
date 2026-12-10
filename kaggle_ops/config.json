@@ -1,0 +1,29 @@
+{
+ "_note": "Copied from HMM-Develop (Dec 2026). CONFIRM the accounts and their order with the user before the first wave. Usernames only: tokens live in $SP/secrets/accounts.tsv, never here.",
+ "cpu_priority": [
+  "nhatlong1103",
+  "yuan1103",
+  "synchan5704",
+  "loinguyentran",
+  "mucnokieu",
+  "huyenco"
+ ],
+ "gpu_excluded": [
+  "yeshenhi",
+  "mxuanquy"
+ ],
+ "_gpu_excluded": "No usable RTX/L4 (HMM-Develop: 4/4 and 6/6 sessions came up without a GPU; user: T4 x2 only). T4 is not used in this project, so they get no GPU work at all.",
+ "no_rules": {
+  "l4": [
+   "thanhnhan2007"
+  ],
+  "rtx": []
+ },
+ "_no_rules": "Accounts that have not accepted the tier's competition rules (web only).",
+ "cpu_slots": 5,
+ "gpu_slots": 2,
+ "api_min_gap_s": 1.5,
+ "api_cooldown_s": 90,
+ "api_cooldown_max_s": 1800,
+ "_api": "Shared per-IP gate for ALL Kaggle calls of all processes. 1.5 s worked in Dec; Oct/Nov bans came at ~2 calls/s + bulk downloads. Raise api_min_gap_s (e.g. 15-60) if a ban happens; the cooldown doubles per consecutive rate limit."
+}

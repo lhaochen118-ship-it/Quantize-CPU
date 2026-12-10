@@ -1,6 +1,11 @@
-# 02. Lấy GPU RTX PRO 6000 / L4 x4 / T4 x2 trên Kaggle
+# 02. Lấy GPU RTX PRO 6000 / L4 x4 trên Kaggle
 
-(P100 không xuất hiện ở dự án trước. Chỉ dùng 3 tier dưới đây.)
+> **Quy tắc của dự án này (người dùng chốt 10/12/2026): chỉ chạy GPU bằng RTX PRO 6000 hoặc L4 x4. KHÔNG fallback xuống
+> T4.** Hết số lần thử của RTX rồi L4 → job **failed**, báo người dùng quyết định (đổi giờ, đổi tài khoản, chờ hạn mức).
+> Không tự chuyển T4, không tự chuyển CPU. P100 không dùng.
+>
+> T4 x2 chỉ còn xuất hiện trong tài liệu này để **nhận diện khi Kaggle âm thầm cho T4** (bẫy §3) – đó là lỗi, phải
+> cancel + push lại, không phải một lựa chọn.
 
 ## 1. Bảng tier (đo thật 03/12/2026)
 
@@ -8,10 +13,17 @@
 |---|---|---|---|---|
 | RTX PRO 6000 Blackwell | `"NvidiaRtxPro6000"` | `["generalist-gaming-agent"]` (hạn 01/03/2027) | 1 GPU 96 GB, bf16 ~420 TFLOPS, 48 vCPU, ~190 GB RAM, torch 2.11 + cu130 | trung vị push→GPU_OK ~76–83 s, max ~550–690 s (107 lần OK); 0–6 phút với 14 kernel, ≤ 13 phút với 38 kernel cùng lúc |
 | L4 x4 | `"NvidiaL4"` (**không** phải `NvidiaL4x4`) | `["gemma-4-developer-agent"]` (đã quá hạn 02/12 nhưng vẫn chạy) | 4 × L4 ~22 GB mỗi cái (4 vùng riêng, không gộp), PCIe không NVLink, 48 vCPU, 189 GB RAM | ≤ 10 phút, trung vị ~73 s |
-| T4 x2 | `"NvidiaTeslaT4"` | không có | 2 × T4, **chỉ 4 vCPU** | cấp ngay |
+| ~~T4 x2~~ (không dùng) | – | – | 2 × Tesla T4, 4 vCPU: dấu hiệu bị hạ cấp âm thầm | – |
 
-- Biến thể cũ (`automation/make_meta.py` dự án trước): RTX = `NvidiaRtxPro6000` + `arc-prize-2026-arc-agi-3` + `docker_image`
-  BYOD ghim. Grant có hạn chót → **kiểm lại tên grant còn hiệu lực cho dự án mới.**
+- Biến thể cũ (`automation/make_meta.py` của nhánh hmm-2nd-idea, 10/2026): RTX = `NvidiaRtxPro6000` +
+  `arc-prize-2026-arc-agi-3` + **bắt buộc** `docker_image` BYOD ghim (`gcr.io/kaggle-private-byod/python@sha256:…`).
+  Bản 12/2026 dùng `generalist-gaming-agent`, không cần `docker_image`. Đây là phương án dự phòng nếu grant hiện tại hết
+  hiệu lực; mọi grant đều có hạn chót → **kiểm lại tên grant còn hiệu lực cho dự án mới** (canary `gpu_probe`).
+- Hạn của grant L4 ghi khác nhau giữa các nguồn: 25/11/2026 (nhánh cũ) và "quá hạn 02/12 nhưng vẫn chạy" (nhánh core).
+  Không có bằng chứng sau 08/12 → **canary trước mỗi đợt**.
+- Tài liệu cũ có chỗ ghi `"NvidiaL4x4"` (và `make_meta.py` cũ dùng nó): **sai**. Mọi script đã chạy thật đều dùng
+  `"NvidiaL4"` + `enable_internet: false` (kernel có grant L4 không có internet).
+- Tài khoản chưa xác minh số điện thoại không được cấp GPU. Tài khoản mới: chạy `gpu_probe` một lần trước khi giao việc.
 - Cách chép cấu hình thật của một notebook chạy được GPU trên web:
   `kag.sh <acc> kernels pull <owner>/<slug> -p D -m` → đọc `machine_shape`, `competition_sources`, `docker_image`.
   Metadata `accelerator` trong file `.ipynb` tải về **bị bỏ qua** khi push bằng CLI; chỉ `kernel-metadata.json` quyết định phần cứng.
@@ -28,6 +40,7 @@
 ## 3. Bẫy chết người
 
 1. **Thiếu grant → âm thầm hạ xuống T4** (kernel k07 xin `NvidiaL4` không grant, chạy trên T4). Không có lỗi nào.
+   (Kernel không có `machine_shape` + `enable_gpu: true` cũng ra 2 × T4 mặc định – cách nhánh cũ xin T4.)
 2. **Hai grant trong một kernel → T4 x2** (A96, 04/12): builder ghi sẵn grant L4 vào metadata gốc, hàm `stage()` lại
    **nối thêm** grant RTX thay vì thay thế → 29/29 kernel "RTX" chạy trên 2 × T4. Ban đầu đổ lỗi cho Kaggle; thực ra lỗi code mình.
    Sửa:
@@ -41,14 +54,20 @@
 3. **~10 % phiên RTX/L4 lên máy không có GPU** (4 vCPU, `torch.cuda` = False) mà Kaggle vẫn báo COMPLETE.
    Sổ GPU: 22 lần `NO_GPU no CUDA device (torch_cuda=False, nvidia-smi=0, cpus=4)` trên ~130 lần chạy.
 4. **Guard chỉ đếm số GPU là chưa đủ**: trong A96 tier RTX mong 1 GPU, nhận 2 × T4 → guard vẫn `GPU_OK`. Guard trong
-   `tools/gpu_guard.py` của repo này đã thêm tham số `expect_name` (ví dụ `"RTX PRO 6000"`, `"L4"`) để bắt trường hợp này.
+   `tools/gpu_guard.py` / `kaggle_ops/gpu_guard.py` của repo này đã thêm tham số `expect_name` (`"RTX PRO 6000"`, `"L4"`)
+   và dispatcher tự gọi `_gpu_guard(n, expect_name=...)` theo tier; thêm nữa dispatcher kiểm lại tên trong log
+   (`wrong_gpu`) → 2 × T4 trên tier RTX là lỗi hạ tầng (cancel + push lại), không phải thành công.
 5. Cùng model, khác loại GPU → số hơi khác (L4 vs RTX: cosine 0.990–0.9997, A84). Một phép so sánh phải lấy mọi dữ liệu
    từ **cùng một phần cứng / phần mềm**.
 6. "FP32" trên L4/RTX (Ampere/Ada/Blackwell) **không phải FP32 thật**: PyTorch mặc định bật TF32 cho conv
    (`cudnn.allow_tf32=True`). Đặt FP32 thật làm mặc định; chỉ bật BF16/TF32 khi qua cổng kiểm (cos ≥ 0.999 so với FP32 thật
    và kết quả NN không đổi). Không dùng FP16 cho ViT (tràn số LayerNorm/attention). Rất quan trọng với dự án **quantize**:
    phải biết chính xác precision thực sự chạy.
-7. Tài khoản "xấu" lặp lại NO_GPU (yeshenhi 4/4, mxuanquy 6/6) → rút khỏi vòng RTX/L4.
+7. Tài khoản "xấu" lặp lại NO_GPU (yeshenhi 4/4, mxuanquy 6/6) → rút khỏi vòng RTX/L4. Từ 30/10 nhánh cũ đã ghi hai tài
+   khoản này xin L4 thì "rơi về CPU không báo lỗi" hoặc chạy rất chậm. Vì dự án này không dùng T4, chúng **không nhận việc
+   GPU nào** (`kaggle_ops/config.json: gpu_excluded`), chỉ chạy CPU.
+8. **Không bao giờ huỷ kernel RUNNING chỉ vì chưa thấy output** (28/10: quy tắc "RUNNING im 60 phút → restart" đã giết hai
+   kernel khoẻ). Chỉ huỷ khi QUEUED quá hạn, hoặc khi đọc được log stream (`GetKernelSessionLogsStream`) có `NO_GPU`/sai GPU.
 
 ## 4. GPU guard (bắt buộc, chạy đầu tiên trong mọi kernel GPU)
 
@@ -59,16 +78,17 @@
 
 Header do dispatcher chèn còn đặt `GPU_JOB_ID`, `GPU_TIER`, `GPU_JOB_PARAMS` (JSON) vào `os.environ` → một thư mục kernel
 chạy được nhiều job tham số hoá; kernel đọc `GPU_TIER` để chọn batch / số worker mỗi GPU (ví dụ rtx bs 64 / 6 worker,
-l4 bs 48 / 2, t4 bs 24 / 2).
+l4 bs 48 / 2).
 
 Canary rẻ nhất: kernel `gpu_probe` (matmul fp64 2048² → `probe.json`).
 
 ## 5. Chính sách dispatcher GPU (đã kiểm chứng live)
 
-- Thứ tự tier **RTX → L4 → T4**, 3 lần thử mỗi tier rồi xuống tier sau.
+- Thứ tự tier **RTX → L4**, 3 lần thử mỗi tier; hết 6 lần → job `failed` + báo cáo. **Không có tier T4** (code:
+  `kaggle_ops/gpu_dispatch.py: TIERS`, test `test_stuck_fallback_chain` khẳng định RTX×3 → L4×3 → failed).
 - Không thấy `GPU_OK` trong **10 phút** kể từ push → cancel bằng SDK `CancelKernelSession` + push lại. Poll lúc 60 s,
   rồi mỗi 90 s, cộng một lần đúng hạn chót.
-- `NO_GPU` → cancel + push lại ngay.
+- `NO_GPU` hoặc **GPU sai tên** (ví dụ Tesla T4 khi xin RTX/L4) → cancel + push lại ngay (tính là một lần thử).
 - **Lỗi hạ tầng → push lại**: kẹt hàng đợi, NO_GPU, OOM máy, lỗi trước khi guard chạy, bị hủy từ ngoài.
 - **Lỗi code → dừng, ghi `out/<job>/ERROR.log`, KHÔNG push lại**: traceback / exit ≠ 0 sau `GPU_OK`, `SyntaxError`,
   nguồn không hợp lệ, hết giờ chạy.
@@ -86,28 +106,37 @@ Canary rẻ nhất: kernel `gpu_probe` (matmul fp64 2048² → `probe.json`).
 
 ## 6. Hạn mức và slot
 
-- **2 phiên GPU / tài khoản**, RTX + L4 + T4 (và phiên "CPU trên VM L4") cộng chung. Nhiều agent chạy song song phải dùng
+- **2 phiên GPU / tài khoản**, RTX + L4 (và phiên "CPU trên VM L4") cộng chung. Nhiều agent chạy song song phải dùng
   **một sổ slot chung** `$SP/gpu_slots.json` khoá bằng `fcntl`; mục cũ > 12.5 h coi là stale; chỉ giải phóng khi Kaggle
   báo phiên đã kết thúc. Thiếu sổ chung → ~60 lần push fail vì tranh slot (A90).
 - **30 GPU-giờ / tuần / tài khoản**, reset 00:00 UTC. L4 x4: 1 giờ wall = 4 GPU-giờ → ~7.5 giờ wall/tuần/tài khoản.
   Hạn mức **không đọc được qua API** → tự ghi sổ (`Σ wall × gpus / 60` trong 7 ngày). Hết hạn mức giữa đợt từng để lại
-  151 job không được push (A97) → khi gặp `Maximum weekly GPU quota`, chuyển job còn "planned" sang phiên CPU, đừng thử
-  lại mãi cùng tài khoản.
+  151 job không được push (A97) → khi gặp `Maximum weekly GPU quota`, bỏ tài khoản đó khỏi pool 7 ngày (nhánh cũ làm vậy),
+  chuyển job sang tài khoản còn hạn mức; hết hạn mức toàn pool → báo người dùng (job vốn cần GPU thì không tự đẩy xuống
+  T4/CPU; chỉ job vốn chạy được trên CPU mới chuyển sang phiên CPU).
+- Gặp `Maximum batch GPU session count` dù mình không chạy gì ở đó = tài khoản đang bị phiên khác (người khác/agent khác)
+  dùng → bỏ qua tài khoản 5–15 phút. Kernel không phải của dự án mình (slug lạ trên tài khoản dùng chung): **không đụng**.
 - **12 giờ / phiên** (cứng). Job ước 150 phút thực tế 560–720 phút → bị giết ở 12 h không ghi gì (A98).
 
 ## 7. Khi nào dùng loại máy nào
 
 ```
 Việc có cần GPU không?  KHÔNG -> phiên CPU Kaggle
-  có: chia được >= 4 phần độc lập?  KHÔNG (một tiến trình tuần tự) -> T4 (hoặc RTX 1 GPU)
-    có: tổng >= ~40 phút tương đương T4?  KHÔNG -> T4 / RTX
-      có: L4 x4 hoặc RTX (gộp càng nhiều task vào một phiên càng tốt)
+  có: chia được >= 4 phần độc lập (4 GPU)?  KHÔNG (một tiến trình) -> RTX PRO 6000 (1 GPU 96 GB)
+    có: L4 x4 (kaggle_ops/multigpu) hoặc RTX (gộp càng nhiều task vào một phiên càng tốt)
+RTX hết lượt thử -> L4 x4 (dispatcher tự làm). L4 hết lượt -> FAILED, báo người dùng. Không T4.
 ```
 
-- L4 x4 ≈ 10–14 × một T4 (đo: 10.3×, 14.4×). `wall ≈ T_mount + 2 phút + (Σ T4-phút / speed) × 1.3`; `GPU-giờ = 4 × wall`.
+- L4 x4 ≈ 10–14 × một T4 (đo ở dự án trước: 10.3×, 14.4×; chỉ dùng để quy đổi ước lượng cũ). `wall ≈ T_mount + 2 phút +
+  (Σ phút-công-việc trên L4 x4) × 1.3`; `GPU-giờ = 4 × wall` (`kaggle_ops/plan.py: plan_gpu`, trường `l4_min`).
 - Lợi ích của L4 x4 là **wall-clock**, không phải tiết kiệm GPU-giờ. Việc một tiến trình trên L4 x4 = 3 GPU ngồi không mà
   vẫn tính hạn mức cả 4.
-- Smoke test chạy thẳng trên **phần cứng đích** với tập nhỏ (smoke trên T4 từng kẹt hàng đợi > 25 phút, L4 cấp sau ~4 phút).
+- Smoke test chạy thẳng trên **phần cứng đích** (RTX hoặc L4) với tập nhỏ (smoke trên T4 từng kẹt hàng đợi > 25 phút,
+  L4 cấp sau ~4 phút). Thăm dò bằng **chính job thật của đợt** để đo thời gian/khung, RAM đỉnh dưới tải đầy.
+- Hàng đợi không phải lúc nào cũng nhanh: 31/10 L4 QUEUED > 20 phút sau 4 lần huỷ/đẩy lại (caotienminh1, phuongnehe,
+  phatle1578); RTX có lần xếp 21 phút (28/10). Phiên GPU thứ hai trên cùng tài khoản hay QUEUED lâu hơn → khi cần nhiều
+  GPU cùng lúc, rải 1 phiên/tài khoản trước rồi mới lấp phiên thứ hai (người dùng 30/10 từng chọn lấp đủ 2 phiên/tài khoản;
+  hỏi lại nếu cần ưu tiên số tài khoản ít).
 - D26/D28: VM 48 vCPU của phiên L4/RTX là chỗ rẻ nhất cho job CPU rất nặng (runner CPU với ~44 tiến trình). Khi hết việc
   GPU, dùng slot GPU như VM 48 vCPU để giữ hàng đợi đầy.
 

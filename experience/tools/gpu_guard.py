@@ -38,7 +38,9 @@ def _gpu_guard(expect=0, out_dir=None, expect_name=None):
     except Exception:
         pass
     if not ok:
-        why = ("no CUDA device" if not names else (f"expected {expect_name!r} GPUs, got {names}" if not name_ok else f"expected {expect} GPUs, got {len(names)}"))
+        why = ("no CUDA device" if not names else "; ".join(
+            ([f"expected {expect} GPUs, got {len(names)}"] if expect and len(names) < expect else [])
+            + ([f"expected {expect_name!r} GPUs, got {names}"] if not name_ok else [])))
         print(f"NO_GPU {why} (torch_cuda={torch_cuda}, nvidia-smi={len(smi)}, cpus={_os.cpu_count()})", flush=True)
         _sys.stderr.flush()
         _sys.exit(97)

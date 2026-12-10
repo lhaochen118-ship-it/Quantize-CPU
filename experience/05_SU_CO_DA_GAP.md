@@ -9,8 +9,8 @@ Mỗi dòng là một lần mất thời gian thật ở dự án HMM-Develop (2
 |---|---|---|
 | A96 | 29/29 kernel "RTX" chạy trên 2 × T4: metadata mang **hai** competition grant (L4 + RTX) do code `stage()` nối thay vì thay thế | Mỗi kernel đúng một grant của tier đích; `kernels pull -m` kiểm kernel đầu của mỗi builder; guard kiểm tên GPU; loại trừ code mình trước khi đổ cho Kaggle |
 | k07 | Xin `NvidiaL4` không grant → âm thầm chạy T4 | Grant bắt buộc; cell đầu in "requested vs actual" |
-| A82 | ~10 % phiên RTX/L4 không có GPU mà vẫn COMPLETE; fallback T4 (4 vCPU) làm job nặng CPU chạy rất chậm | `gpu_guard` exit 97 → push lại; job nặng CPU không fallback xuống T4 (`no_t4` / `min_vcpu`) |
-| A91a/A94a | Tài khoản yeshenhi 4/4, mxuanquy 6/6 phiên RTX/L4 không có GPU; bản T4 chạy > 5 h không xong | Theo dõi sức khoẻ GPU từng tài khoản; tài khoản xấu rút khỏi vòng RTX/L4 |
+| A82 | ~10 % phiên RTX/L4 không có GPU mà vẫn COMPLETE; fallback T4 (4 vCPU) làm job nặng CPU chạy rất chậm | `gpu_guard` exit 97 → push lại. Dự án này bỏ hẳn tier T4 (người dùng 10/12/2026) |
+| A91a/A94a | Tài khoản yeshenhi 4/4, mxuanquy 6/6 phiên RTX/L4 không có GPU; bản T4 chạy > 5 h không xong | Theo dõi sức khoẻ GPU từng tài khoản; tài khoản xấu rút khỏi mọi việc GPU (`gpu_excluded`) |
 | A83/A90 | Giới hạn 2 phiên GPU/tài khoản (RTX+L4 chung) → ~60 push fail khi 7 agent tranh slot | Sổ slot chung khoá `fcntl` cho mọi dispatcher của mọi agent |
 | A93/A97/A99f | Hết hạn mức 30 GPU-giờ/tuần giữa đợt → 151 job không push được | Ghi sổ GPU-giờ; kiểm hạn mức trước khi mở phiên; hết hạn mức → chuyển sang CPU |
 | A98 | Job ước 150 phút thật 560–720 phút → bị giết ở 12 h, không ghi gì | Ghi kết quả chính trước phần phụ; checkpoint; canary đo thời gian cấu hình mới |
@@ -59,5 +59,5 @@ Mỗi dòng là một lần mất thời gian thật ở dự án HMM-Develop (2
 | A99 | Typo tên dataset, `np.diff(None)`, tràn số `exp` giết job | Canary phủ mọi loại dataset / cấu hình; tính trong log-domain |
 | A90 | Giả định 2 fold mỗi ô, thực tế có ô 3 fold → thêm một đợt | Đọc cấu trúc từ dữ liệu, không giả định |
 | A68 | VM AMD trên Kaggle: `np.logspace` khác 1 ulp so với local | Không so float bằng `==` giữa các máy |
-| A65 | L4 phụ thuộc một cuộc thi có hạn chót | Kế hoạch GPU trước hạn; có phương án T4/CPU dự phòng |
+| A65 | L4 phụ thuộc một cuộc thi có hạn chót | Kế hoạch GPU trước hạn; canary `gpu_probe` trước mỗi đợt; phương án dự phòng là grant RTX khác (`arc-prize-2026-arc-agi-3` + `docker_image`), KHÔNG phải T4; hết cách → báo người dùng |
 | — | Ước đoán thời gian thực sai | Luôn kiểm `date -u` thay vì đoán |

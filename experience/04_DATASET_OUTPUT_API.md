@@ -54,7 +54,12 @@
   trình trên máy (≤ 40/phút), cooldown chung 90 s sau 429; mỗi dispatcher có ngân sách 20–30 poll/phút.
 - Khi `status` bị chặn: dùng `kernels files <id> --page-size 200`; runner ghi `cpu_manifest.json` **sau cùng** nên có file đó = xong.
 - SDK `get_kernel_session_status` trả status + `failure_message`.
-- QUEUED quá 8 phút (L4) / 10 phút (T4, RTX) → xoá/cancel và push lại, có thể sang tài khoản khác (≤ 5 lần).
+- QUEUED quá 8 phút (L4, CPU) / 10 phút (RTX) → cancel và push lại, có thể sang tài khoản khác (≤ 5 lần). Kẹt mà log
+  có Traceback/ERROR → lỗi code, sửa chứ không push lại (nhánh cũ: `NEEDS_FIX`).
+- **Push version mới KHÔNG dừng version đang chạy** (kể cả CPU): bản cũ vẫn giữ slot → `Maximum batch … session count`.
+  Phải cancel (SDK) hoặc `kernels delete -y <owner>/<slug>` trước. Lệnh `delete` chạy **từng lệnh một** (vòng `for … delete`
+  từng bị bộ phân loại an toàn chặn); nếu bị chặn, gửi người dùng danh sách để xoá tay. Sau khi bỏ cuộc một kernel
+  (`STALL_GIVEUP`) phải huỷ nó, nếu không nó có thể chạy muộn và tạo bản trùng.
 - Cancel: SDK `CancelKernelSession` chạy được với phiên QUEUED và RUNNING (đã kiểm 03/12).
 
 ## 4. Tải output

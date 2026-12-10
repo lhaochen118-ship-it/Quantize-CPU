@@ -36,8 +36,8 @@ Khởi động một phiên CPU ~3 phút; mỗi lần push ~8 s (push tuần t�
 
 | Loại | Đặt ở đâu | Không được |
 |---|---|---|
-| GPU chia được ≥ 4 phần, ≥ ~40 phút T4 | L4 x4 / RTX | chạy tuần tự trên T4 |
-| GPU một tiến trình | T4 / RTX 1 GPU | chiếm L4 x4 (3 GPU rảnh) |
+| GPU chia được ≥ 4 phần | L4 x4 / RTX | dồn vào 1 GPU, 3 GPU ngồi không |
+| GPU một tiến trình | RTX 1 GPU (L4 x4 nếu RTX hết lượt) | T4 (dự án này không dùng T4) |
 | CPU dài (≥ 20 phút) | phiên CPU **solo**, song song trong job; rất nặng → VM 48 vCPU của L4/RTX | chạy cục bộ |
 | CPU ngắn (2–20 phút) | phiên CPU **nhiều làn** (4 job cùng lúc) | mỗi job một phiên |
 | Rất ngắn (≤ 2 phút), dữ liệu có sẵn tại chỗ | container điều phối, 4 tiến trình × 1 luồng | đẩy lên Kaggle |

@@ -13,6 +13,7 @@ _Nguồn: HMM-Develop nhánh `hmm-core-localization` (27/11–08/12/2026); mã `
 | A76 | Orchestrator đóng băng danh sách tài khoản ở lần chạy đầu → chỉ 5/20 phiên được push | Đặt tài khoản trước lần chạy đầu; sửa file state |
 | A91 | (10/12/2026) Thêm token từ transcript bằng regex `name(\\n|\s)+KGAT_` trên dòng JSON chưa giải mã → tên bị dính chữ `n` của `\n` (nanderson1202, nduylnng…) | Giải mã JSON (`json.loads`) rồi mới regex; sau khi ghi, in **tên + độ dài token** để soát, không in token |
 | A92 | (10/12/2026) Acc mới thêm giữa wave không được dùng vì `CPU_ACCOUNTS` đọc lúc import | Thêm acc vào `config.json` + `accounts.tsv`, kill orchestrator (pid của mình), **sửa `state["accounts"]`** trong `state_<wave>.json` (resume dùng danh sách đã lưu, không đọc lại config: lần restart đầu vẫn chỉ 15 acc), rồi chạy lại đúng lệnh. Kiểm tra: `len(state['accounts'])` |
+| A93 | (10/12/2026) Người dùng đưa tên `BichThuy`, nhưng username Kaggle thật là `bichthuy93`. Kaggle vẫn nhận push (kernel tạo dưới `bichthuy93/…`), còn orchestrator poll `bichthuy/…` → `Permission 'kernels.get' was denied` mãi; 5 phiên đã chạy xong bị kẹt ở `pushed` 3 giờ, chiếm 5 slot | Khi thêm acc: chạy `kag.sh <acc> kernels list --mine` và lấy cột `author` (chữ thường) làm tên trong `accounts.tsv`/`config.json`; theo dõi phiên `pushed` quá `est_min` + 30 phút |
 
 ## Lỗi liên quan wrapper
 

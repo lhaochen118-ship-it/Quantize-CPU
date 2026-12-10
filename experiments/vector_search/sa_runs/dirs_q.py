@@ -133,14 +133,16 @@ def q09(C):
             C.row(base=base, B=b, cal=cal, **{f"r{k}": float(recall_rows(I, C.gt, k).mean() / k) for k in (1, 10, 100)})
 
 
-@D("Q10", "probabilistic top-k ranking: rank by P(s_j > tau_q) = Phi((s_hat_j - tau_q) / sigma_j) with per-item sigma_j vs by s_hat")
+@D("Q10", "probabilistic candidate lists: rank the top-400 by z = (s_hat - tau_L) / sigma_j (per-item sigma, tau_L = estimated L-th score), L = 50 / 100; recall@100 and rerank")
 def q10(C):
-    from scipy.special import ndtr
+    """Note: ranking by Phi(z / c) equals ranking by z for every c > 0, and with tau at rank 10 the top-10 SET is unchanged
+    by construction; the knob that matters is the list boundary tau_L, so only candidate-list metrics can move."""
+    from .dirs_l import in_list
     for base, b in (("iso_identity", 1), ("joint_qaware", 1)):
         T, _ = single(C, base, b); f, rn = resid_norm(T, b); I0 = scored_topk(C, T, b, f, K=400)
-        C.row(base=base, B=b, rank="mean", **C.evaluate(I0[:, :100]))
+        C.row(base=base, B=b, rank="mean", r100_in_list100=in_list(I0[C.nv:, :100], C.gt, 100), **C.evaluate(I0[:, :100]))
         Y = T.Yh[b].astype(F32) * f[:, None].astype(F32); Qm, off = T.Qm[b], T.off[b]; qn = np.linalg.norm(Qm, axis=1)
-        S = gather_scores(Qm, Y, I0, off).astype(np.float64); sig = qn[:, None] * rn[I0] / np.sqrt(C.d)
-        for c in (0.5, 1.0, 2.0):
-            tau = S[:, 9:10]; P = ndtr((S - tau) / np.maximum(c * sig, 1e-12))
-            I = np.take_along_axis(I0, np.argsort(-(P + 1e-9 * S), 1)[:, :100], 1); C.row(base=base, B=b, rank=f"prob_c{c}", **C.evaluate(I))
+        S = gather_scores(Qm, Y, I0, off).astype(np.float64); sig = np.maximum(qn[:, None] * rn[I0] / np.sqrt(C.d), 1e-12)
+        for L in (50, 100):
+            z = (S - S[:, L - 1:L]) / sig; I = np.take_along_axis(I0, np.argsort(-z, 1, kind="stable")[:, :100], 1)
+            C.row(base=base, B=b, rank=f"z_tau{L}", r100_in_list100=in_list(I[C.nv:], C.gt, 100), **C.evaluate(I))

@@ -1,6 +1,6 @@
 """Collect the rows of every direction job (dir_<ID>_<data>_s<seed>[_n<items>].json under a root) into one markdown
 report: one table per (direction, data, seed), constant columns moved to a header line, floats rounded to 4 digits.
-python experiments/vector_search/sa_runs/aggregate_dirs.py <root> <out.md> [--json out.json]"""
+python experiments/vector_search/sa_runs/aggregate_dirs.py <root> <out.md> [--json out.json] [--fams KLMN...]"""
 import sys, os, glob, json, re, collections
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..")))   # repo root (titles)
@@ -8,14 +8,17 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..",
 DROP = {"tag", "data", "seed", "n", "d"}
 
 
-def load(root):
-    out = collections.OrderedDict()
+def load(root, fams=None):
+    """A key seen twice (retried session, or a re-run after a fix) keeps the NEWEST file: a re-run after a fix must
+    supersede the old output even when it has fewer rows (the old rule kept the fuller file, which kept buggy runs)."""
+    out = collections.OrderedDict(); mt = {}
     for f in sorted(glob.glob(os.path.join(root, "**", "dir_*.json"), recursive=True)):
         m = re.match(r"dir_([A-Z]+\d\d)_(.+)_s(\d+)(?:_n(\d+))?\.json$", os.path.basename(f))
         if not m: continue
         key = (m.group(1), m.group(2) + (f"_n{m.group(4)}" if m.group(4) else ""), int(m.group(3)))
-        rows = json.load(open(f))
-        if key not in out or len(rows) > len(out[key]): out[key] = rows       # retried sessions: keep the fuller file
+        if fams and m.group(1).rstrip("0123456789") not in fams: continue
+        rows = json.load(open(f)); t = os.path.getmtime(f)
+        if key not in out or t > mt[key]: out[key], mt[key] = rows, t
     return out
 
 
@@ -41,7 +44,8 @@ def table(rows):
 
 def main():
     root, out = sys.argv[1], sys.argv[2]
-    res = load(root); titles = {}
+    fams = sys.argv[sys.argv.index("--fams") + 1] if "--fams" in sys.argv else None
+    res = load(root, fams); titles = {}
     try:
         from experiments.vector_search.sa_runs import directions as dmod
         dmod.load_all()

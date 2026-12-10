@@ -40,7 +40,7 @@ clip = []
 for k, rs in sorted(g.items()):
     base = [r for r in rs if r["kappa"] == 1.0]
     if not base: continue
-    best = max(rs, key=lambda r: r["r10_val"])
+    best = max(rs, key=lambda r: (round(r["r10_val"], 6), r["kappa"] == 1.0))   # ties -> kappa = 1 (no change)
     m, lo, hi = boot_diff(arr(best, f"{best['method']}|k{best['kappa']:g}_rt"), arr(base[0], f"{base[0]['method']}|k1_rt"))
     clip.append(dict(data=k[0], B=k[1], seed=k[2], method=k[3], kappa_star=best["kappa"], r10_k1=base[0]["r10"],
                      r10_kstar=best["r10"], gain=m, ci_lo=lo, ci_hi=hi, oracle_best_test=max(r["r10"] for r in rs)))

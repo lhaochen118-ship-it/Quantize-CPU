@@ -11,6 +11,8 @@ _Nguồn: HMM-Develop nhánh `hmm-core-localization` (27/11–08/12/2026); mã `
 | A83/A90 | Giới hạn 2 phiên GPU/tài khoản (RTX+L4 chung) → ~60 push fail khi 7 agent tranh slot | Sổ slot chung khoá `fcntl` cho mọi dispatcher của mọi agent |
 | A74 | Không export `SP` → mọi lệnh fail nhưng được ghi "pushed" (68 phiên ma); sau đó thiếu module → mọi job chết | Từ chối chạy thiếu `SP`; push chỉ tính khi có `successfully`; trong 5 phút kiểm một kernel thật sự chạy |
 | A76 | Orchestrator đóng băng danh sách tài khoản ở lần chạy đầu → chỉ 5/20 phiên được push | Đặt tài khoản trước lần chạy đầu; sửa file state |
+| A91 | (10/12/2026) Thêm token từ transcript bằng regex `name(\\n|\s)+KGAT_` trên dòng JSON chưa giải mã → tên bị dính chữ `n` của `\n` (nanderson1202, nduylnng…) | Giải mã JSON (`json.loads`) rồi mới regex; sau khi ghi, in **tên + độ dài token** để soát, không in token |
+| A92 | (10/12/2026) Acc mới thêm giữa wave không được dùng vì `CPU_ACCOUNTS` đọc lúc import | Thêm acc vào `config.json` + `accounts.tsv`, kill orchestrator (pid của mình), **sửa `state["accounts"]`** trong `state_<wave>.json` (resume dùng danh sách đã lưu, không đọc lại config: lần restart đầu vẫn chỉ 15 acc), rồi chạy lại đúng lệnh. Kiểm tra: `len(state['accounts'])` |
 
 ## Lỗi liên quan wrapper
 

@@ -35,6 +35,41 @@ def wave1():
     return out
 
 
+SYNTH_ONLY = {"G04", "G05", "G06"}          # build their own synthetic problems: the job's dataset is only a placeholder
+TINY = "synth:d=32,n=20000,mtest=500"
+
+
+def direction_ids():
+    import subprocess
+    out = subprocess.run([sys.executable, "-m", M + "directions", "--data", "x", "--dir", "x", "--list"],
+                         capture_output=True, text=True, check=True).stdout
+    return [ln.split()[0] for ln in out.splitlines() if ln.strip()]
+
+
+def directions_smoke():
+    """Kaggle smoke on real data, small: T2I with 50k items (exact GT recomputed). Measures time / RAM per direction."""
+    out = []
+    for did in direction_ids():
+        data = TINY if did in SYNTH_ONLY else "t2i --nitems 50000"
+        out.append(job(f"directions --data {data} --dir {did} --seed 0", "" if did in SYNTH_ONLY else DS["t2i"], 4, 3))
+    return out
+
+
+def directions_wave(est=None):
+    """Round 1: every direction on T2I-1M and DBpedia (300k items; J10 needs the full GT file)."""
+    est = est or {}
+    out = []
+    for did in direction_ids():
+        if did in SYNTH_ONLY:
+            for seed in (0, 1, 2):
+                out.append(job(f"directions --data {TINY} --dir {did} --seed {seed}", "", *est.get((did, "synth"), (20, 6))))
+            continue
+        out.append(job(f"directions --data t2i --dir {did} --seed 0", DS["t2i"], *est.get((did, "t2i"), (40, 9))))
+        sub = "" if did == "J10" else " --nitems 300000"
+        out.append(job(f"directions --data dbp --dir {did} --seed 0{sub}", DS["dbp"], *est.get((did, "dbp"), (60, 12))))
+    return out
+
+
 if __name__ == "__main__":
-    for j in {"w1": wave1}[sys.argv[1]]():
+    for j in {"w1": wave1, "d1smoke": directions_smoke, "d1": directions_wave}[sys.argv[1]]():
         print(json.dumps(j))

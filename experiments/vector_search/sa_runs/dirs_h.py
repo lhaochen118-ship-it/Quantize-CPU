@@ -51,7 +51,13 @@ def assign_pq(Z, Cn, aniso=0.0, chunk=65536):
 class PQ:
     """Product quantizer: nsub sub-spaces of ds dims, 2^nb centroids each (B bits per dim -> ds = nb / B)."""
     def __init__(self, Ytrain, B, nb=8, w=None, seed=0, aniso=0.0, iters=12):
-        n, d = Ytrain.shape; self.ds = int(round(nb / B)); assert d % self.ds == 0, (d, self.ds)
+        n, d = Ytrain.shape
+        for nb_ in [nb] + [x for x in (7, 6, 5, 4, 3, 2) if x < nb]:      # largest codebook whose sub-space width divides d
+            ds = nb_ / B
+            if ds == int(ds) and d % int(ds) == 0: nb = nb_; break
+        else:
+            raise ValueError(f"no PQ layout for d={d}, B={B}")
+        self.ds = int(nb / B); self.nb = nb
         self.nsub = d // self.ds; self.aniso = aniso
         self.cb = [kmeans_w(Ytrain[:, m * self.ds:(m + 1) * self.ds], 2 ** nb, iters, w, seed + m, aniso) for m in range(self.nsub)]
 
@@ -76,7 +82,7 @@ def pq_eval(C, L, B, w=None, aniso=0.0, name=None, **kw):
     Y = ytrans(L, C.X); idx = sample(C, seed=C.seed)
     pq = PQ(Y[idx], B, w=None if w is None else w[idx], seed=C.seed, aniso=aniso)
     Yh = pq.decode_all(Y); m, _ = C.eval_enc(L, Yh, name=name); del Y
-    C.row(B=B, **kw, **m); return m, Yh
+    C.row(B=B, pq_nb=pq.nb, pq_ds=pq.ds, **kw, **m); return m, Yh
 
 
 def pca_balanced(C, ds):

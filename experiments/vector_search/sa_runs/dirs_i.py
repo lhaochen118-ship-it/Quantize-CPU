@@ -168,7 +168,7 @@ def i09(C):
                 I_, V_ = [], []
                 for s in range(0, len(C.Qall), 256):
                     S = Qm[s:s + 256] @ Y.T + cq[s:s + 256][:, a[idx]]
-                    t = np.argpartition(-S, 99, 1)[:, :100]; I_.append(idx[t]); V_.append(np.take_along_axis(S, t, 1))
+                    kk = min(100, S.shape[1]); t = np.argpartition(-S, kk - 1, 1)[:, :kk]; I_.append(idx[t]); V_.append(np.take_along_axis(S, t, 1))
                 Is.append(np.concatenate(I_)); Vs.append(np.concatenate(V_))
             I = np.concatenate(Is, 1); V = np.concatenate(Vs, 1); I = np.take_along_axis(I, np.argsort(-V, 1)[:, :100], 1)
             C.row(method=meth, coding="ivf_residual", plan=nm, **C.evaluate(I))

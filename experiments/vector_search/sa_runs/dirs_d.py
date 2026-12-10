@@ -20,7 +20,7 @@ class Tiers:
         for b in np.unique(bits):
             idx = np.nonzero(bits == b)[0]
             Qm = self.Qm[b] if rows is None else self.Qm[b][rows]; off = self.off[b] if rows is None else self.off[b][rows]
-            I, V = topk(Qm, self.Yh[b][idx], 100, off); Is.append(idx[I]); Vs.append(V)
+            I, V = topk(Qm, self.Yh[b][idx], min(100, len(idx)), off); Is.append(idx[I]); Vs.append(V)   # a tier may hold < 100 items
         I = np.concatenate(Is, 1); V = np.concatenate(Vs, 1)
         return np.take_along_axis(I, np.argsort(-V, 1)[:, :100], 1)
 

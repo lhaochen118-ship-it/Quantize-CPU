@@ -187,8 +187,19 @@ def merge(out, kid, state_dir):
     return sum(1 for r in man.get("per_job", []) if r.get("rc") == 0)
 
 
+def gpu_book_used(path, now, max_age_s=12.5 * 3600):
+    """acc -> GPU sessions held in gpu_dispatch's shared slot book ($SP/gpu_slots.json, written atomically). An
+    'l4' session here (CPU work on an L4x4 VM) needs one of the same 2 GPU slots per account, so they must be counted."""
+    try:
+        d = json.load(open(path))
+    except (OSError, ValueError, TypeError):
+        return {}
+    return {a: sum(1 for e in es if now - e.get("t", 0) < max_age_s) for a, es in d.get("slots", {}).items()}
+
+
 def run(plan_path, state_dir, wave, backend, accounts=CPU_ACCOUNTS, max_polls_per_min=30, tick=5.0, commit=None,
-        max_ticks=None, prefix=None):
+        max_ticks=None, prefix=None, gpu_book=None):
+    if gpu_book is None and os.environ.get("SP"): gpu_book = os.path.join(os.environ["SP"], "gpu_slots.json")
     prefix = prefix or CFG.get("slug_prefix", "qa")
     os.makedirs(state_dir, exist_ok=True); sp = os.path.join(state_dir, f"state_{wave}.json")
     if os.path.exists(sp):
@@ -219,7 +230,8 @@ def run(plan_path, state_dir, wave, backend, accounts=CPU_ACCOUNTS, max_polls_pe
                 cand = [a for a in cand if a not in NO_L4]
                 xf = os.path.join(state_dir, "l4_exclude.txt")
                 if os.path.exists(xf): cand = [a for a in cand if a not in set(open(xf).read().split())]
-            cand = [a for a in cand if running[(a, kind)] < SLOTS_BY_KIND[kind]]      # fill-first: priority order below
+            book = gpu_book_used(gpu_book, now) if kind == "l4" and gpu_book else {}   # GPU slots held by gpu_dispatch
+            cand = [a for a in cand if running[(a, kind)] + book.get(a, 0) < SLOTS_BY_KIND[kind]]   # fill-first below
             if not cand: continue
             owners = {q.get("pin") for q in ready if q.get("pin") and q is not s}
             cand = sorted(cand, key=lambda x: (x in owners and not s.get("pin"), accounts.index(x) if x in accounts else -1))

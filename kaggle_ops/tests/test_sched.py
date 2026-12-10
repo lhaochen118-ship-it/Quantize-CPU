@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Tests of the multi-account scheduler (no Kaggle calls). Run: python3 kaggle_ops/tests/test_sched.py
 Ported from HMM-Develop research/sched/test_sched.py; the HMM job registry is replaced by a synthetic generic job set."""
-import os, sys, json, tempfile, collections, random
+import os, sys, json, tempfile, collections, random, time
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(os.path.dirname(HERE)))
 from kaggle_ops.costs import CostModel, load_jobs, job_key
 from kaggle_ops.plan import plan, naive, plan_gpu, SESSION, plan_mixed, L4VM, Infeasible, attach_after
@@ -140,6 +140,19 @@ def test_mixed_fill_first(cm, jobs):
     return p, base
 
 
+def test_gpu_book_respected():
+    """orchestrate 'l4' sessions (CPU work on an L4x4 VM) share the 2 GPU slots with gpu_dispatch: an account whose
+    slots are held in $SP/gpu_slots.json gets no L4 VM session."""
+    acc = cpu_priority(); d = tempfile.mkdtemp(); book = os.path.join(d, "gpu_slots.json")
+    json.dump({"slots": {acc[0]: [{"ref": "x/a", "t": time.time()}, {"ref": "x/b", "t": time.time()}],
+                         acc[1]: [{"ref": "x/c", "t": time.time() - 13 * 3600}]}}, open(book, "w"))      # acc[1]'s entry is stale
+    ses = [dict(kind="l4", sources="x", lanes=1, jobs=[{"cmd": f"m g{i} e", "ipar": 15, "est_min": 5}], est_min=9.0) for i in range(3)]
+    pp = os.path.join(d, "plan.json"); json.dump({"sessions": ses, "accounts_used": acc}, open(pp, "w"))
+    st = O.run(pp, d, "g", O.FakeBackend(scale=0.002, seed=1), tick=0.001, prefix="qa", gpu_book=book)
+    got = [s["acc"] for s in sorted(st["sessions"], key=lambda s: s["t_push"])]
+    assert acc[0] not in got and got[:2] == [acc[1]] * 2, got
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as t: test_costs(t)
     cm = CostModel(None); jobs = synthetic_jobs()
@@ -149,6 +162,7 @@ if __name__ == "__main__":
     used = test_parsimony_and_deps(p)
     test_after_attach(jobs)
     pm, pb = test_mixed_fill_first(cm, jobs)
+    test_gpu_book_respected()
     print(f"mixed plan: {pm['n_l4_sessions']} L4 + {pm['n_sessions'] - pm['n_l4_sessions']} CPU sessions, makespan "
           f"{pm['makespan_min']} min (CPU only {pb['makespan_min']} min)")
     print(f"SCHED TESTS PASSED | {len(jobs)} synthetic jobs: plan {p['n_sessions']} sessions {p['makespan_min']} min on "

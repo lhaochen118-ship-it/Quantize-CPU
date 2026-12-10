@@ -41,5 +41,8 @@
  ],
  "_dataset_owners": "Reusable datasets/results are published PUBLIC under the first owner; if it is busy, the second.",
  "plan_eps": 0.0,
- "_plan_eps": "0 = smallest makespan (use the free resources fully, user 10/12/2026); >0 = fewest accounts within (1+eps) x best."
+ "_plan_eps": "0 = smallest makespan (use the free resources fully, user 10/12/2026); >0 = fewest accounts within (1+eps) x best.",
+ "gpu_week_quota_h": 30,
+ "gpu_quota_reset_weekday": null,
+ "_gpu_quota": "Kaggle: 30 GPU-h/week/account; L4x4 counts 4 GPU-h per wall hour. Not readable through the API: gpu_dispatch sums kaggle_ops/state/gpu_ledger.jsonl (+ live attempts) and skips accounts where used + job need > quota. gpu_quota_reset_weekday: 0=Mon..6=Sun (reset 00:00 UTC); null = rolling 7 days (safe, may under-use). Set it once the reset day is confirmed on the Kaggle settings page."
 }

@@ -19,7 +19,9 @@ Bộ công cụ này được chuyển từ HMM-Develop (`research/sched/`, `kag
 - Job đánh dấu `--t4-ok` (vừa 2×T4, không cần GPU lớn) được giao cho tài khoản T4 trước. Chỉ tràn sang RTX/L4 khi T4 đầy **và** slot lớn đang rảnh, không job lớn nào chờ (`t4_overflow`).
 - Preflight cũng chạy một lần trước lần push đầu tiên. Code hỏng → job `code_error`, có `ERROR.log`, không tốn giờ GPU.
 - `gpu_guard` kiểm cả **số lượng** và **tên** GPU. Dispatcher kiểm lại tên trong log (`wrong_gpu`): xin RTX mà nhận 2×T4 (A96) là lỗi hạ tầng → huỷ, đẩy lại.
-- Mọi tham số nằm trong `config.json` (`gpu_wait_min`, `gpu_attempts_per_tier`, `gpu_max_cycles`, `t4_only`, `t4_overflow`).
+- **Hạn mức 30 GPU-giờ/tuần/tài khoản** (L4 x4 tính 4 GPU-giờ mỗi giờ): API không đọc được, nên dispatcher cộng ledger `state/gpu_ledger.jsonl` + phiên đang chạy, bỏ qua tài khoản mà `đã dùng + expect_min × số GPU > 30`. Không tài khoản nào còn hạn mức → job chờ, không đốt lượt thử.
+- Phiên CPU-trên-VM-L4 của `orchestrate.py` và phiên của `gpu_dispatch.py` dùng chung 2 slot GPU: orchestrate đọc sổ `$SP/gpu_slots.json`, dispatcher đọc state của orchestrate.
+- Mọi tham số nằm trong `config.json` (`gpu_week_quota_h`, `gpu_quota_reset_weekday`, `gpu_wait_min`, `gpu_attempts_per_tier`, `gpu_max_cycles`, `t4_only`, `t4_overflow`).
 
 ## Thành phần
 

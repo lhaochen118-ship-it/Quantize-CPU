@@ -163,3 +163,4 @@ _Nguồn: HMM-Develop nhánh `hmm-2nd-idea` + `hmm-navigation-5` (28/10–11/11/
 
 - **T4 cho việc nhỏ, tràn sang GPU lớn chỉ khi GPU lớn đang rảnh**: job `t4_ok` vào T4 của yeshenhi/mxuanquy trước. Khi T4 đầy, job chỉ lấy slot RTX/L4 nếu không job lớn nào chờ. Kết quả: không lãng phí slot nào, việc lớn không bị chặn. Test: `test_t4_accounts`.
 - **Vòng RTX ↔ L4 có preflight ở giữa**: sau 5 lần RTX thất bại thì kiểm code trước khi đổi phần cứng. Lỗi của mình (như A96) bị bắt ở đây, không bị đổ cho Kaggle.
+- **Hạn mức tuần tính từ ledger** (10/12/2026): dispatcher cộng giờ chạy sau `GPU_OK` × số GPU của tier (L4 x4 = 4) trong cửa sổ tuần, cộng phiên đang chạy, cộng nhu cầu job (`expect_min`); tài khoản vượt 30 h bị bỏ qua. Hết tài khoản thì job chờ, không đốt lượt thử RTX/L4. Code: `gpu_dispatch.quota_used`, `week_start`.

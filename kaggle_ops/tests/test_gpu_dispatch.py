@@ -279,6 +279,30 @@ def test_external_slots_and_gpu_limit(tmp):
     assert sb.snapshot()["cool"].get("quynhle07", 0) > 0
 
 
+def test_weekly_quota(tmp):
+    """30 GPU-h / week / account: an account whose ledger (+ the job's expected need) exceeds the quota is skipped;
+    hours older than the window do not count; with no quota anywhere the job waits instead of burning attempts."""
+    clk = Clock(); L = os.path.join(tmp, "ledger.jsonl")
+    rec = lambda acc, tier, run_h, age_h: json.dumps({"account": acc, "tier": tier, "run_s": run_h * 3600,
+                                                       "t_end": clk.t - age_h * 3600, "start_utc": "x"}) + "\n"
+    open(L, "w").write(rec("nhatlong1103", "l4", 7.3, 2) + rec("quynhle07", "rtx", 100, 8 * 24))   # 29.2 h / old
+    u = G.quota_used(L, G.week_start(clk.t, None))
+    assert abs(u["nhatlong1103"] - 29.2) < 1e-6 and u.get("quynhle07", 0) == 0, dict(u)
+    d, fk, sb, _ = mk(tmp, lambda a, s, m, n: {"queue_s": 60, "run_s": 600}, clock=clk, job_kw={"expect_min": 60})
+    st = d.run(max_ticks=500); j = st["jobs"][0]
+    assert j["status"] == "done" and j["winner"].startswith("quynhle07/"), (j["status"], j.get("winner"))
+    L2 = [json.loads(l) for l in open(L)][-1]; assert "t_end" in L2 and L2["account"] == "quynhle07"
+    t2 = os.path.join(tmp, "b"); os.makedirs(t2)
+    open(os.path.join(t2, "ledger.jsonl"), "w").write(rec("nhatlong1103", "rtx", 29.5, 1) + rec("quynhle07", "rtx", 29.5, 1))
+    d, fk, sb, _ = mk(t2, lambda a, s, m, n: {"queue_s": 60, "run_s": 600}, clock=Clock(), job_kw={"expect_min": 60})
+    st = d.run(max_ticks=50); j = st["jobs"][0]
+    assert fk.pushes == [] and j["status"] not in ("failed", "done") and j.get("quota_wait"), (j["status"], len(fk.pushes))
+    # weekday reset: Monday 00:00 UTC
+    mon = 1765756800.0                                 # 2025-12-15 (Mon) 00:00 UTC
+    assert G.week_start(mon + 5 * 3600, 0) == mon and G.week_start(mon + 4 * 86400, 0) == mon
+    assert G.week_start(mon - 1, 0) == mon - 7 * 86400 and G.week_start(mon + 3600, 5) == mon - 2 * 86400   # Sat reset
+
+
 def test_no_rules_exclusion(tmp):
     """thanhnhan2007 never gets an L4 push (gemma rules not accepted); a pool of only that account: RTX x5 -> failed
     (max_cycles=1). A 'must accept this competition's rules' push error excludes (account, tier) in the shared book."""
@@ -469,7 +493,7 @@ if __name__ == "__main__":
              test_t4_accounts, test_wrong_gpu_t4, test_stuck_then_ok, test_no_gpu_running, test_no_gpu_terminal,
              test_code_error, test_infra_error_before_guard, test_slot_limit_pool, test_external_slots_and_gpu_limit,
              test_no_rules_exclusion, test_resume, test_resume_pushing, test_straggler, test_stage_and_parsers,
-             test_slotbook_concurrency]
+             test_slotbook_concurrency, test_weekly_quota]
     only = sys.argv[1:]
     for t in tests:
         if only and t.__name__ not in only: continue

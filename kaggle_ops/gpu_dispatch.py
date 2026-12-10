@@ -61,7 +61,7 @@ Python API:
   st["jobs"][0]["status"] in ("done", "code_error", "failed"); ["winner"] = "acc/slug"; ["result_dir"] = OUT/j01
 Pools (GPU-eligible accounts in priority order, config gpu_excluded removed): all | extract = first 10 | compute = 11-20 |
   acc1,acc2,... ."""
-import os, sys, json, time, re, shutil, fcntl, statistics, collections, threading, contextlib
+import os, calendar, sys, json, time, re, shutil, fcntl, statistics, collections, threading, contextlib
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 if ROOT not in sys.path: sys.path.insert(0, ROOT)
@@ -89,6 +89,35 @@ GUARD_FILE = os.path.join(HERE, "gpu_guard.py")
 LEDGER = os.environ.get("GPU_LEDGER") or os.path.join(HERE, "state", "gpu_ledger.jsonl")
 TERMINAL_JOB = ("done", "code_error", "failed")
 LIVE = ("pushing", "pushed", "running", "downloading")
+WEEK_QUOTA_H = float(_CFG.get("gpu_week_quota_h", 30))   # Kaggle: 30 GPU-h / week / account (L4x4 counts 4 per wall hour)
+QUOTA_RESET = _CFG.get("gpu_quota_reset_weekday")         # 0=Mon..6=Sun reset at 00:00 UTC; None -> rolling 7 days (safe)
+TIER_GPUS = {t["tier"]: t["gpus"] for t in TIERS}
+
+
+def week_start(now, reset_weekday=QUOTA_RESET):
+    """Start of the current quota window (epoch s): last <reset_weekday> 00:00 UTC, or now - 7 days when unknown."""
+    if reset_weekday is None: return now - 7 * 86400.0
+    day0 = now - (now % 86400.0); wd = time.gmtime(now).tm_wday
+    return day0 - ((wd - int(reset_weekday)) % 7) * 86400.0
+
+
+def quota_used(ledger, since, now=None):
+    """acc -> GPU-hours billed since `since`, from the ledger (one line per finished attempt). Billed time = run time after
+    GPU_OK (a session that never got a GPU costs no GPU quota) x the tier's GPU count (L4x4 = 4)."""
+    used = collections.Counter()
+    if not ledger or not os.path.exists(ledger): return used
+    for line in open(ledger):
+        try:
+            r = json.loads(line)
+        except ValueError:
+            continue
+        t_end = r.get("t_end")
+        if t_end is None:
+            try: t_end = calendar.timegm(time.strptime(r["start_utc"], "%Y-%m-%dT%H:%MZ")) + 60.0 * r.get("wall_min", 0)
+            except (KeyError, ValueError): continue
+        if t_end < since: continue
+        used[r["account"]] += float(r.get("run_s") or 0) / 3600.0 * TIER_GPUS.get(r.get("tier"), r.get("gpus") or 1)
+    return used
 
 
 def sp_dir():
@@ -559,13 +588,15 @@ class Dispatcher:
     def __init__(self, state_path, backend, slots, pool, out_dir=None, tag="gd", owner=None, no_output_s=NO_OUTPUT_S,
                  poll_s=60.0, tick=10.0, replicate=True, ledger=LEDGER, clock=time.time, sleep=time.sleep, tiers=TIERS,
                  attempts_per_tier=ATTEMPTS_PER_TIER, max_polls_per_min=20, stage_root=None, log=None, threads=True,
-                 guard_file=GUARD_FILE, max_cycles=MAX_CYCLES, t4_only=None, t4_overflow=T4_OVERFLOW, preflight=True):
+                 guard_file=GUARD_FILE, max_cycles=MAX_CYCLES, t4_only=None, t4_overflow=T4_OVERFLOW, preflight=True,
+                 quota_h=WEEK_QUOTA_H, quota_reset=QUOTA_RESET):
         self.sp_path = state_path; self.b = backend; self.slots = slots; self.out_dir = out_dir; self.tag = tag
         self.no_output_s = no_output_s; self.poll_s = poll_s; self.tick = tick; self.replicate = replicate
         self.ledger = ledger; self.clock = clock; self.sleep = sleep; self.tiers = tiers; self.apt = attempts_per_tier
         self.max_polls = max_polls_per_min; self.polls = []; self.threads = threads; self.guard_file = guard_file
         self.max_cycles = max_cycles; self.t4_overflow = t4_overflow; self.do_preflight = preflight
         self.t4_only = set(T4_ONLY if t4_only is None else t4_only)
+        self.quota_h = quota_h; self.quota_reset = quota_reset; self._qc = (None, None)
         self.ti = {t["tier"]: i for i, t in enumerate(self.tiers)}
         self.stage_root = stage_root or os.path.join(os.path.dirname(os.path.abspath(state_path)), "gd_stage")
         self.logf = log or (lambda m: print(f"[gpu_dispatch {time.strftime('%H:%M:%S')}] {m}", flush=True))
@@ -615,7 +646,7 @@ class Dispatcher:
                "wall_min": round((a["t_end"] - a["t_push"]) / 60.0, 2), "gpus": a.get("gpus"), "task": job["label"],
                "machine": a["machine"], "tier": a["tier"], "attempt": a["n"], "tier_attempt": a["k"],
                "queue_s": round((a.get("t_gpu_ok") or a["t_end"]) - a["t_push"], 1),
-               "run_s": round(a["t_end"] - a["t_gpu_ok"], 1) if a.get("t_gpu_ok") else 0.0,
+               "run_s": round(a["t_end"] - a["t_gpu_ok"], 1) if a.get("t_gpu_ok") else 0.0, "t_end": round(a["t_end"], 1),
                "outcome": a["outcome"], "reason": a.get("reason", ""), "job": job["id"], "tag": self.st["tag"],
                "sid": a.get("sid"), "replica": a.get("replica", False), "gpu_names": a.get("gpu_names", [])}
         if not self.ledger: return
@@ -679,6 +710,21 @@ class Dispatcher:
         job.setdefault("preflights", []).append({"when": when, "t": self.clock(), "ok": True})
         return True
 
+    # -- weekly GPU quota (30 GPU-h / account; not readable through the API -> ledger + live attempts)
+    def _quota_used(self, acc):
+        now = self.clock(); since = week_start(now, self.quota_reset)
+        try: sig = (os.path.getmtime(self.ledger), os.path.getsize(self.ledger), int(since))
+        except (OSError, TypeError): sig = (None, None, int(since))
+        if self._qc[0] != sig: self._qc = (sig, quota_used(self.ledger, since))
+        live = sum((now - a["t_gpu_ok"]) / 3600.0 * TIER_GPUS.get(a["tier"], 1) for j in self.st["jobs"]
+                   for a in j["attempts"] if a["acc"] == acc and a["state"] in LIVE and a.get("t_gpu_ok"))
+        return self._qc[1].get(acc, 0.0) + live
+
+    def _quota_ok(self, acc, tier, job):
+        if not self.quota_h: return True
+        need = float(job.get("expect_min") or 60) / 60.0 * tier["gpus"]
+        return self._quota_used(acc) + need <= self.quota_h
+
     # -- push
     def _push(self, job, now, replica=False, big_waiting=False):
         if self.do_preflight and not job.get("preflights") and not job["attempts"]:
@@ -698,7 +744,16 @@ class Dispatcher:
                 self.logf(f"{job['id']}: T4 slots full, big-GPU slot idle -> RTX/L4 cycle")
                 return self._push(job, now)
             return "noslot_t4"
+        if cand:
+            ok = [a for a in cand if self._quota_ok(a, tier, job)]
+            if not ok:
+                if not job.get("quota_wait"):
+                    self.logf(f"{job['id']}: free {tier['tier']} slots only on accounts without weekly GPU quota left "
+                              f"({', '.join(cand[:5])}); waiting")
+                job["quota_wait"] = True
+            cand = ok
         if not cand: return "noslot"
+        job.pop("quota_wait", None)
         cand.sort(key=lambda a: (a in job["avoid"], a in used_by_job, self.st["pool"].index(a)))
         acc = cand[0]
         k = 1 + sum(1 for a in job["attempts"] if a["tier"] == tier["tier"])

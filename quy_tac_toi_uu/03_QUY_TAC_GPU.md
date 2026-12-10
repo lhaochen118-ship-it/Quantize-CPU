@@ -43,7 +43,8 @@ L4 x4: push -> chờ tối đa 15 phút; không thấy -> cancel + push lại; t
 
 ## Giới hạn không đổi
 
-- 2 phiên GPU / tài khoản (mọi tier cộng chung); 30 GPU-giờ / tuần / tài khoản (L4 x4 tính 4 GPU-giờ mỗi giờ); 12 h / phiên.
+- 2 phiên GPU / tài khoản (mọi tier cộng chung, **kể cả phiên CPU chạy trên VM L4 của orchestrate**); 30 GPU-giờ / tuần / tài khoản (L4 x4 tính 4 GPU-giờ mỗi giờ); 12 h / phiên.
+- Dispatcher tự bỏ qua tài khoản sắp hết hạn mức tuần (ledger + phiên đang chạy + `expect_min` của job). Luôn ghi `expect_min` cho job GPU để phép tính này đúng. Ngày reset hạn mức chưa xác minh → mặc định cửa sổ trượt 7 ngày (`gpu_quota_reset_weekday` = null).
 - Gặp `Maximum weekly GPU quota` → bỏ tài khoản đó khỏi pool; hết hạn mức toàn pool → báo người dùng.
 - Trước mỗi đợt: chạy `gpu_probe` trên pool (grant còn hiệu lực? tài khoản mới đã xác minh số điện thoại?).
 

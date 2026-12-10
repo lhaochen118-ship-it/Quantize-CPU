@@ -101,7 +101,9 @@ def publish(folder, slug, title, backend, owners=None, note="", wait_s=1800, pol
             args = (["datasets", "version", "-p", d, "-m", f"sha256 {h[:16]}", "-r", "zip"] if exists else
                     ["datasets", "create", "-p", d, "--public", "-r", "zip"])
             out = backend._k(owner, *args, timeout=7200)
-            if BUSY.search(out) or not re.search(r"success|created|uploaded|version", out, re.I):
+            st2 = backend._k(owner, "datasets", "status", f"{owner}/{slug}", timeout=120).strip().lower()
+            landed = (st2.endswith("ready") or "pending" in st2) and not exists     # 10/12: CLI text lacked every keyword
+            if not landed and (BUSY.search(out) or not re.search(r"success|created|uploaded|version", out, re.I)):
                 reasons.append(f"{owner}: {out.strip()[-200:]}"); log(f"{owner} busy/failed -> next owner"); continue
             t0 = time.time(); st = ""
             while time.time() - t0 < wait_s:
@@ -130,6 +132,8 @@ if __name__ == "__main__":
     ap.add_argument("--note", default=""); ap.add_argument("--owners", help="comma list; default config dataset_owners")
     ap.add_argument("--kag", help="default $SP/kag.sh"); ap.add_argument("--wait-min", type=float, default=30)
     ap.add_argument("--dry-run", action="store_true", help="check only, no Kaggle call")
+    ap.add_argument("--scratch", help="dir of the shared API gate file: MUST be the running orchestrator's --scratch "
+                                      "(default $SP/orch); a different dir means a second, unshared gate")
     o = ap.parse_args()
     if o.dry_run:
         e, w = check(o.folder, o.slug, o.title); h = content_hash(o.folder)
@@ -137,7 +141,8 @@ if __name__ == "__main__":
                           "already": catalog_find(h)}, indent=1)); sys.exit(1 if e else 0)
     from kaggle_ops.orchestrate import KaggleBackend
     sp = os.environ.get("SP") or sys.exit("export SP=<scratchpad> first")
-    b = KaggleBackend(o.kag or os.path.join(sp, "kag.sh"), os.path.join(sp, "orch"))
+    scratch = o.scratch or os.path.join(sp, "orch"); os.makedirs(scratch, exist_ok=True)
+    b = KaggleBackend(o.kag or os.path.join(sp, "kag.sh"), scratch)
     r = publish(o.folder, o.slug, o.title, b, o.owners.split(",") if o.owners else None, o.note,
                 wait_s=60 * o.wait_min)
     print(json.dumps(r))

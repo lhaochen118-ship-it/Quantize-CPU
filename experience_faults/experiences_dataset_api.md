@@ -95,3 +95,8 @@ So với nhánh core (12/2026): cổng chung 1.5 s (≤ 40 lệnh/phút cho **m�
 - **Output:**
   - Monitor phải chép mọi file trung gian cần cho phân tích sau. Lần thiếu đã phải tải lại 39 `results.tar`.
   - Collector của đợt cũ có thể ghi đè kết quả đợt mới → mỗi đợt một thư mục riêng.
+
+| Mã | Chuyện gì xảy ra | Quy tắc |
+|---|---|---|
+| D10 (10/12/2026) | `publish_dataset` tạo gate API ở `$SP/orch/.kaggle_gate`, còn orchestrator đang chạy dùng `<--scratch>/.kaggle_gate` (`$SP/w1/k`): hai gate riêng, nên "gate dùng chung theo IP" không còn dùng chung (lần đầu còn lỗi `FileNotFoundError` vì thư mục chưa có) | Mọi công cụ gọi Kaggle khi orchestrator đang chạy phải trỏ **cùng thư mục gate**: `publish_dataset --scratch <scratch của orchestrator>`; kiểm `ls <scratch>/.kaggle_gate` trước khi chạy |
+| D11 (10/12/2026) | `datasets create` 1.4 GB thành công nhưng CLI chỉ in thanh tiến trình (không có "success/created") → `publish` coi là thất bại, upload lại sang owner thứ hai → **2 bản trùng** (nhatlong1103 và yuan1103) | Sau `create`/`version`, hỏi `datasets status`: ready/pending = đã lên, không thử owner khác. Test hồi quy trong `kaggle_ops/tests/test_publish_dataset.py` |

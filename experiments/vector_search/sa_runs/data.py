@@ -14,7 +14,7 @@ SETS = {
     "dbp": dict(slug="dbpedia-openai1536-split-gt", base="base.890K.fbin", learn="query.learn.100K.fbin",
                 test="query.test.10K.fbin", gt="gt.ip.top100.query10K.npy"),
     "msm": dict(slug="msmarco-e5small-1m", base="base.1M.fbin", learn="query.learn.100K.fbin",
-                test="query.test.10K.fbin", gt=None),
+                test="query.test.10K.fbin", gt="gt.ip.top100.query10K.npy"),   # kaggle/assemble_msm.py (exact IP)
 }
 NCAL, NVAL = 90_000, 1_000
 

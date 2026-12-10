@@ -1,8 +1,8 @@
 """Family C: bit allocation and basis (which directions deserve bits when the goal is selection, and from how little data?)."""
 import numpy as np
 from .directions import D
-from qvs.core import Encoder, allocate_bits, random_orthogonal, second_moment, quantize_codes
-from qvs.methods import joint_basis, psd_sqrt
+from qvs.core import Encoder, allocate_bits, random_orthogonal, second_moment
+from qvs.methods import joint_basis
 from qvs.sa import topk, empirical_propensity
 from .dirs_b import transform_chunks
 
@@ -18,11 +18,15 @@ def joint_enc(C, Sx_basis, Sq, B, gamma=1.0, seed=0, Sx_scale=None, block_rotate
     return Encoder(W, bits, C.mu, W @ Sxs @ W.T, C.alphas, block_rotate=block_rotate, rng=np.random.default_rng(seed))
 
 
-@D("C01", "allocation weight a^gamma * s: how much should query energy count for recall?")
+@D("C01", "allocation weight a^gamma * s in the PCA basis of Sx (gamma=1: pca_qaware); in the joint basis a = 1 by construction")
 def c01(C):
+    w, U = np.linalg.eigh(C.Sx); o = np.argsort(-w); W = U[:, o].T          # rows = PCA directions
+    s_ = np.maximum(w[o], 1e-30); a_ = np.diag(W @ C.Sq @ W.T)
     for B in (1, 2, 3):
-        for g in (0.0, 0.5, 1.0, 1.5, 2.0):
-            m, _ = C.eval_enc(joint_enc(C, C.Sx, C.Sq, B, g, C.seed)); C.row(B=B, gamma=g, **m)
+        for g in (0.0, 0.5, 1.0, 1.5, 2.0, 3.0):
+            bits = allocate_bits(np.maximum(a_, 1e-30) ** g * s_, int(round(B * C.d)), C.deltas, 8)
+            e = Encoder(W, bits, C.mu, W @ C.Sx @ W.T, C.alphas, block_rotate=True, rng=np.random.default_rng(C.seed))
+            m, _ = C.eval_enc(e); C.row(B=B, gamma=g, basis="pca", n_dims_with_bits=int((bits > 0).sum()), **m)
 
 
 def alpha_L(C, L):

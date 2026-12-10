@@ -54,7 +54,7 @@ def r02(C):
         T = CTiers(C, base, (B, B + 1)); rng = np.random.default_rng(C.seed)
         for r in (4, 16):
             frac = min(1.0, 32 * r / C.d); bits = tier_assign(rng.random(C.n), C.n, (B, B + 1, frac))
-            C.row(base=base, B=B, r=r, variant="same_bits_as_extra_code", bits_per_dim=float(bits.mean()), **T.eval(bits, "val"))
+            C.row(base=base, B=B, r=r, variant="same_bits_as_extra_code", bits_per_dim=float(bits.mean()), **T.eval(bits, "val0"))
 
 
 @D("R03", "what explains propensity? Spearman of empirical propensity with <mq, x>, |x|, x' Sq x, and the analytic propensity")
@@ -97,11 +97,11 @@ def r06(C):
     for base in ("iso_identity", "joint_qaware"):
         T = CTiers(S, base, (1, 3)); ex = ((C.X.astype(np.float64) - C.mu) @ Pm).astype(F32); add = (C.Qall @ Pm).astype(F32)
         Yc = {b: T.Yh[b] for b in (1, 3)}; Qc = {b: T.Qm[b] for b in (1, 3)}
-        for cal in ("none", "item_unbiased"):
+        for cal in ("none", "item_unbiased", "item_ls"):
             for b in (1, 3):                    # factor on the code part only, then append the exact channel column
                 idx = np.arange(C.n); f = T.factor(b, cal, idx).astype(F32)
                 T.Yh[b] = np.c_[Yc[b].astype(F32) * f[:, None], ex]; T.Qm[b] = np.c_[Qc[b], add]
-            C.row(base=base, variant="channel+tiers", cal=cal, **T.eval(bits, "none"))
+            C.row(base=base, variant="channel+tiers", cal=cal, **C.evaluate(T.topk(bits, "none")))   # C, not S: rerank on the true x
         T2 = CTiers(C, base, (1, 3))
         for cal in ("none", "item_unbiased", "val"): C.row(base=base, variant="tiers", cal=cal, **T2.eval(bits, cal))
         C.row(base=base, variant="channel_uniform2", **channel_eval(C, base, 2, Pm))
@@ -109,10 +109,15 @@ def r06(C):
 
 @D("R07", "centred-query basis: joint basis built from the centred query covariance + exact mean channel vs joint from the second moment")
 def r07(C):
+    from .dirs_g import subctx
     Pm = qdirs(C, "mean")
     for B in (1, 2):
         m0, _ = C.eval_enc(C.enc("joint_qaware", B)); C.row(B=B, variant="joint_second_moment", **m0)
-        C.row(B=B, variant="joint_centred+mean_channel", **channel_eval(C, "joint_qaware", B, Pm))
+        C.row(B=B, variant="joint_mean_projected+mean_channel", **channel_eval(C, "joint_qaware", B, Pm))
+        mq = C.Qc[:90000].mean(0).astype(F32); S = subctx(C, C.X, C.Qc[:90000] - mq, C.Qv, C.Qt); S.gt, S.gv = C.gt, C.gv
+        e = S.enc("joint_qaware", B); Yh = e.encode(C.X); Qa = C.Qall - mq      # <q, x> = <q - mq, x> + <mq, x> (exact float)
+        Qm = np.c_[e.qmap(Qa), np.ones(len(Qa), F32)].astype(F32); Y = np.c_[Yh, C.X @ mq].astype(F32)
+        I, _ = topk(Qm, Y, 100, Qa @ e.muf); C.row(B=B, variant="joint_centred+mean_channel", **C.evaluate(I))
 
 
 @D("R08", "which subspace to keep exact (r = 8 floats): top query PCs vs top item PCs vs random directions")

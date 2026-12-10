@@ -90,14 +90,14 @@ def u08(C):
             C.row(r=r, B=B, r10=T.eval(u)["r10"], r10_cal=T.eval(u, CAL)["r10"])
 
 
-@D("U09", "tier fraction vs n: best hi-tier fraction f (val-chosen among .1/.25/.5) for (1,2,f) at n = 10% / 100%")
+@D("U09", "tier plan vs n at a fixed 1.5 bits: val-chosen among (1,2,.5) / (1,3,.25) / (1,4,1/6) at n = 10% / 100%")
 def u09(C):
     rng = np.random.default_rng(C.seed)
     for fr in (0.1, 1.0):
         idx = np.sort(rng.choice(C.n, int(fr * C.n), replace=False)) if fr < 1 else np.arange(C.n)
-        S = subctx(C, C.X[idx], C.Qc[:30000], C.Qv, C.Qt) if fr < 1 else C; p = emp(S, 30000); T = CTiers(S, "iso_identity", (1, 2)); res = []
-        for f in (0.1, 0.25, 0.5):
-            m = T.eval(tier_assign(p, S.n, (1, 2, f)), CAL); res.append((f, m)); C.row(n_frac=fr, f=f, **m)
+        S = subctx(C, C.X[idx], C.Qc[:30000], C.Qv, C.Qt) if fr < 1 else C; p = emp(S, 30000); T = CTiers(S, "iso_identity", (1, 2, 3, 4)); res = []
+        for f in ((1, 2, 0.5), (1, 3, 0.25), (1, 4, 1 / 6)):            # all 1.5 bits per dim on average
+            bits = tier_assign(p, S.n, f); m = T.eval(bits, CAL); res.append((str(f), m)); C.row(n_frac=fr, f=str(f), avgbits=float(bits.mean()), **m)
         b = max(res, key=lambda r: r[1]["r10_val"]); C.row(n_frac=fr, summary="val_choice", f=b[0], r10=b[1]["r10"])
 
 

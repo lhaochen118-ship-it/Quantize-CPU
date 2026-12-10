@@ -5,7 +5,7 @@ rank / z-score normalisation, calibrated scores) and rerank budgets, judged on r
 import numpy as np
 from .directions import D
 from .dirs_d import emp
-from .dirs_m import CTiers
+from .dirs_m import CTiers, VAL_MODES
 from qvs.sa import topk, tier_assign, recall_rows, gather_scores
 
 F32 = np.float32
@@ -14,7 +14,7 @@ F32 = np.float32
 def per_tier(T, bits, cal, K):
     """Per tier b: (global indices, scores) of each query's top-K within the tier."""
     out = {}
-    if cal == "val": cal = T.choose_cal(bits)
+    if cal in VAL_MODES: cal = T.choose_cal(bits, VAL_MODES[cal])
     if cal == "affine": T.topk(bits, "affine", rows=np.arange(1), K=1)          # fits the per-tier affine map if needed
     for b in np.unique(bits):
         idx = np.nonzero(bits == b)[0]; f = T.factor(b, cal, idx).astype(F32); a, c = T.aff.get(int(b), (1.0, 0.0)) if cal == "affine" else (1.0, 0.0)
@@ -65,7 +65,7 @@ def l01(C):
         C.row(plan="uniform2", rule="score", cal="none", L=L, **after_rerank(C, merge(per_tier(T, u, "none", L), "score", L)))
         for cal in ("none", "item_unbiased", "val"):
             parts = per_tier(T, bits, cal, L)
-            ch = T.choose_cal(bits) if cal == "val" else cal
+            ch = T.choose_cal(bits, VAL_MODES[cal]) if cal in VAL_MODES else cal
             for rule in ("score", "z", "rank"): C.row(plan="1/3@0.5", rule=rule, cal=cal, cal_chosen=ch, L=L, **after_rerank(C, merge(parts, rule, L)))
 
 
@@ -115,11 +115,22 @@ def l05(C):
         C.row(config=nm, **{f"r10_L{L}": v for L, v in out.items()}, **{f"L_for_{t}": v for t, v in need.items()})
 
 
-@D("L06", "split candidate budget: top-L_hi from the high tier + top-L_lo from the low tier (L = 200), sweep L_lo")
+def val_rerank(C, I):
+    """Recall@10 after exact rerank of the candidate list, on the Q_val rows (for choices)."""
+    Iv = I[:C.nv]; ex = gather_scores(C.Qv, C.X, Iv); rr = np.take_along_axis(Iv, np.argsort(-ex, 1), 1)
+    return float(recall_rows(rr, C.gv, 10).mean() / 10)
+
+
+@D("L06", "low-tier score offset c x (tier noise x |q|) before the score merge, c chosen on Q_val after rerank (L = 100 / 200)")
 def l06(C):
     p, T = setup(C); bits = tier_assign(p, C.n, (1, 3, 0.5)); parts = per_tier(T, bits, "none", 200)
-    for llo in (20, 50, 100, 150):
-        I = np.concatenate([parts[1][0][:, :llo], parts[3][0][:, : 200 - llo]], 1); C.row(L_lo=llo, **after_rerank(C, I))
+    T.set_noise(); sc = (T.noise[1] * np.linalg.norm(T.Qm[1], axis=1)).astype(F32)[:, None]
+    for L in (100, 200):
+        res = []
+        for c in (-1.0, 0.0, 0.5, 1.0, 2.0, 4.0):
+            P = dict(parts); P[1] = (parts[1][0], parts[1][1] + c * sc); I = merge(P, "score", L)
+            v, t = val_rerank(C, I), after_rerank(C, I); res.append((c, v, t)); C.row(L=L, c=c, rerank_val=v, **t)
+        b = max(res, key=lambda r: (round(r[1], 6), r[0] == 0.0)); C.row(L=L, summary="val_choice", c=b[0], **b[2])
 
 
 @D("L07", "recall@100 of the candidate list (L = 100 / 1000) under tiers vs uniform: is the loss confined to the rerank boundary?")

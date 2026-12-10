@@ -9,8 +9,10 @@ import hashlib
 from qvs.sa import topk, gather_scores, tier_assign, recall_rows
 
 F32 = np.float32
-CALS = ("none", "tier_ls", "tier_unbiased", "item_unbiased", "item_ls", "affine", "val")
+CALS = ("none", "tier_ls", "tier_unbiased", "item_unbiased", "item_ls", "affine", "val", "val0")
 VAL_CANDS = ("none", "tier_ls", "item_ls", "item_unbiased", "affine")   # "val": the one with the best recall on Q_val
+VAL_CANDS0 = ("none", "tier_ls", "affine")     # "val0": same, but no per-item float (memory-equal comparisons)
+VAL_MODES = {"val": VAL_CANDS, "val0": VAL_CANDS0}
 
 
 class CTiers:
@@ -49,21 +51,21 @@ class CTiers:
             A = np.c_[V.ravel(), np.ones(V.size)]; coef, *_ = np.linalg.lstsq(A, S.ravel(), rcond=None)
             self.aff[int(b)] = (float(coef[0]), float(coef[1]))
 
-    def choose_cal(self, bits):
+    def choose_cal(self, bits, cands=VAL_CANDS):
         """Calibration chosen on Q_val only (recall@10 of the val rows vs the val GT); ties -> earlier in VAL_CANDS."""
-        key = hashlib.md5(np.ascontiguousarray(bits).tobytes()).hexdigest(); self._calc = getattr(self, "_calc", {})
+        key = hashlib.md5(np.ascontiguousarray(bits).tobytes()).hexdigest() + "|" + ",".join(cands); self._calc = getattr(self, "_calc", {})
         if key not in self._calc:
             rows = np.arange(self.C.nv); best = None
-            for cal in VAL_CANDS:
+            for cal in cands:
                 r = float(recall_rows(self.topk(bits, cal, rows=rows), self.C.gv, 10).mean())
                 if best is None or r > best[1] + 1e-9: best = (cal, r)
             self._calc[key] = best[0]
-            self.C.row(diag="cal_choice", base=self.base, avgbits=float(np.mean(bits)), cal_chosen=best[0], val_r10=best[1] / 10)
+            self.C.row(diag="cal_choice", base=self.base, cands=",".join(cands), avgbits=float(np.mean(bits)), cal_chosen=best[0], val_r10=best[1] / 10)
         return self._calc[key]
 
     def topk(self, bits, cal="none", rows=None, K=100, optimism=0.0):
         Is, Vs = [], []
-        if cal == "val": cal = self.choose_cal(bits)
+        if cal in VAL_MODES: cal = self.choose_cal(bits, VAL_MODES[cal])
         if cal == "affine" and self.affkey != hashlib.md5(np.ascontiguousarray(bits).tobytes()).hexdigest(): self.fit_affine(bits)
         for b in np.unique(bits):
             idx = np.nonzero(bits == b)[0]; f = self.factor(b, cal, idx).astype(F32)
@@ -79,7 +81,7 @@ class CTiers:
 
     def eval(self, bits, cal="none", **kw):
         m = self.C.evaluate(self.topk(bits, cal, **kw))
-        if cal == "val": m["cal_chosen"] = self.choose_cal(bits)
+        if cal in VAL_MODES: m["cal_chosen"] = self.choose_cal(bits, VAL_MODES[cal])
         return m
 
     def set_noise(self):

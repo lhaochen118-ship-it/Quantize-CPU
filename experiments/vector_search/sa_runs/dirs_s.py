@@ -76,8 +76,8 @@ def s04(C):
     p = emp(C)
     for sd in (0, 1, 2):
         C.seed = sd; T = CTiers(C, "joint_qaware", (1, 2, 3, 4), kappa=kstar(C, "joint_qaware", (1, 2, 3, 4)))
-        res, best = val_pick(C, T, p, 2.0); u = [r for r in res if r[0][2] == 0 and r[1] == "none"][0]
-        C.row(rot_seed=sd, plan=str(best[0]), cal=best[1], r10=best[2]["r10"], r10_uniform2=u[2]["r10"], delta=best[2]["r10"] - u[2]["r10"])
+        res, best = val_pick(C, T, p, 2.0); u = max((r for r in res if r[0][2] == 0), key=lambda r: round(r[2]["r10_val"], 6))   # best uniform, same calibration freedom
+        C.row(rot_seed=sd, plan=str(best[0]), cal=best[1], r10=best[2]["r10"], r10_uniform2=u[2]["r10"], uniform_cal=u[1], delta=best[2]["r10"] - u[2]["r10"])
     C.seed = 0
 
 
@@ -87,9 +87,10 @@ def s05(C):
     for budget in (2.0, 3.0):
         res, best = val_pick(C, T, p, budget); bpl, bcal = best[0], best[1]
         a = recall_rows(T.topk(bits_of(p, C.n, bpl), bcal)[C.nv:], C.gt, 10) / 10
-        b = recall_rows(T.topk(np.full(C.n, int(budget), np.int8))[C.nv:], C.gt, 10) / 10
+        u = max((r for r in res if r[0][2] == 0), key=lambda r: round(r[2]["r10_val"], 6))   # best uniform, same calibration freedom
+        b = recall_rows(T.topk(bits_of(p, C.n, u[0]), u[1])[C.nv:], C.gt, 10) / 10
         d = a - b; bs = np.array([d[rng.integers(0, len(d), len(d))].mean() for _ in range(2000)])
-        C.row(budget=budget, plan=str(bpl), cal=bcal, mean_delta=float(d.mean()), ci_lo=float(np.quantile(bs, 0.025)), ci_hi=float(np.quantile(bs, 0.975)))
+        C.row(budget=budget, plan=str(bpl), cal=bcal, uniform_cal=u[1], mean_delta=float(d.mean()), ci_lo=float(np.quantile(bs, 0.025)), ci_hi=float(np.quantile(bs, 0.975)))
 
 
 @D("S06", "very low budgets: 1.0 / 1.25 bits: (1,2,.25) tiers + calibration, joint 1-bit + factor, iso 1-bit + factor")

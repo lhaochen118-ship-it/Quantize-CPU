@@ -57,7 +57,7 @@ def q03(C):
         C.row(base=base, B=b, variant="codes_only", bits_total=float(b), **T.eval(np.full(C.n, b, np.int8)))
         C.row(base=base, B=b, variant="codes+factor", bits_total=b + extra, **T.eval(np.full(C.n, b, np.int8), "item_unbiased"))
         bits = bits_random(C, (b, b + 1, extra), C.seed)                            # extra bits spread over random items
-        C.row(base=base, B=b, variant="codes+random_extra_bits", bits_total=float(bits.mean()), **T.eval(bits, "item_unbiased"))
+        C.row(base=base, B=b, variant="codes+random_extra_bits", bits_total=float(bits.mean()), **T.eval(bits, "val0"))   # no per-item float: memory-equal
 
 
 @D("Q04", "per-dimension-group factors: G = 1, 2, 4, 8 unbiased factors per item (G floats) for iso 1-bit and joint 1-bit")

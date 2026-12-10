@@ -52,6 +52,12 @@ def sample_err(C, e, Yh, m=100000):
     return e.transform(C.X[s]), Yh[s]
 
 
+
+def hits_in(I, G):
+    """Per query: how many of G's items (the true top-k) are anywhere in the candidate list I (any length).
+    recall_rows(found, gt, k) cuts found to its first k columns, so it cannot measure recall after a depth-L rerank."""
+    return np.array([np.intersect1d(a, b).size for a, b in zip(I, G)], np.int32)
+
 @D("N01", "closed-form recall formula Phi((s_j - tau)/(sqrt2 sigma_b)) vs simulation-free actual recall@10, per config and per query")
 def n01(C):
     Iex, Vex = C.ex; Qa = C.Qt[:C.nana]; P, A = [], []
@@ -124,7 +130,7 @@ def n05(C):
     for m, B in GRID2:
         e = C.enc(m, B); Yh = e.encode(C.X); sb, _, _ = C.sigma_b(e, Yh); I, _ = topk(e.qmap(Qa), Yh, 100, Qa @ e.muf)
         for L in (20, 50, 100):
-            act = recall_rows(I[:, :L], Iex[:, :10], 10) / 10; pr = formula_recall(Vex.astype(np.float64), sb, 10, L)
+            act = hits_in(I[:, :L], Iex[:, :10]) / 10; pr = formula_recall(Vex.astype(np.float64), sb, 10, L)
             P.append(pr.mean()); A.append(act.mean()); C.row(method=m, B=B, L=L, pred=float(pr.mean()), act=float(act.mean()))
         del Yh
     C.row(summary=1, spearman=float(spearmanr(P, A)[0]), mae=float(np.mean(np.abs(np.array(P) - np.array(A)))))
@@ -166,8 +172,8 @@ def n08(C):
     pred = np.stack([formula_recall(V, sa, 10, L) for L in Ls], 1)
     for t in (0.9, 0.95, 0.98):
         Lq = Ls[np.argmax(np.c_[pred >= t, np.ones(len(V), bool)], 1).clip(max=len(Ls) - 1)]
-        act = np.array([recall_rows(I[i:i + 1, :Lq[i]], Iex[i:i + 1, :10], 10)[0] / 10 for i in range(len(I))])
-        Lf = int(round(Lq.mean())); fixed = recall_rows(I[:, :Lf], Iex[:, :10], 10) / 10
+        act = np.array([hits_in(I[i:i + 1, :Lq[i]], Iex[i:i + 1, :10])[0] / 10 for i in range(len(I))])
+        Lf = int(round(Lq.mean())); fixed = hits_in(I[:, :Lf], Iex[:, :10]) / 10
         C.row(target=t, mean_L=float(Lq.mean()), r10_adaptive=float(act.mean()), r10_fixed_same_mean_L=float(fixed.mean()),
               cvar10_adaptive=float(np.sort(act)[: len(act) // 10].mean()), cvar10_fixed=float(np.sort(fixed)[: len(fixed) // 10].mean()))
 

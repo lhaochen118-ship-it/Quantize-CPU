@@ -1,2 +1,0 @@
-# Step 5 expansion — V8.1
-Đọc `05B_Expanded_Research_Hypotheses.md` trước. CSV/JSON là danh mục có cấu trúc tương ứng, không phải experiment results. Không sửa registry kết quả gốc hoặc 34 hypotheses Step 4. `experiment_suites_12.csv`, `direction_ranking_15.csv`, `priority_tests_15.csv` dùng để tìm kiếm/sàng lọc. Bản bổ sung được chuyển từ trao đổi sau V8, không có thêm web audit hoặc thí nghiệm ở lần đóng gói này. Các hình minh họa trong chat được chuyển thành mô tả/công thức, không phải hình dữ liệu. Thứ tự và điểm là đề xuất, không phải xếp hạng thực nghiệm.

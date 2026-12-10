@@ -1,6 +1,0 @@
-﻿id,title,url,read_location,engineering_observation,license_status,commit,execution,verified_on
-Q401,GPTQ,https://github.com/IST-DASLab/gptq,README usage/dependencies; gptq.py page opened,Llama/OPT reference code; old torch dependencies. Qwen port not validated.,LICENSE file visible; exact terms not rechecked,UNPINNED,NOT_RUN,2026-12-05
-Q402,AWQ,https://github.com/mit-han-lab/llm-awq,README usage and quantizer.py page opened,Explicit fake vs real flow; W4g128 example; W2/3 hardware not assumed.,MIT label visible,UNPINNED,NOT_RUN,2026-12-05
-Q403,TWLA,https://github.com/Kishon-zzx/TWLA,README KOTMS / ILA-AMP,Examples request 4 GPUs; cannot assume distributed accounts. W1.58A4 differs from W-only.,Not verified,UNPINNED,NOT_RUN,2026-12-05
-Q404,BALANCER,https://github.com/sinuofan/IJCAI2026-BALANCER,"Root paths BALANCER.py, profiler, evaluation","Official link from proceedings; check how reconstructed weights stored, bytes vs logical budget.",License not visible in reviewed excerpt,UNPINNED,NOT_RUN,2026-12-05
-Q405,D2Quant,https://github.com/XIANGLONGYAN/D2Quant,Repo root and search excerpt,Recent baseline lead; pin submodules and verify actual pack format.,Not verified,UNPINNED,NOT_RUN,2026-12-05

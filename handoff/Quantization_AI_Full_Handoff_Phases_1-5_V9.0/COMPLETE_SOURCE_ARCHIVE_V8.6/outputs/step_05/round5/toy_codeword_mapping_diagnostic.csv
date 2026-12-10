@@ -1,4 +1,0 @@
-scenario,levels,bits,occupancy,bit_flip_prob_lsb_to_msb,natural_binary_expected_sq_error,gray_expected_sq_error,optimized_mean_5_seeds,optimized_best_5_seeds,reduction_vs_binary
-uniform_iid,16,4,uniform,"[1e-5, 1e-5, 1e-5, 1e-5]",1.5111111111111114e-05,1.9911111111111115e-05,1.5111111111111114e-05,1.5111111111111114e-05,0.0
-center_heavy_MSB,16,4,"discrete Gaussian over levels, sigma=0.35","[1e-5, 1e-5, 2e-5, 8e-5]",9.760000000000001e-05,4.790661035462178e-05,1.0733741441923845e-05,1.0478367022923152e-05,0.890023140963895
-skewed_LSB,16,4,"two-sided exponential, scale=0.4, positive-side multiplier=1.7","[8e-5, 2e-5, 1e-5, 1e-5]",1.7066666666666674e-05,1.4605603195415498e-05,1.2612284535880325e-05,1.2578044203933115e-05,0.2609989529757626

@@ -1,2 +1,0 @@
-# Seven methods — V7
-M04-01, 02, 03: pilot designs only. M04-04–07: deferred; no GPU budget committed. Each file contains mathematics, algorithm, assumptions, baselines, costs and kill criteria. The candidate grouping avoids counting diagnostics or variations as separate method contributions. Working names are not trademark/novelty cleared. See pilot_design.md for primary metrics and common protocol.

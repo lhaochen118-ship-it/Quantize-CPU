@@ -1,2 +1,0 @@
-# V8.6 / Round 6
-Read 05G_Research_Hypotheses_Round6.md/.pdf, hypotheses_round6_36.csv, priority_tests_round6_12.csv, source_audit_round6.csv, proposed_methods_round6.md, diagnostic.py and diagnostic CSV/log. 36 new registry entries, 283 cumulative with overlaps; 6 conditional methods; 12 priority tests. CPU synthetic only, Step5 BLOCKED. Original M04 caps unchanged; all additional scope requires explicit approval.

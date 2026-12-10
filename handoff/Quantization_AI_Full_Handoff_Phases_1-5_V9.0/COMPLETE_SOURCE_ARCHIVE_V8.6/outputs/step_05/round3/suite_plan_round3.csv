@@ -1,7 +1,0 @@
-suite,focus,ids,reuse,admission,unit
-R31,Structural allocation,O01-O07,Existing legal-plan pools and per-document NLL,Within PGRE/CNRG original cheap gates; no extra cap; O03 conditional,document and trained model; mask not independent
-R32,Trajectory and decoding,P01-P07,SEA branch traces and logits,Within SEA cheap tier only if prior gate and faithful controls fit; else defer,prompt/environment episode; matched rollout seeds
-R33,Quantizer mechanisms,Q01-Q07,Same tensor quantizer artifacts and packing ledger,Q01 CPU toy and existing PGRE plan reuse first; other tests discovery after amendment,tensor nested in model and document
-R34,MoE mechanisms,R01-R07,Future expert traces,Deferred new model scope; require authorized model and native baselines,prompt and routed expert block; not token IID
-R35,Evaluation validity,S01-S07,Existing generated outputs and token losses,Reuse existing traces without extra inference; any rerun inside candidate cap,prompt/document family; cluster bootstrap
-R36,Checkpoint transfer,T01-T07,Future compatible checkpoint series,Deferred scope; require pinned checkpoint sequence and separate permission,both checkpoint family and prompt; not independent layers

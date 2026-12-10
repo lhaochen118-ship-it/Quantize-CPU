@@ -18,12 +18,12 @@ Agent duy trì các tệp sau trong repo (tạo nếu chưa có):
 | `state/papers/<arxiv_id>.md` | Ghi chú paper (template `templates/paper_note.md`) | Khi đọc |
 | `state/gaps.md` | Danh sách khoảng trống + bằng chứng + trạng thái (mở/đang khai thác/đã bị lấp) | Hằng tuần |
 | `state/claim_sheet.md` | Claim ↔ bằng chứng (xem `05_paper_and_release.md` §1.1) | Từ G2 |
-| `state/budget.md` | GPU-giờ đã dùng / còn lại theo giai đoạn | Mỗi thí nghiệm |
+| (không dùng) | Ngân sách GPU đã bỏ: repo này chỉ chạy CPU | — |
 
 ## 2. Vòng lặp chính (mỗi phiên làm việc)
 
 ```
-1. ĐỌC   STATUS.md, decision_log (5 mục gần nhất), budget.md
+1. ĐỌC   STATUS.md, decision_log (5 mục gần nhất)
 2. CHỌN  việc có "giá trị thông tin / chi phí" cao nhất:
            giá trị thông tin = P(kết quả làm đổi quyết định) × tầm quan trọng của quyết định
 3. VIẾT  thẻ thí nghiệm: câu hỏi, giả thuyết, dự đoán định lượng, ngưỡng quyết định, chi phí

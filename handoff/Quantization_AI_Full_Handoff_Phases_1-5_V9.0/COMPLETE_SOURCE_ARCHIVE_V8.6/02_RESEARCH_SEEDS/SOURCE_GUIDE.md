@@ -1,7 +1,0 @@
-# Source guide
-
-Nguồn tìm kiếm: https://www.qualcomm.com/research/artificial-intelligence/papers ; https://www.qualcomm.com/research/artificial-intelligence/ai-residency-program ; https://github.com/Qualcomm-AI-research ; https://arxiv.org ; https://openreview.net ; https://proceedings.mlr.press ; https://papers.nips.cc ; https://neurips.cc/public/guides/PaperChecklist . Xác minh URL/affiliation/venue/deadline ở Bước 1.
-
-Ngày 05/12/2026 kiểm tra nhanh trang chính thức FPTQuant (PMLR và repo), repo LR-QAT/FastForward/AIMET; metadata arXiv của STEPQuant, LoReS, Joint KV/state, ResidualQuant; metadata gián tiếp DRQ và Right On Q; STaMP được ghi nhận qua kết quả tìm kiếm paper ICLR (chưa đọc full-text). Các URL khác từ chat trước là leads. Không tải hoặc đọc toàn văn trong lần đóng gói này. Không có source-code audit hay reproduction. Kiểm tra lại tất cả trước khi trích dẫn; không gán residency authorship nếu chưa chứng minh. Không dùng ref ID nội bộ của chat làm citation; dùng URL gốc và BibTeX đã kiểm tra.
-
-Từ khóa mở rộng: post-training quantization, quantization-aware training, weight-only, W4A4, FP4, NVFP4, MXFP4, quantization geometry, function-preserving transforms, Hessian, Fisher, distribution shift, activation outliers, rate-distortion, recurrent state, delta-rule, observability Gramian, error feedback, KV cache, reasoning, decision flip, critical tokens, on-policy calibration, hardware-aware mixed precision, MoE routing, diffusion scheduling, world model rollout.

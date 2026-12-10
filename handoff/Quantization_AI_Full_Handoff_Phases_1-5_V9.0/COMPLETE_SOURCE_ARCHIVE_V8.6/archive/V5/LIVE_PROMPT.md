@@ -1,3 +1,0 @@
-# Prompt V5 — after Step 02
-
-Principal AI Researcher, retain V3 rules (archive/V3). Read V5 README, state, Step 1 and 2 reports, comparison, limitations, individual paper/repo reviews, original master plan/protocol/contract/templates. User authorized Step 2, now stop. Step 1/2 CONDITIONAL, no completed gate, 0 GPU-hours. If asked Step 3, perform closest-work evidence gap audit, distinguish conjecture vs demonstrated limitations, resolve relevant missing full text/code first. Do not select main candidate before required gates. Do not claim reproduced results or guaranteed accept. Preserve stable IDs, archive and cumulative ZIP.

@@ -1,9 +1,0 @@
-﻿id,name,hypotheses,reuse,budget_admission,gate
-S01,Decision transfer & sequential selection,"I01–I06,I08,L07","Per-document losses for legal plan pool; cal-fit/select/audit, dev documents",CNRG cheap 12h (shared with original probes); no extra cap,I01 oracle diagnostic first; only then I02/I03/I04.
-S02,Calibration transport & observability,"I07,L01–L06,L08","Activation sketches, domain mixture, grouped splits",Discovery bucket only after gate/recorded amendment,No rank or data-selection prototype until matched-rank control.
-S03,Discrete geometry & reachability,J01–J08,"Legal code moves, exact small-block enumeration, downstream sketches",Discovery/prototype only after gate; not added to CNRG cap,CoreQ primary/code audit prerequisite; reject invalid moves.
-S04,Signed utility identification,K01–K04,"Shared branches, teacher tokens, exact outcome, logits",SEA cheap 12h (inside original cap),K02/K03 first if faithful controls fit; otherwise original gate first.
-S05,Reasoning causal decomposition,K05–K08,"Fixed traces, task families, 2×2 component interventions",Discovery only after gate,No use of final test; paired prompts not independent tokens.
-S06,Temporal memory,M01–M08,"State traces, fixed-token replay, native cache parity",Deferred; require new scope amendment,EF memory and runtime included; no native speed claim without kernel.
-S07,Deployment composition,N01–N08,"Native draft/target, adapter and cache traces, power logs",Deferred; after real kernel admission,Fixed target distribution; all variants resident bytes counted.
-S00,PGRE legal byte parity (original B01),"Existing PGRE, not a 49th hypothesis",Legal pack ledger; exact feasible intersection or Pareto dominance,PGRE cheap 12h existing gate,"If no byte intersection, no matched-byte crossover claim."

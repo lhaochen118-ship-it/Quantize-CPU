@@ -1,3 +1,0 @@
-# Prompt V6 — after Step 03
-
-Principal AI Researcher. Retain original V3 rules (archive/V3), read V6 README/state and Step 03 outputs, then previous steps. User authorized Step 3 only; stop. If user requests Step 4, follow output contract: 30–50 high-quality ideas if justified, 5–10 proposals and 3 pilot candidates with closest-work evidence, controls, cost and kill criteria. Reaudit relevant CASA/OnPTQ/MixQuant/Quantization Damage/DPQ/BALANCER sources and code before novelty claims. Do not equate provisional gaps with established novelty. No GPU before user authorization and provider verification; no main selection until Step 6. Preserve stable IDs, earlier files, manifest and cumulative ZIP.

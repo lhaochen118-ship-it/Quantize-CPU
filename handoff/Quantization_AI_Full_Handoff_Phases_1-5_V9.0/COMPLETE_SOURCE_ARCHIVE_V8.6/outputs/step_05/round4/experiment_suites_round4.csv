@@ -1,7 +1,0 @@
-﻿suite,focus,hypothesis_ids,reuse,admission,statistical_unit
-R41,Packed execution semantics,U01-U07,Reuse V8.3 packed artifacts where possible; actual GPU backend required for final claim.,No GPU until scope amendment and provider admission.,payload × kernel × shape
-R42,RoPE Q/K projection PTQ,V01-V07,Reuse activation traces; KV cache fixed BF16; position/frequency stratification.,New Q/K scope requires approval; no cache quantization.,model × head × position bucket × document
-R43,End-to-end RAG compression,W01-W07,Use MLPerf E2E RAG FRAMES reference; stage-wise interventions then joint allocation.,New multi-component pipeline scope; defer.,"query/document family, not token IID"
-R44,Safety-circuit PTQ,X01-X07,Reuse paired harmful/benign prompts and circuit probes; human validation subset.,Safety data/license and model permission required.,paired prompt family × model
-R45,Compression operator composition,Y01-Y07,Reuse pinned checkpoints/adapters where available; exact byte accounting.,Requires adapter/checkpoint scope amendment.,checkpoint × adapter/mask × prompt
-R46,Dynamic serving workload,Z01-Z07,Reuse prompt traces; prefill/decode capture and workload replay.,Native GPU kernels and provider admission required.,request × batch composition × shape

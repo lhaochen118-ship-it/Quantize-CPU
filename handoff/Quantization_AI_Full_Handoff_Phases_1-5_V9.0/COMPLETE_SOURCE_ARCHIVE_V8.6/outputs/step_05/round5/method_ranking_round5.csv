@@ -1,6 +1,0 @@
-﻿method,novelty,importance,evidence,theory,feasibility,reproducibility,risk,decision,weighted_score
-FCA-PTQ,4.2,4.1,3.0,4.7,3.4,3.5,High,PILOT_CANDIDATE_1,3.87
-VocabReach-PTQ,3.1,4.2,4.0,4.3,4.0,4.1,High overlap with new silenced-token paper,PILOT_CANDIDATE_2,3.87
-GSA-PTQ,4.0,3.8,2.8,3.7,4.6,4.2,Moderate,RESERVE_CANDIDATE,3.75
-LEP-PTQ,3.8,4.4,3.6,4.3,3.5,3.5,High due recent mechanism paper,PILOT_CANDIDATE_3,3.9
-CEF-PTQ,3.2,3.5,2.8,3.9,3.8,3.0,High operationalization risk,DEFER,3.33

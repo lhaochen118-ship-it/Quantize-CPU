@@ -1,3 +1,0 @@
-# QUANTIZATION AI — V8 (Bước 5 BLOCKED, CPU diagnostic executed)
-Đọc README → PROMPT_TIEP_TUC.md → HO_SO_CHUYEN_GIAO.md → 05_STATE (state, decision log, manifest) → outputs/step_05/05_Exploratory_Experiments.md, limitations, hypothesis_validation.csv, raw_results, src, registry, remote_admission → outputs/step_04/pilot_design.md và candidate_proposals → hồ sơ Step1–4, plan, protocol. Archive/V7 giữ controls trước thay đổi. Không coi kết quả CPU là LLM pilot.
-Steps 1–4 CONDITIONAL; Step5 BLOCKED (actual CPU only); 6–12 NOT_STARTED. 0 GPU-hours, main/backup null. No final test. User already requested Step5; resume Step5 when compute and controls verified. Do not start Step6 automatically. Original 12+36+72h caps preserved.

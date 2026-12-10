@@ -9,7 +9,7 @@ python -m experiments.vector_search.sa_runs.directions --data msm --dir M01 --se
 ## Giao thức (giữ nguyên vòng 1)
 
 - Q_cal = learn[:90k], Q_val = learn[90k:91k] (mọi lựa chọn), Q_test = test[:2000] (chỉ báo cáo).
-- Calibration giữa các tier (cập nhật trước wave đầy đủ): vòng 1 cho thấy dấu ngược nhau giữa dataset (I04: item_unbiased cứu tier trên DBpedia nhưng phá tier trên T2I, LS thì ngược lại). Vì vậy mọi nhánh "đã hiệu chuẩn" dùng chế độ `val`: chọn một trong none / tier_ls / item_ls / item_unbiased / affine theo recall@10 trên Q_val, rồi báo cáo trên Q_test. Lựa chọn được ghi vào dòng `diag=cal_choice` (và cột `cal_chosen`).
+- Calibration giữa các tier (cập nhật trước wave đầy đủ): vòng 1 cho thấy dấu ngược nhau giữa dataset (I04: item_unbiased cứu tier trên DBpedia nhưng phá tier trên T2I, LS thì ngược lại). Vì vậy mọi nhánh "đã hiệu chuẩn" dùng chế độ `val`: chọn một trong none / tier_ls / item_ls / item_unbiased / affine theo recall@10 trên Q_val, rồi báo cáo trên Q_test. Lựa chọn được ghi vào dòng `diag=cal_choice` (và cột `cal_chosen`). Chế độ `val0` chỉ chọn trong none / tier_ls / affine (không có số thực riêng từng item); các nhánh "cùng bộ nhớ" (Q03, R02) dùng `val0`. S04/S05 so với uniform tốt nhất có cùng quyền chọn calibration.
 - Hàng có `oracle=1` dùng nhãn Q_test, chỉ là cận trên hoặc chẩn đoán, không dùng để chọn.
 - Dữ liệu: T2I-1M (d=200), DBpedia-1536 (300k item, GT tính lại), **mới:** MSMARCO-e5small-1M (d=384, `nhatlong1103/msmarco-e5small-1m`, GT chính xác) làm bộ dữ liệu thật thứ ba để kiểm tra tái lập.
 - Bộ nhớ được tính đủ: mỗi float phụ = 32 bit/item.
@@ -52,7 +52,7 @@ Vòng 1: tier tăng recall@10 trên mã nhưng làm giảm recall sau rerank (jo
 | L03 | plan chosen on Q_val for recall AFTER rerank (L = 100) vs for code-only recall: does the choice change? |
 | L04 | floor on the low tier: 2/3 and 2/4 tiers (2.5 / 3 bits) vs uniform 3: does a 2-bit floor remove the rerank loss? |
 | L05 | rerank depth needed for recall@10 >= 0.9 / 0.95 / 0.99 per configuration (uniform, tiers, calibrated tiers) |
-| L06 | split candidate budget: top-L_hi from the high tier + top-L_lo from the low tier (L = 200), sweep L_lo |
+| L06 | low-tier score offset c × (tier noise × ‖q‖) before the score merge, c chosen on Q_val after rerank (L = 100 / 200). *(Thay bản cũ trùng L02.)* |
 | L07 | recall@100 of the candidate list (L = 100 / 1000) under tiers vs uniform: is the loss confined to the rerank boundary? |
 | L08 | where do missed neighbours live: share of missed true top-10 (after rerank100) in the low tier vs its population share |
 | L09 | merge rule under a 3-tier plan 1/2/4 (5% / 85% / 10%): plain score vs calibrated vs z-score, after rerank 100 |
@@ -207,7 +207,7 @@ Nêu phạm vi hiệu lực của các hiệu ứng vòng 2 theo n, d, số bit 
 | U06 | query-mean channel vs n (10% / 100%) and vs B (1, 2, 3): does the exact channel's gain shrink with rate? |
 | U07 | number of test queries: spread of recall@10 differences (tiers_cal - uniform) over random 500 / 1000 / 2000-query subsets |
 | U08 | calibration gain vs dimension for iso codes (PCA-truncated r = 32 / 64 / 128 / full) at B = 1, 2 |
-| U09 | tier fraction vs n: best hi-tier fraction f (val-chosen among .1/.25/.5) for (1,2,f) at n = 10% / 100% |
+| U09 | tier plan vs n at a fixed 1.5 bits: val-chosen among (1,2,.5) / (1,3,.25) / (1,4,1/6) at n = 10% / 100%. *(Bản cũ so các ngân sách bit khác nhau.)* |
 | U10 | recall-vs-memory frontier (bits incl. side floats) over {iso, joint} x {uniform B, +factor, tiers+cal, +channel} |
 
 ## Vòng lặp

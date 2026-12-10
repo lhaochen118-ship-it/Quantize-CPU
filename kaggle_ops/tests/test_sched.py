@@ -154,6 +154,25 @@ def test_gpu_book_respected():
     assert acc[0] not in got and got[:2] == [acc[1]] * 2, got
 
 
+def test_external_full_account_retried():
+    """An account whose 5 CPU slots are held by kernels OUTSIDE the wave ("Maximum batch CPU session count") is only
+    paused (FULL_RETRY_S), not avoided for good: once it frees up, the wave uses it again."""
+    acc = cpu_priority()[:2]; d = tempfile.mkdtemp()
+
+    class Busy(O.FakeBackend):
+        def push(self, a, slug, kdir):
+            if a == acc[0] and time.time() < self.free_at:
+                raise RuntimeError("Kernel push error: Maximum batch CPU session count of 5 reached.")
+            super().push(a, slug, kdir)
+    ses = [dict(sources="x", lanes=1, jobs=[{"cmd": f"m e{i} e", "ipar": 1, "est_min": 50}], est_min=50.0) for i in range(12)]
+    pp = os.path.join(d, "plan.json"); json.dump({"sessions": ses, "accounts_used": acc}, open(pp, "w"))
+    b = Busy(scale=0.002, seed=2); b.free_at = time.time() + 0.05
+    st = O.run(pp, d, "x", b, accounts=acc, tick=0.001, prefix="qa")
+    used = collections.Counter(s["acc"] for s in st["sessions"])
+    assert all(s["status"] == "collected" for s in st["sessions"]) and used[acc[0]] > 0, used
+    assert not any(s.get("avoid") for s in st["sessions"]), "a full account must not be avoided for good"
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as t: test_costs(t)
     cm = CostModel(None); jobs = synthetic_jobs()
@@ -164,6 +183,7 @@ if __name__ == "__main__":
     test_after_attach(jobs)
     pm, pb = test_mixed_fill_first(cm, jobs)
     test_gpu_book_respected()
+    test_external_full_account_retried()
     print(f"mixed plan: {pm['n_l4_sessions']} L4 + {pm['n_sessions'] - pm['n_l4_sessions']} CPU sessions, makespan "
           f"{pm['makespan_min']} min (CPU only {pb['makespan_min']} min)")
     print(f"SCHED TESTS PASSED | {len(jobs)} synthetic jobs: plan {p['n_sessions']} sessions {p['makespan_min']} min on "

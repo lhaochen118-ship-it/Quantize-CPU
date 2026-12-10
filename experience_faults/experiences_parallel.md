@@ -10,3 +10,7 @@ _Nguồn: HMM-Develop nhánh `hmm-core-localization` (27/11–08/12/2026); mã `
 |---|---|---|
 | R20 | Phiên CPU chỉ 2 job / 4 vCPU; tăng luồng BLAS không nhanh hơn | Song song tiến trình; `làn × ipar = vCPU` |
 | A92 | Worker fork bị OOM kill → `Pool` treo vĩnh viễn, 13 phiên treo > 9 h | Phát hiện worker chết, chạy lại với nửa số worker; heartbeat 10 phút; `oom_score_adj` |
+
+| Ngày | Lỗi | Quy tắc |
+|---|---|---|
+| 10/12/2026 (W1r) | `orchestrate.py` coi lỗi push "Maximum batch CPU session count of 5 reached" như lỗi tài khoản → thêm vào `avoid` **vĩnh viễn** cho phiên đó. Khi tài khoản bị kernel ngoài wave chiếm (smoke, kernel `cq-*` của hướng C), mỗi phiên chưa đẩy đều thử rồi thất bại lần lượt: hàng trăm lệnh push hỏng liên tiếp → Kaggle **rate limit** API; còn slot giải phóng sau đó bị bỏ phí | Lỗi "Maximum batch" = tài khoản **đầy tạm thời**, không phải hỏng: tạm nghỉ tài khoản đó `FULL_RETRY_S` = 5 phút (`full_until`), không đưa vào `avoid`. Test: `test_external_full_account_retried` |

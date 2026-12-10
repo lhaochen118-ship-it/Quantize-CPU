@@ -22,6 +22,7 @@ OBSERVED = os.environ.get("KAGGLE_OPS_OBSERVED") or os.path.join(HERE, "state", 
 SLOTS = CPU_SLOTS                             # CPU commit sessions per account (Kaggle: 5)
 SLOTS_BY_KIND = {"cpu": CPU_SLOTS, "l4": GPU_SLOTS}   # D29: 5 CPU + 2 GPU (L4x4 VM) commit sessions per account at once
 TERMINAL = ("collected", "failed")
+FULL_RETRY_S = 300.0                          # "Maximum batch ... session count": re-try that account after 5 min
 NO_L4 = GPU_EXCLUDED | T4_ONLY | NO_RULES.get("l4", set())      # no usable L4 / L4 competition rules not accepted
 
 
@@ -211,6 +212,7 @@ def run(plan_path, state_dir, wave, backend, accounts=CPU_ACCOUNTS, max_polls_pe
         atomic_json(sp, st)
     accounts = st.get("accounts") or list(accounts)            # parsimony: only the accounts the plan chose (D16)
     polls = []; ticks = 0; deps = {}; dep_next = 0.0
+    full_until = {}             # acc -> time: slots held by kernels outside this wave (smoke, other waves) -> retry later
     while True:
         S = st["sessions"]; now = time.time()
         if all(s["status"] in TERMINAL for s in S): break
@@ -231,7 +233,8 @@ def run(plan_path, state_dir, wave, backend, accounts=CPU_ACCOUNTS, max_polls_pe
                 xf = os.path.join(state_dir, "l4_exclude.txt")
                 if os.path.exists(xf): cand = [a for a in cand if a not in set(open(xf).read().split())]
             book = gpu_book_used(gpu_book, now) if kind == "l4" and gpu_book else {}   # GPU slots held by gpu_dispatch
-            cand = [a for a in cand if running[(a, kind)] + book.get(a, 0) < SLOTS_BY_KIND[kind]]   # fill-first below
+            cand = [a for a in cand if running[(a, kind)] + book.get(a, 0) < SLOTS_BY_KIND[kind]   # fill-first below
+                    and full_until.get((a, kind), 0) <= now]
             if not cand: continue
             owners = {q.get("pin") for q in ready if q.get("pin") and q is not s}
             cand = sorted(cand, key=lambda x: (x in owners and not s.get("pin"), accounts.index(x) if x in accounts else -1))
@@ -240,7 +243,11 @@ def run(plan_path, state_dir, wave, backend, accounts=CPU_ACCOUNTS, max_polls_pe
             try:
                 kdir = backend.build(s, a, slug); backend.push(a, slug, kdir)
             except Exception as e:
-                print(f"[orch] push failed {a}/{slug}: {str(e)[:200]}", flush=True); s.setdefault("avoid", []).append(a)
+                print(f"[orch] push failed {a}/{slug}: {str(e)[:200]}", flush=True)
+                if "Maximum batch" in str(e):    # account full of kernels outside this wave: not a fault, retry it later
+                    full_until[(a, kind)] = now + FULL_RETRY_S * backend_scale(backend)
+                else:
+                    s.setdefault("avoid", []).append(a)
                 atomic_json(sp, st); continue
             s.update(status="pushed", acc=a, slug=slug, t_push=now, next_poll=now + max(60.0, 0.5 * s["est_min"] * 60) * backend_scale(backend))
             running[(a, kind)] += 1; atomic_json(sp, st)

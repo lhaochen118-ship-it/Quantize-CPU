@@ -33,7 +33,7 @@ def p01(C):
     p = emp(C)
     for base in ("iso_identity", "joint_qaware"):
         T = CTiers(C, base, (1, 3)); gain = err_sq(T, 1) - err_sq(T, 3)
-        eval_scores(C, T, dict(propensity=p, err_gain=gain, prop_x_gain=p * gain, prop_x_sqrtgain=p * np.sqrt(gain)), cals=("none", CAL))
+        eval_scores(C, T, dict(propensity=p, err_gain=gain, prop_x_gain=p * gain, prop_x_sqrtgain=p * np.sqrt(np.maximum(gain, 0))), cals=("none", CAL))
 
 
 @D("P02", "boundary-aware propensity: counts at ranks 5..50 (near the cut) vs top-100 counts vs top-10 counts")

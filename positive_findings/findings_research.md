@@ -21,3 +21,22 @@ Chưa có. Ghi kết quả dương tính (cấu hình quantize giữ chính xác
 | 10/12/2026 | **Moment từ 10% item đủ (J05):** dbp 0.9419 so với 0.9422; t2i 0.5064 so với 0.5087. | T2I-1M (d=200) và DBpedia-1536 (300k item); Q_test = 2000 query; CI95 toàn độ rộng ≈ 0.012–0.017 | `research_plan/RESULTS_R1.md` (vòng 1, 183 khoá đủ dữ liệu) |
 | 10/12/2026 | **joint_qaware thắng PQ (xoay ngẫu nhiên, 8 bit/mã con) ở cùng số bit trên cả hai dataset (H01):** dbp 0.8671 so với 0.8105 (1 bit), 0.9422 so với 0.8979 (2 bit); t2i 0.5087 so với 0.4468 (2 bit). Đuôi phân phối: CVaR10 dbp 0.828 so với rand 0.742 (J07). | T2I-1M và DBpedia-1536 (300k item); Q_test 2000 query | `research_plan/RESULTS_R1.md` (phụ lục DBpedia) |
 - **Sàn lỗi MSMARCO là do bảng clip Gauss (10/12/2026, smoke vòng 3 họ W, msm 50k item):** điểm chọn và điểm ngẫu nhiên bị clip như nhau (5,1% vs 5,2% ở 2 bit), kurtosis toạ độ thấp; nhưng bảng clip Gauss giả định tỉ lệ vượt ~6e-5 ở 8 bit → phần lỗi do clip tăng từ 27% (1 bit) lên 79% (8 bit), RMSE điểm gần như phẳng từ 6 đến 8 bit. κ chọn trên Q_val (1,8) hoặc "joint+" (clip chọn trên val + gain + hệ số 4 bit) gỡ sàn: r10 4 bit 0,783 → 0,933. Mới là smoke 50k; chờ số 1M.
+\n### Vòng 2 (10/12/2026; seed 0; Q_test 2000; t2i 1M d=200, dbp 300k d=1536, msm 1M d=384; nguồn research_plan/RESULTS_R2.md)\n
+
+#### precision
+- Cơ sở joint_qaware thắng PQ / LVQ / ext-RaBitQ-like cùng số bit, cả 3 dataset. B2 r10: t2i .5383 vs PQ .4458; dbp .9478 vs .898; msm .7836 vs .5958. B1: .2469 vs .1923, .8789 vs .8104, .5553 vs .2554. (S03; U10: joint luôn là base tốt nhất)
+- Hệ số float mỗi item trên uniform iso/rand ở B=2–4 giúp cả 3 dataset. iso 2b: +.0254 t2i, +.0137 dbp, +.013 msm. Lợi ích đạt đỉnh ở B2–3 rồi giảm; ở 1b ≈ 0. (M10, Q09, U03)
+- Lượng tử hoá hệ số đó còn 4 bit không mất gì: iso2 .4487 / .9006 / .5995 vs 32 bit .4479 / .9008 / .5999. Chi phí phụ giảm 8×. (Q06)
+- Affine fit từ 50 query ≈ từ 5000 query: t2i .5472 / .5473; dbp .8797 / .8817; msm .628 / .6317. (M08)
+- Trên dbp iso (1,3,.5), calib không float (tier_unb .886, affine .8813) lấy lại 97% / 95% lợi ích của item_unb (.8919) so với none (.6773). (M03)
+
+#### research / precision
+- Tier theo propensity + calib (iso, r10 trên code) thắng uniform+factor trên t2i và msm ở 2–5 bit. Ví dụ ở 2/3/4/5 bit: t2i +.1279 / +.0562 / +.0376 / +.0195; msm +.0355 / +.0276 / +.0221 / +.015. Không thắng trên dbp (−.0089 / +.0006 / +.0009 / +.0004). (U05, M03, K05)
+- Khi cắt PCA d về 32–64 chiều, tier+calib thắng lớn trên cả 3 dataset, kể cả dbp (iso r32 +.2301, r64 +.142, r128 +.0039). "dbp không có lợi" ở full d là do bão hoà. (U02)
+- Quy tắc chọn an toàn trên val ({uniform, tier} × calib) không thua uniform tốt nhất ở bất kỳ dataset nào. Thắng t2i (iso .5847 vs .4479), msm iso (.6354 vs .5999); dbp tự chọn uniform+unb. (K05, S01)
+- Lợi ích tier chịu được nhiễu propensity 0.5: t2i .5548 vs u .4096; msm .6159 vs .5325. (T04)
+- Log GT lấy từ code 4-bit tốt ngang log exact (30k): t2i .5565 / .5605; dbp .8872 / .8876; msm .613 / .6146. (T08)
+- Item mới (cold start): gán propensity bằng kNN lấy lại phần lớn mất mát: t2i .5682 (zero .5355, full .5758); msm .6208 (zero .6002, full .6354). dbp nằm trong nhiễu. (P05)
+- IVF residual + tier (code r10): t2i joint .6793 vs u .5802; msm joint .8045 vs .78. Rerank thấp hơn. Chưa tính chi phí id centroid. (S09)
+- Oracle propensity cho thấy dư địa: (1,3,.5) đạt t2i .6593, dbp .9415 (> u2+unb .9008), msm .7451. Nút thắt là ước lượng propensity (Spearman learn→test chỉ .29–.32). (P10, K01)
+

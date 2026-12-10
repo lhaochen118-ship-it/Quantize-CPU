@@ -20,3 +20,23 @@ Chưa có. Ghi hướng đã thử mà không hiệu quả (kèm số) vào đâ
 | 10/12/2026 | **Routing / skip / cache không có giá trị:** J02 0.5085 so với joint 0.5087; F08 bỏ 10% rerank 0.9525 → 0.9135; F02 −0.016 đến −0.024 ở L=20; D09 cache float + 1 bit 0.2401 / 0.3555; D10 đếm online ≤ log hiệu chuẩn. | T2I-1M (d=200) và DBpedia-1536 (300k item); Q_test = 2000 query; CI95 toàn độ rộng ≈ 0.012–0.017 | `research_plan/RESULTS_R1.md` (vòng 1, 183 khoá đủ dữ liệu) |
 | 10/12/2026 | **Calibration giữa các tier đổi dấu theo dataset (I04):** rescale unbiased trong tier: dbp 0.6773 → 0.8915, t2i 0.5482 → 0.2894 (LS thì t2i +0.028). Không có một calibration cố định dùng được cho cả hai → vòng 2 chọn calibration trên Q_val. | T2I-1M (d=200) và DBpedia-1536 (300k item); Q_test = 2000 query; CI95 toàn độ rộng ≈ 0.012–0.017 | `research_plan/RESULTS_R1.md` (vòng 1, 183 khoá đủ dữ liệu) |
 | 10/12/2026 | **OPQ-lite và lọc 1 bit + tinh 3 bit không thắng ở cùng bộ nhớ:** OPQ-lite dbp 0.6454 (1 bit) so với PQ 0.8105 (thắng joint ở t2i 1 bit không lặp lại); F03 dbp bằng đúng 3 bit (0.9700) dù tốn 4 bit bộ nhớ, thua 4 bit (0.9846). E08 với pca không hợp lệ (ngưỡng 1 bit áp lên mọi chiều, bỏ qua phân bổ bit hỗn hợp); chỉ hàng rand hợp lệ: không có tác dụng. | T2I-1M và DBpedia-1536 (300k item); Q_test 2000 query | `research_plan/RESULTS_R1.md` (phụ lục DBpedia) |
+\n### Vòng 2 (10/12/2026; seed 0; Q_test 2000; t2i 1M d=200, dbp 300k d=1536, msm 1M d=384; nguồn research_plan/RESULTS_R2.md)\n
+
+#### research
+- Tier làm hại rerank / sinh ứng viên. rr100 iso: t2i .7097 vs uniform .8782; msm .8368 vs .9617. joint L để đạt 0.9: t2i 400 vs 100; msm 100 vs 20. r10@L1000: t2i .9569 vs .9994. dbp bão hoà. (K05, L01, L05, L07)
+- Tier trên base joint thua joint uniform κ* trên dbp (.9166 vs .9478) và msm (.7353 vs .7836). Stack chỉ thắng t2i (bootstrap +.08 [.0699, .0905]), trượt tiêu chí ≥2 dataset. (M03, S01, S05)
+- Drift: trên cụm query mà log chưa thấy, tiers_cal thua u2: t2i .4154 vs .4344; dbp .825 vs .8851; msm .4833 vs .6099. (T01)
+- Nhóm query có ≥50% top-10 nằm ở tier thấp thua có ý nghĩa: t2i −.135, dbp −.0289, msm −.2623 (CI không chứa 0). (T07)
+- Item làm query (in-modal) thì tier thua: t2i .6511 vs .6694; msm .6294 vs .6981. (T03)
+- Log < ~10k query thì tier không thắng uniform trên dbp và msm (msm 1k .5174 vs u .5869). (T02)
+- Propensity không cần log đều thất bại: pseudo-query (K06 ≈ uniform), centroid 10k (K09, msm .5776 < u2 .5869), mean_proj / analytic (R04, đều < u2), norm (K02 coverage = ngẫu nhiên; M09 < uniform).
+- Gini / skew / hubness không dự báo được thứ hạng lợi ích tier (t2i > msm > dbp); chúng xếp msm đứng đầu. (K01, K03)
+- Kênh exact <mq,x> làm giảm r10 ở mọi n và B. msm iso1 .32 → .1338; dbp B1 −.012. Thua cả việc dùng cùng số bit cho code (t2i iso1 .1893 vs .3402). (R01, R02, U06)
+- Hệ số float mỗi item trên joint: msm −.1059 (2b), −.121 (1b); dbp +.0015 (nhiễu). Ở msm joint, dùng cùng bit cho code thắng xa (.7724 vs .6633). (M10, Q03)
+- Luật σ∂ không dùng được để dự báo khi không có GT hay để chọn cấu hình: t2i iso2 dự báo .6436 vs thực .4225. Regret của formula tới .0175, của val ≤ .0019. (N02, N10)
+- Merge / UCB / quota / c-val đều thua uniform ở L ≥ 200. (L01, L02, L06, M04)
+- Các knob null (|Δ| < nhiễu): prop×gain (P01), smoothing (P04), số mũ a (P09), β / c của hệ số (Q01, Q02), z-ranking (Q10), dedup log (T09), κ theo tier (S08, M06).
+
+- Kênh exact <mq,x> (R01/R02/U06) thua ở mọi n, B — NHƯNG chạy với cal=none: mã 1 bit có độ lệch thang đo toàn cục, vô hại khi xếp hạng riêng nhưng sai khi cộng với số hạng exact. R10 (kênh + hệ số) lấy lại .3187 trên msm. Kết luận: kênh chưa được thử đúng cách, chưa phải bác bỏ.
+- msm joint ở κ=1 bị sàn lỗi do bảng clip Gauss (W18 smoke 50k): mọi số msm joint κ=1 vòng 2 đánh giá thấp joint; dùng hàng κ chọn trên val.
+- P01 nhánh prop_x_sqrtgain trên dbp/msm VÔ HIỆU (sqrt của gain âm → NaN); đã sửa code.

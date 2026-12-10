@@ -60,7 +60,7 @@ class CTiers:
                 r = float(recall_rows(self.topk(bits, cal, rows=rows), self.C.gv, 10).mean())
                 if best is None or r > best[1] + 1e-9: best = (cal, r)
             self._calc[key] = best[0]
-            self.C.row(diag="cal_choice", base=self.base, cands=",".join(cands), avgbits=float(np.mean(bits)), cal_chosen=best[0], val_r10=best[1] / 10)
+            self.C.row(diag="cal_choice", base=getattr(self, "base", "?"), cands=",".join(cands), avgbits=float(np.mean(bits)), cal_chosen=best[0], val_r10=best[1] / 10)
         return self._calc[key]
 
     def topk(self, bits, cal="none", rows=None, K=100, optimism=0.0):

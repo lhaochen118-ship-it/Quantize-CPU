@@ -137,7 +137,7 @@ print("CPU_DONE rc", man["rc"], f"{man['wall_min']:.1f} min", flush=True)
 def main(a):
     out, kid, par, srcs = a[0], a[1], int(a[2]), [s for s in a[3].split(",") if s]   # "" = no data source
     dirs = code_dirs(a[a.index("--code") + 1] if "--code" in a else None)
-    rest = [x for k, x in enumerate(a[4:], 4) if x not in ("--l4", "--code") and a[k - 1] != "--code"]
+    rest = [x for k, x in enumerate(a[4:], 4) if x not in ("--l4", "--code", "--internet") and a[k - 1] != "--code"]
     if rest[:1] == ["--jobs-json"]:
         jobs = json.load(open(rest[1]))
     else:
@@ -158,7 +158,7 @@ def main(a):
     open(os.path.join(out, "run.py"), "w").write(src)
     l4 = "--l4" in a
     meta = {"id": kid, "title": kid.split("/")[1], "code_file": "run.py", "language": "python", "kernel_type": "script",
-            "is_private": True, "enable_gpu": l4, "enable_tpu": False, "enable_internet": False,
+            "is_private": True, "enable_gpu": l4, "enable_tpu": False, "enable_internet": "--internet" in a,      # only sessions marked internet=True (e.g. encoders downloading models)
             "dataset_sources": [d.split("=")[0] for d in dsrc], "kernel_sources": ksrc,
             "competition_sources": ["gemma-4-developer-agent"] if l4 else [], "model_sources": []}
     if l4: meta["machine_shape"] = "NvidiaL4"

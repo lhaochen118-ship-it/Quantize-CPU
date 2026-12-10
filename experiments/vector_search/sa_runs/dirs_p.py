@@ -98,6 +98,7 @@ def p07(C):
         src = {1: Ti if combo[0] == "iso" else Tj, 3: Ti if combo[1] == "iso" else Tj}
         H.e = {b: src[b].e[b] for b in (1, 3)}; H.Yh = {b: src[b].Yh[b] for b in (1, 3)}; H.st = {b: src[b].st[b] for b in (1, 3)}
         H.Qm = {b: src[b].Qm[b] for b in (1, 3)}; H.off = {b: src[b].off[b] for b in (1, 3)}
+        H.base = f"{combo[0]}/{combo[1]}"; H._calc = {}      # new encoders per combo: no stale calibration choice
         for cal in ("none", CAL, "affine"): H.affkey = None; C.row(lo=combo[0], hi=combo[1], cal=cal, **H.eval(bits, cal))
 
 

@@ -92,6 +92,7 @@ class KaggleBackend:
         os.makedirs(os.path.dirname(out), exist_ok=True); json.dump(sess["jobs"], open(jj, "w"))
         subprocess.run([sys.executable, os.path.join(HERE, "cpu_runner", "build_cpu.py"), out, f"{acc}/{slug}",
                         str(sess["lanes"]), sess["sources"], "--jobs-json", jj] + (["--l4"] if sess.get("kind") == "l4" else [])
+                       + (["--internet"] if sess.get("internet") else [])
                        + (["--code", ",".join(self.code_dirs)] if self.code_dirs else []),
                        check=True, capture_output=True)
         return out

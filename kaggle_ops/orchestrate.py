@@ -22,9 +22,10 @@ OBSERVED = os.environ.get("KAGGLE_OPS_OBSERVED") or os.path.join(HERE, "state", 
 SLOTS = CPU_SLOTS                             # CPU commit sessions per account (Kaggle: 5)
 SLOTS_BY_KIND = {"cpu": CPU_SLOTS, "l4": GPU_SLOTS}   # D29: 5 CPU + 2 GPU (L4x4 VM) commit sessions per account at once
 TERMINAL = ("collected", "failed")
-FULL_RETRY_S = 300.0
-POLL_MIN_S, POLL_MAX_S = 180.0, 420.0         # a finished session is seen (and its slot refilled) within <= 7 min, even when
-                                              # est_min is far too high (W1r: est 153 min, first poll used to come at 76 min); 2-5 min hit the API rate limit with ~70 sessions                          # "Maximum batch ... session count": re-try that account after 5 min
+FULL_RETRY_S = 300.0                          # "Maximum batch ... session count": re-try that account after 5 min
+POLL_MIN_S, POLL_MAX_S = 180.0, 420.0         # a finished session is seen (and its slot refilled) within <= 7 min even when
+                                              # est_min is far too high (W1r: est 153 min, first poll came at 76 min);
+                                              # 2-5 min polls hit the Kaggle API rate limit with ~70 running sessions
 NO_L4 = GPU_EXCLUDED | T4_ONLY | NO_RULES.get("l4", set())      # no usable L4 / L4 competition rules not accepted
 
 

@@ -11,7 +11,7 @@ DROP = {"tag", "data", "seed", "n", "d"}
 def load(root):
     out = collections.OrderedDict()
     for f in sorted(glob.glob(os.path.join(root, "**", "dir_*.json"), recursive=True)):
-        m = re.match(r"dir_([A-J]\d\d)_(.+)_s(\d+)(?:_n(\d+))?\.json$", os.path.basename(f))
+        m = re.match(r"dir_([A-Z]+\d\d)_(.+)_s(\d+)(?:_n(\d+))?\.json$", os.path.basename(f))
         if not m: continue
         key = (m.group(1), m.group(2) + (f"_n{m.group(4)}" if m.group(4) else ""), int(m.group(3)))
         rows = json.load(open(f))
@@ -44,7 +44,7 @@ def main():
     res = load(root); titles = {}
     try:
         from experiments.vector_search.sa_runs import directions as dmod
-        from experiments.vector_search.sa_runs import dirs_a, dirs_b, dirs_c, dirs_d, dirs_e, dirs_f, dirs_g, dirs_h, dirs_i, dirs_j  # noqa
+        dmod.load_all()
         titles = {k: v[0] for k, v in dmod.REG.items()}
     except Exception:
         pass

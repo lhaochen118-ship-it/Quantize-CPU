@@ -3,7 +3,7 @@ Every direction is a function f(C) -> None registered with @D("A01", "short titl
 The shared context C holds the data splits, exact ground truth, moments and evaluation helpers, so a direction only
 codes what is new. Protocol (§53): choose on Q_val, report on Q_test; anything that touches Q_test is labelled.
 python -m experiments.vector_search.sa_runs.directions --data t2i --dir A01 --seed 0"""
-import argparse, time, numpy as np
+import argparse, re, time, numpy as np
 from .data import load, log, out_dir, dump, clip_table
 from qvs.core import second_moment
 from qvs.sa import topk, recall_rows, gather_scores, scaled, build_any, boundary_sigma
@@ -99,13 +99,23 @@ class Ctx:
         if self.arrs: np.savez_compressed(f"{out_dir()}/{self.tag}.npz", **self.arrs)
 
 
+def load_all(families=None):
+    """Import dirs_<family>.py (each registers its directions with @D): all of them, or only the given family letters,
+    so a job never depends on modules of other families (a broken new family cannot break running waves)."""
+    import importlib, glob, os
+    for f in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), "dirs_*.py"))):
+        fam = os.path.basename(f)[5:-3]
+        if families is None or fam.upper() in families:
+            importlib.import_module(f"{__package__}.{os.path.basename(f)[:-3]}")
+
+
 def main():
-    from . import dirs_a, dirs_b, dirs_c, dirs_d, dirs_e, dirs_f, dirs_g, dirs_h, dirs_i, dirs_j  # noqa: F401 (register)
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", required=True); ap.add_argument("--dir", required=True)
     ap.add_argument("--seed", type=int, default=0); ap.add_argument("--ntest", type=int, default=2000)
     ap.add_argument("--nitems", type=int, default=0); ap.add_argument("--list", action="store_true")
     a = ap.parse_args()
+    load_all(None if a.list else {re.match(r"[A-Za-z]+", d).group(0).upper() for d in a.dir.split(",")})
     if a.list:
         for k in sorted(REG): print(k, REG[k][0])
         return

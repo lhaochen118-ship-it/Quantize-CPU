@@ -22,7 +22,9 @@ OBSERVED = os.environ.get("KAGGLE_OPS_OBSERVED") or os.path.join(HERE, "state", 
 SLOTS = CPU_SLOTS                             # CPU commit sessions per account (Kaggle: 5)
 SLOTS_BY_KIND = {"cpu": CPU_SLOTS, "l4": GPU_SLOTS}   # D29: 5 CPU + 2 GPU (L4x4 VM) commit sessions per account at once
 TERMINAL = ("collected", "failed")
-FULL_RETRY_S = 300.0                          # "Maximum batch ... session count": re-try that account after 5 min
+FULL_RETRY_S = 300.0
+POLL_MIN_S, POLL_MAX_S = 120.0, 300.0         # a finished session is seen (and its slot refilled) within <= 5 min, even when
+                                              # est_min is far too high (W1r: est 153 min, first poll used to come at 76 min)                          # "Maximum batch ... session count": re-try that account after 5 min
 NO_L4 = GPU_EXCLUDED | T4_ONLY | NO_RULES.get("l4", set())      # no usable L4 / L4 competition rules not accepted
 
 
@@ -249,7 +251,7 @@ def run(plan_path, state_dir, wave, backend, accounts=CPU_ACCOUNTS, max_polls_pe
                 else:
                     s.setdefault("avoid", []).append(a)
                 atomic_json(sp, st); continue
-            s.update(status="pushed", acc=a, slug=slug, t_push=now, next_poll=now + max(60.0, 0.5 * s["est_min"] * 60) * backend_scale(backend))
+            s.update(status="pushed", acc=a, slug=slug, t_push=now, next_poll=now + min(POLL_MAX_S, max(POLL_MIN_S, 0.5 * s["est_min"] * 60)) * backend_scale(backend))
             running[(a, kind)] += 1; atomic_json(sp, st)
             print(f"[orch] push {a}/{slug} [{kind}] est {s['est_min']:.0f} min ({len(s['jobs'])} jobs, lanes {s['lanes']})", flush=True)
         # 2) adaptive polling with a global budget
@@ -259,7 +261,7 @@ def run(plan_path, state_dir, wave, backend, accounts=CPU_ACCOUNTS, max_polls_pe
             if len(polls) >= max_polls_per_min: break
             polls.append(now); k = backend.status(s["acc"], s["slug"])
             el = (now - s["t_push"]) / 60.0 / backend_scale(backend); rem = max(0.0, s["est_min"] - el)
-            s["next_poll"] = now + max(60.0, min(600.0, 0.25 * rem * 60)) * backend_scale(backend)
+            s["next_poll"] = now + max(POLL_MIN_S, min(POLL_MAX_S, 0.25 * rem * 60)) * backend_scale(backend)
             if k in ("running", "queued", "unknown"):
                 s["status"] = "running" if k == "running" else s["status"]
             elif k == "complete":

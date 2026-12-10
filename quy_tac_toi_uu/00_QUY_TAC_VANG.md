@@ -1,26 +1,6 @@
-# Experience: kinh nghiệm vận hành Kaggle đa tài khoản (kế thừa từ HMM-Develop)
+# 00. Quy tắc vàng (đọc trước khi chạy bất cứ thứ gì trên Kaggle)
 
-Nguồn: repo `HMM-Develop`, nhánh `hmm-core-localization` (commit 9808ce0, 27/11–08/12/2026). Thư mục này chỉ lấy
-**kinh nghiệm vận hành**: điều phối CPU, chia task cho các tài khoản Kaggle, token API, lấy GPU RTX / L4, dataset,
-output, sự cố. Phần nghiên cứu HMM được bỏ qua. Mã lỗi `Axx` / `Rxx` / `Dxx` là mã gốc trong `research/ISSUES.md`,
-`research/reports/ENGINEERING_LESSONS.md`, `research/DECISIONS.md` của HMM-Develop, để tra lại khi cần.
-
-| File | Nội dung |
-|---|---|
-| [01_KAGGLE_TOKEN_TAI_KHOAN.md](01_KAGGLE_TOKEN_TAI_KHOAN.md) | Token API, wrapper `kag.sh`, chuyển tài khoản, bảo mật, chính sách tài khoản |
-| [02_GPU_RTX_L4.md](02_GPU_RTX_L4.md) | Cách xin đúng RTX PRO 6000 / L4 x4 (không T4), guard kiểm số lượng + tên GPU, hạn mức, dispatcher, tối ưu trong phiên GPU |
-| [03_DIEU_PHOI_CPU_CHIA_TASK.md](03_DIEU_PHOI_CPU_CHIA_TASK.md) | Phân loại việc, mô hình chi phí, gói job vào phiên, chia phiên cho tài khoản, điều phối trực tuyến |
-| [04_DATASET_OUTPUT_API.md](04_DATASET_OUTPUT_API.md) | Push kernel, dataset public/private, tải output, giới hạn API, poll |
-| [05_SU_CO_DA_GAP.md](05_SU_CO_DA_GAP.md) | Danh mục sự cố đã gặp → quy tắc chống tái phạm |
-| [06_QUY_TRINH_AGENT.md](06_QUY_TRINH_AGENT.md) | Quy trình làm việc cho agent: checklist trước/sau đợt, hand-off, nhiều agent song song |
-| [tools/kag.sh](tools/kag.sh) | Wrapper gọi Kaggle CLI theo tài khoản (token đọc từ scratchpad, không bao giờ in ra) |
-| [tools/gpu_guard.py](tools/gpu_guard.py) | Đoạn code chạy ĐẦU TIÊN trong mọi kernel GPU: kiểm GPU thật, exit 97 nếu sai |
-| [07_BAI_HOC_NHANH_CU.md](07_BAI_HOC_NHANH_CU.md) | Bổ sung từ nhánh `hmm-2nd-idea` và `hmm-navigation-5` (10–11/2026): API bị chặn theo IP, xoá/huỷ kernel, dataset, giới hạn tên, container |
-| [../kaggle_ops/](../kaggle_ops/README.md) | **Code đã port** (planner, orchestrator CPU, dispatcher GPU RTX/L4, runner đa GPU, `pmap`) + test giả lập |
-
----
-
-## 25 quy tắc vàng (đọc trước khi chạy bất cứ thứ gì trên Kaggle)
+Tóm tắt từ `experience_good/`, `experience_faults/`. Quy tắc tối ưu mới của người dùng (10/12/2026) ở các file 01–06 cùng thư mục; khi mâu thuẫn, file 01–06 thắng.
 
 **Token & tài khoản**
 1. Token chỉ nằm trong `$SP/secrets/accounts.tsv` (`username<TAB>KGAT_...`, `chmod 600`, trong scratchpad, ngoài repo). Mọi lệnh Kaggle đi qua `kag.sh <acc> ...`. Không bao giờ commit / in / log / dán token vào chat. Grep `KGAT_` trước mỗi commit.
@@ -28,12 +8,12 @@ output, sự cố. Phần nghiên cứu HMM được bỏ qua. Mã lỗi `Axx` /
 3. Token mất khi container/scratchpad mất → mỗi phiên mới phải cấp lại. Mọi thứ đáng giữ phải nằm trên git hoặc Kaggle dataset.
 
 **GPU**
-4. Xin GPU = `machine_shape` **+ đúng MỘT competition grant**: RTX PRO 6000 = `NvidiaRtxPro6000` + `generalist-gaming-agent`; L4 x4 = `NvidiaL4` (không phải `NvidiaL4x4`) + `gemma-4-developer-agent`. **Dự án này không dùng T4.** Thiếu grant hoặc **hai grant cùng lúc** → Kaggle âm thầm cho T4 x2 (A96: 29/29 kernel "RTX" chạy trên T4) → đó là lỗi, guard + dispatcher bắt và push lại. Grant có hạn chót: kiểm lại cho dự án mới.
+4. Xin GPU = `machine_shape` **+ đúng MỘT competition grant**: RTX PRO 6000 = `NvidiaRtxPro6000` + `generalist-gaming-agent`; L4 x4 = `NvidiaL4` (không phải `NvidiaL4x4`) + `gemma-4-developer-agent`. T4 x2 = `NvidiaTeslaT4`, không grant, **chỉ trên yeshenhi / mxuanquy**. Thiếu grant hoặc **hai grant cùng lúc** → Kaggle âm thầm cho T4 x2 (A96: 29/29 kernel "RTX" chạy trên T4) → đó là lỗi, guard + dispatcher bắt và push lại. Grant có hạn chót: kiểm lại cho dự án mới.
 5. `machine_shape` chỉ là yêu cầu, không phải bảo đảm. Mọi kernel GPU chạy `gpu_guard` đầu tiên; ~10 % phiên RTX/L4 lên máy **không có GPU** mà Kaggle vẫn báo COMPLETE. Guard phải kiểm cả **số lượng và TÊN** GPU.
 6. Kernel đầu tiên của mỗi builder mới: `kag.sh <acc> kernels pull <acc>/<slug> -p D -m` rồi so `machine_shape` + `competition_sources` với tier đích. Loại trừ code của mình trước khi đổ lỗi cho Kaggle.
 7. Tối đa **2 phiên GPU / tài khoản** (RTX + L4 cộng chung) và **30 GPU-giờ / tuần / tài khoản** (L4 x4 tính 4 GPU-giờ mỗi giờ wall, reset 00:00 UTC). Phiên Kaggle chết cứng ở **12 giờ**.
-8. **Chỉ RTX → L4 x4, KHÔNG fallback T4** (người dùng chốt 10/12/2026); 3 lần thử mỗi tier, hết lượt → job failed + báo người dùng (không tự xuống T4/CPU); không thấy `GPU_OK` sau 10 phút → cancel + push lại. Lỗi hạ tầng thì push lại; lỗi code (traceback sau `GPU_OK`) thì dừng, không push lại.
-9. GPU chỉ cho việc thật sự cần GPU. Việc CPU nặng có thể chạy trên **VM 48 vCPU / 189 GB của phiên L4/RTX**, nhưng tốn slot + hạn mức. Tài khoản chỉ có T4 / hay NO_GPU (`gpu_excluded`) chỉ nhận việc CPU.
+8. **RTX: chưa `GPU_OK` sau 15 phút → cancel + push lại, 5 lần → preflight kiểm code → L4: 15 phút × 5 lần → quay lại RTX** (người dùng 10/12/2026, `03_QUY_TAC_GPU.md`). Việc lớn không bao giờ xuống T4. Lỗi hạ tầng thì push lại; lỗi code (traceback sau `GPU_OK`) thì dừng, không push lại.
+9. GPU chỉ cho việc thật sự cần GPU. Việc CPU nặng có thể chạy trên **VM 48 vCPU / 189 GB của phiên L4/RTX**, nhưng tốn slot + hạn mức. Việc GPU nhỏ (vừa 2 × T4) đánh dấu `t4_ok` → giao trước cho yeshenhi / mxuanquy (chỉ có T4 x2).
 
 **CPU & chia việc**
 10. Mỗi tài khoản: tối đa **5 phiên CPU** (4 vCPU, ~30 GB RAM, không internet, ≤ 12 h; lập kế hoạch ≤ 11 h).

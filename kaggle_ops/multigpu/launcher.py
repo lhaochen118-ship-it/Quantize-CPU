@@ -1,4 +1,4 @@
-"""Parent launcher of the multi-GPU runner (ported from HMM-Develop kaggle/l4x4; experience/02_GPU_RTX_L4.md).
+"""Parent launcher of the multi-GPU runner (ported from HMM-Develop kaggle/l4x4; experience_good/experiences_parallel.md).
 S0 probe hardware (requested vs actual) -> S1 stage-in (one walk of /kaggle/input, model weights and every needed input
 file pre-read into the page cache with 16/32 threads) -> S2 unit queue (LPT order) -> S3 spawn NG x WPG
 worker processes (CUDA_VISIBLE_DEVICES=i) -> S4 monitor (heartbeat + nvidia-smi every 30-60 s, respawn dead workers,

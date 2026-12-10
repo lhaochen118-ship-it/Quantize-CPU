@@ -1,9 +1,12 @@
-# 03. Điều phối CPU và chia task cho nhiều tài khoản Kaggle
+# Cách làm hay: điều phối CPU và chia task cho nhiều tài khoản Kaggle
+
+_Nguồn: HMM-Develop nhánh `hmm-core-localization` (27/11–08/12/2026); mã `Axx/Rxx/Dxx` tra trong `research/ISSUES.md`, `ENGINEERING_LESSONS.md`, `DECISIONS.md` của repo đó._
+
 
 Mục tiêu: giảm **makespan** (thời gian từ lúc bắt đầu tới khi có kết quả cuối) mà **không đổi bất kỳ con số kết quả nào**.
 Mọi tối ưu chỉ đổi *nơi* và *cách* chạy, không đổi *phép tính*.
 
-## 1. Tài nguyên
+## Tài nguyên
 
 | Tài nguyên | Số lượng | Mỗi đơn vị |
 |---|---|---|
@@ -14,7 +17,7 @@ Mọi tối ưu chỉ đổi *nơi* và *cách* chạy, không đổi *phép tí
 
 Khởi động một phiên CPU ~3 phút; mỗi lần push ~8 s (push tuần tự). VM L4: overhead hàng đợi + boot + mount ~2–6 phút.
 
-## 2. Mười ba nguyên tắc bất biến
+## Mười ba nguyên tắc bất biến
 
 | # | Nguyên tắc | Bằng chứng |
 |---|---|---|
@@ -32,12 +35,13 @@ Khởi động một phiên CPU ~3 phút; mỗi lần push ~8 s (push tuần t�
 | 12 | Mọi thứ chạy lại được sau restart: trạng thái trên đĩa, ghi nguyên tử, merge idempotent | |
 | 13 | Tiết kiệm tài khoản khi người dùng yêu cầu (D16): ít tài khoản/phiên nhất đạt ≤ 1.05 × tốt nhất. Khi người dùng cho phép dùng hết (D29) thì lấp mọi tài khoản nếu nhanh hơn | |
 
-## 3. C0 — Phân loại việc ngay từ đầu
+## C0 — Phân loại việc ngay từ đầu
 
 | Loại | Đặt ở đâu | Không được |
 |---|---|---|
 | GPU chia được ≥ 4 phần | L4 x4 / RTX | dồn vào 1 GPU, 3 GPU ngồi không |
-| GPU một tiến trình | RTX 1 GPU (L4 x4 nếu RTX hết lượt) | T4 (dự án này không dùng T4) |
+| GPU nhỏ, vừa 2 × T4 | T4 x2 trên yeshenhi/mxuanquy (`t4_ok`) | chiếm RTX/L4 khi việc lớn đang chờ |
+| GPU một tiến trình, lớn | RTX 1 GPU (L4 x4 nếu RTX hết lượt) | chiếm L4 x4 (3 GPU rảnh) |
 | CPU dài (≥ 20 phút) | phiên CPU **solo**, song song trong job; rất nặng → VM 48 vCPU của L4/RTX | chạy cục bộ |
 | CPU ngắn (2–20 phút) | phiên CPU **nhiều làn** (4 job cùng lúc) | mỗi job một phiên |
 | Rất ngắn (≤ 2 phút), dữ liệu có sẵn tại chỗ | container điều phối, 4 tiến trình × 1 luồng | đẩy lên Kaggle |
@@ -48,7 +52,7 @@ container cục bộ. Cục bộ chỉ: code, test, kiểm ≤ 2 ô. Script ph�
 (`python -m <module> <sub> <ds> <cfg>`) để dispatch được. Brief agent phụ theo đúng quy tắc này.
 (A73: pilot 20–60 ô bị giao cho 2 agent chạy cục bộ ước 1–3 h trong khi 95 phiên Kaggle đang rảnh.)
 
-## 4. C1 — Mô hình chi phí (học từ số đo, không đoán)
+## C1 — Mô hình chi phí (học từ số đo, không đoán)
 
 Nguồn ưu tiên: `observed.jsonl` (số đo của chính runner: wall, RAM đỉnh, thời gian mount) → thời gian trong registry → prior bảo thủ.
 
@@ -63,37 +67,7 @@ m(ipar) = m1 × (1 + 0.5 × (ipar − 1))       # RAM mỗi tiến trình con (�
   hệ số an toàn, checkpoint.
 - A81: job ước lượng vượt giới hạn phiên CPU làm planner crash (`min()` rỗng) → ném `Infeasible`, chuyển job sang VM L4.
 
-## 5. C3 — Song song bên trong một job (chính xác từng bit)
-
-- Dò lưới / các phép tính độc lập → `pmap` bằng pool **fork** (tiến trình con thừa hưởng dữ liệu đã nạp qua copy-on-write).
-- Chọn kết quả **theo đúng thứ tự cũ, cùng phép so sánh chặt** (`argmin_first`) → lựa chọn y hệt vòng lặp tuần tự.
-- Bật bằng biến môi trường (dự án trước: `HMMLOC_PAR=k`); runner đặt `OMP_NUM_THREADS = vCPU // (làn × k)`.
-- A92: một worker fork bị OOM kill làm `multiprocessing.Pool` **chờ mãi** (13 phiên treo > 9 h, không output). Sửa: phát
-  hiện worker chết → chạy lại phần còn lại với một nửa số worker (vẫn bit-exact), `oom_score_adj=1000` cho worker,
-  giới hạn ipar ≤ vCPU, heartbeat mỗi 10 phút ra log.
-- Mọi tối ưu tốc độ phải có test hồi quy bit-exact (song song = tuần tự).
-- Không chia tập test của một ô ra nhiều phiên khi chỉ số cần toàn bộ tập (bootstrap, CI): chỉ song song phần tính độc lập.
-
-```python
-def pmap(fn, items):
-    items = list(items); n = min(workers(), len(items))
-    if n <= 1: return [fn(x) for x in items]
-    import multiprocessing as mp
-    global _FN, _ITEMS; _FN, _ITEMS = fn, items
-    try:
-        with mp.get_context("fork").Pool(n) as pool:
-            return pool.map(_call, range(len(items)), chunksize=1)
-    finally:
-        _FN = _ITEMS = None
-
-def argmin_first(grid, values):          # FIRST strict minimum in grid order = rule of the serial loop
-    best = None
-    for g, v in zip(grid, values):
-        if best is None or v < best[0]: best = (v,) + tuple(g)
-    return best
-```
-
-## 6. C4 — Gói job vào phiên CPU
+## C4 — Gói job vào phiên CPU
 
 - Job dài (t1 ≥ 20 phút) → **phiên solo**, 1 làn, `ipar` lớn nhất RAM còn vừa (thử 4, 2, 1).
 - Job còn lại → nhóm theo (nguồn dữ liệu, số làn theo RAM, tài khoản bị ghim) → xếp LPT vào phiên 4 làn sao cho thời gian
@@ -106,7 +80,7 @@ def argmin_first(grid, values):          # FIRST strict minimum in grid order = 
 - Mixed plan (D38): job nặng → VM 48 vCPU của L4/RTX (ipar ~15, ≤ 3 làn, `mem_calib` 0.65), job nhẹ → phiên CPU 4 vCPU.
   Không ép mọi job vào phiên 4 vCPU.
 
-## 7. C5 — Chia phiên cho tài khoản
+## C5 — Chia phiên cho tài khoản
 
 - Mô phỏng sự kiện của orchestrator: phiên được push **tuần tự** (~8 s/lần), dài trước; mỗi phiên vào tài khoản có slot
   trống sớm nhất; hoà → giữ tài khoản chủ của việc bị ghim, rồi theo thứ tự ưu tiên; phiên có dữ liệu bị ghim chỉ vào tài khoản chủ.
@@ -122,7 +96,7 @@ def argmin_first(grid, values):          # FIRST strict minimum in grid order = 
 - Trước khi gỡ ghim (22 job chỉ chạy được ở tài khoản chủ dữ liệu private): 1 → 227, 2 → 117, 3 → 94, 4 → 91, 5+ → 82 phút.
   Ghim dữ liệu làm makespan 65 → 82 phút. Thêm tài khoản **không** nhanh hơn khi sàn là job dài nhất.
 
-## 8. C7 — Đường ống GPU → CPU (chồng lấp)
+## C7 — Đường ống GPU → CPU (chồng lấp)
 
 ```
 GPU phiên 1 (PUBLIC, dữ liệu X) ── COMPLETE ──> phiên CPU của X (nguồn = owner/slug, "after": [owner/slug]) chạy ngay
@@ -135,7 +109,7 @@ Job CPU không phụ thuộc GPU mới: chạy NGAY từ t = 0
 - Xếp phiên GPU sao cho dữ liệu có nhiều việc CPU phía sau nhất xong trước.
 - Tự động nối stage (D38c): stage 2 do script đẩy khi output cuối của stage 1 về, không chờ người poll.
 
-## 9. C8 — Orchestrator trực tuyến (một bộ điều phối duy nhất cho mỗi đợt)
+## C8 — Orchestrator trực tuyến (một bộ điều phối duy nhất cho mỗi đợt)
 
 1. **Lấp slot**: mỗi tick đẩy phiên dài nhất đã sẵn sàng vào tài khoản ưu tiên cao nhất còn slot; không bao giờ push nhiều hơn số slot trống.
 2. **Poll thích nghi**: `next_poll = now + max(60 s, min(600 s, 0.25 × thời gian còn lại ước tính))`; ≤ 30 lệnh status/phút tổng.
@@ -148,7 +122,7 @@ Job CPU không phụ thuộc GPU mới: chạy NGAY từ t = 0
 7. Đẩy push bị từ chối (hết slot, 400, quota) → đánh dấu tránh tài khoản đó trong đợt, thử tài khoản khác.
 8. Dữ liệu chưa sẵn sàng → dùng trường `"after"`: phiên chỉ được push khi mọi kernel phụ thuộc COMPLETE (poll ≤ 1 lần/phút).
 
-## 10. Nhiều agent chạy song song
+## Nhiều agent chạy song song
 
 - Mỗi agent / mỗi track được **giao tài khoản CPU riêng** để orchestrator không giành slot của nhau (D30). Slot GPU dùng sổ
   chung có khoá (xem 02). A91b: VM L4 của track này giữ slot GPU của track kia ~1 h.
@@ -157,7 +131,7 @@ Job CPU không phụ thuộc GPU mới: chạy NGAY từ t = 0
 - File dùng chung (registry `runs.jsonl`) cần khoá `fcntl` khi merge (A91c: merge đồng thời làm mất dòng).
 - Không chạy 2 orchestrator cho cùng một đợt (A97: đua nhau → phải kill một, nhận lại phiên của nó).
 
-## 11. Runbook một đợt CPU
+## Runbook một đợt CPU
 
 ```bash
 export SP=<scratchpad>                                   # bắt buộc (A74)
@@ -168,29 +142,3 @@ python3 <sched>/orchestrate.py $SP/plan_w1.json $SP/orch --wave w1 --kag $SP/kag
 # trong 5 phút: kiểm MỘT kernel tồn tại và log job đang chạy (A74)
 grep -E "push|done|error|FAILED|finished" $SP/orch_w1.log
 ```
-
-## 12. Danh mục lỗi không tối ưu (KHÔNG được mắc)
-
-| # | Lỗi | Mất gì |
-|---|---|---|
-| 1 | Mỗi phiên CPU chỉ 2 job trên 4 vCPU | 50 % lõi |
-| 2 | Job dài chạy một tiến trình | makespan × 3 |
-| 3 | Tăng `OMP_NUM_THREADS` để "nhanh hơn" | không lợi (đo được) |
-| 4 | Thứ tự job ngẫu nhiên / theo registry | đuôi dài |
-| 5 | Round-robin tài khoản, đẩy tất cả một lúc | hàng đợi lệch, vượt slot |
-| 6 | Một job rất ngắn một phiên | 3 phút khởi động cho vài giây việc |
-| 7 | Gắn mọi dataset vào mọi phiên | mount chậm |
-| 8 | Hai job nặng chung một phiên | OOM, chạy lại |
-| 9 | Dùng output kernel riêng tư làm nguồn cho tài khoản khác | job không chạy được |
-| 10 | Chờ toàn bộ GPU xong mới chạy CPU | mất chồng lấp |
-| 11 | Poll mỗi kernel mỗi phút, nhiều poller | bị chặn API |
-| 12 | Đẩy lại tay sau khi container restart | phiên trùng, kết quả trùng |
-| 13 | Sửa code lõi khi đợt đang chạy | một đợt hai phiên bản code |
-| 14 | Merge tay, quên đánh dấu `.merged` | dòng trùng hoặc thiếu |
-| 15 | Mở nhiều phiên L4 x4 cho việc nhỏ | GPU-giờ cho khởi động |
-| 16 | Chạy job dài trong container điều phối | mất việc khi restart |
-| 17 | Dùng GPU cho việc chỉ cần CPU | tốn hạn mức vô ích |
-| 18 | Không kiểm số file sau upload dataset | job thiếu dữ liệu |
-| 19 | Phiên thường chiếm slot tài khoản chủ dữ liệu bị ghim | việc bị ghim phải chờ |
-| 20 | Nhiều nguồn cùng cấp một thư mục mà chỉ symlink cả thư mục nguồn đầu | nguồn sau bị che → runner phải **hợp nhất theo từng file** |
-| 21 | Giả định cấu trúc dữ liệu (ví dụ số fold) thay vì đọc từ dữ liệu | phải chạy thêm đợt (A90) |

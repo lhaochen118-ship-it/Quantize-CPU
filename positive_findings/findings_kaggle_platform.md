@@ -1,0 +1,11 @@
+# Positive: nền tảng Kaggle (API, SDK, dataset, mạng)
+
+| Ngày | Phát hiện | Điều kiện đo | Nguồn |
+|---|---|---|---|
+| 03/12/2026 | SDK `CancelKernelSession` huỷ được phiên QUEUED và RUNNING | kagglesdk | HMM core |
+| 03/12/2026 | Lấy session id: `DownloadKernelOutput` (allow_redirects=False) → `Location: …/download_zip/<id>`, chạy cả khi QUEUED; `GetKernelSessionLogsStream` cho log khi đang chạy | kagglesdk | HMM core |
+| 12/2026 | Cổng API chung ≥ 1.5 s (≤ 40 lệnh/phút cho mọi tiến trình) + cooldown 90 s chạy ổn 01–08/12 | 7 agent, ~130 phiên | HMM core |
+| 12/2026 | Script kernel 1 034 247 B vẫn push được | CLI | HMM core A31 |
+| 11/2026 | Upload dataset ~18 MB/s (4.4 GB ≈ 6 phút với `-r zip -q`) | CLI | nhánh cũ |
+| 11/2026 | Kernel có internet: 16 kết nối HTTP Range tới S3 ≈ 138 MB/s (1 kết nối ≈ 15 MB/s); một phiên 114 GB giảm từ ~2.5 h xuống 20–25 phút | kernel T4/CPU có internet | nhánh cũ |
+| 12/2026 | Kernel PUBLIC: phiên CPU của mọi tài khoản mount trực tiếp output qua `kernel_sources` (không cần tải + đăng lại) | D16 | HMM core |

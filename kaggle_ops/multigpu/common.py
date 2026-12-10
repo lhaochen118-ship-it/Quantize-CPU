@@ -1,5 +1,5 @@
 """Shared helpers for the multi-GPU runner (parent launcher and GPU workers); ported from HMM-Develop kaggle/l4x4.
-File-based work queue (experience/02_GPU_RTX_L4.md, L4x4 section):
+File-based work queue (experience_good/experiences_parallel.md, L4 x4 section):
   queue/todo/p<rank>__<task>__<uid>.json   unit waiting (rank = LPT priority, lower first)
   queue/claimed/<worker>__<file>           unit owned by a worker (atomic os.rename -> only one worker wins)
   queue/done/<uid>                         unit finished; its result is parts/<uid>.json (written atomically first)

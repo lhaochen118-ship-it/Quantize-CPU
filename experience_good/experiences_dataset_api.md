@@ -1,6 +1,8 @@
-# 04. Push kernel, dataset, output và giới hạn API
+# Cách làm hay: push kernel, dataset, output, API
 
-## 1. Push kernel
+_Nguồn: HMM-Develop nhánh `hmm-core-localization` (27/11–08/12/2026); mã `Axx/Rxx/Dxx` tra trong `research/ISSUES.md`, `ENGINEERING_LESSONS.md`, `DECISIONS.md` của repo đó._
+
+## Push kernel
 
 - Metadata cơ bản: `id` (`acc/slug`), `title` = slug, `code_file`, `kernel_type: "script"`, `is_private`, `enable_gpu`,
   `enable_internet: false`, `dataset_sources`, `kernel_sources`, `competition_sources`, `model_sources`, `machine_shape`.
@@ -27,7 +29,7 @@
 | `invalid` / `does not exist` / `code_file` / `kernel-metadata` | lỗi cấu hình | dừng |
 | khác | tạm thời | thử tài khoản khác, tối đa 6 lỗi push |
 
-## 2. Dataset
+## Dataset
 
 | Vấn đề | Quy tắc |
 |---|---|
@@ -42,7 +44,7 @@
 | Nhiều dataset cùng cung cấp một thư mục | Runner hợp nhất **theo từng file** (symlink từng file tới nguồn đầu tiên có file đó) |
 | Giấy phép | Gắn đúng giấy phép của dữ liệu gốc (A85e: nhãn sai CC-BY-NC-SA vs ODbL) |
 
-## 3. Poll trạng thái
+## Poll trạng thái
 
 - Vòng đơn giản: `kernels push -p DIR` → chờ 8 s → `kernels status ID` mỗi 20 s (dừng khi complete / error / cancel; bỏ cuộc
   sau 5400 s) → `kernels output ID -p OUT`.
@@ -54,7 +56,7 @@
   trình trên máy (≤ 40/phút), cooldown chung 90 s sau 429; mỗi dispatcher có ngân sách 20–30 poll/phút.
 - Khi `status` bị chặn: dùng `kernels files <id> --page-size 200`; runner ghi `cpu_manifest.json` **sau cùng** nên có file đó = xong.
 - SDK `get_kernel_session_status` trả status + `failure_message`.
-- QUEUED quá 8 phút (L4, CPU) / 10 phút (RTX) → cancel và push lại, có thể sang tài khoản khác (≤ 5 lần). Kẹt mà log
+- GPU (RTX/L4/T4): QUEUED / chưa `GPU_OK` quá **15 phút** → cancel và push lại (quy tắc GPU mới, `quy_tac_toi_uu/03`). CPU: quá 8 phút → cancel và push lại, có thể sang tài khoản khác (≤ 5 lần). Kẹt mà log
   có Traceback/ERROR → lỗi code, sửa chứ không push lại (nhánh cũ: `NEEDS_FIX`).
 - **Push version mới KHÔNG dừng version đang chạy** (kể cả CPU): bản cũ vẫn giữ slot → `Maximum batch … session count`.
   Phải cancel (SDK) hoặc `kernels delete -y <owner>/<slug>` trước. Lệnh `delete` chạy **từng lệnh một** (vòng `for … delete`
@@ -62,7 +64,7 @@
   (`STALL_GIVEUP`) phải huỷ nó, nếu không nó có thể chạy muộn và tạo bản trùng.
 - Cancel: SDK `CancelKernelSession` chạy được với phiên QUEUED và RUNNING (đã kiểm 03/12).
 
-## 4. Tải output
+## Tải output
 
 - **COMPLETE ≠ thành công** (A93): kernel kết thúc COMPLETE kể cả khi job bên trong fail. Luôn kiểm `rc` trong manifest của mình.
   Script phải tạo thư mục output và `exit 1` khi lỗi (A59: lỗi bị nuốt với rc 0).
@@ -77,7 +79,7 @@
 - **Đĩa local đầy** (A80, A97: 46 GB staging) → 10/13 orchestrator chết, 132 file JSON bị cắt, tải về bị cắt mà không báo lỗi.
   Kiểm dung lượng trống trước khi dispatch và collect; xoá staging đã publish ngay; sửa JSON khi import.
 
-## 5. Merge kết quả (idempotent)
+## Merge kết quả (idempotent)
 
 - File đánh dấu `.merged` chặn merge lần 2; khoá dòng theo (remote_kernel, remote_run_id); kiểm: chạy merge 2 lần → lần 2 thêm 0 dòng.
 - Kernel không có git → ghi `build_commit` + `code_sha` lúc build vào manifest; merge ghi vào từng kết quả.

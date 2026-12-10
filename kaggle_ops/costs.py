@@ -1,4 +1,4 @@
-"""Cost and memory model for CPU jobs (lessons: experience/03_DIEU_PHOI_CPU_CHIA_TASK.md section 4).
+"""Cost and memory model for CPU jobs (lessons: experience_good/experiences_CPU.md, C1).
 A job is a dict {"cmd": "<python -m module> <args>", "sources": "...", "pin": None, optional "key", "est_min", "mem_gb",
 "par_fraction", "after"}. Estimates come from MEASUREMENTS first:
   (1) kaggle_ops/state/observed.jsonl  (per-job wall + peak RSS written by the CPU runner, appended at collect time;

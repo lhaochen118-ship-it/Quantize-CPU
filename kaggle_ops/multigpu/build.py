@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Build one Kaggle kernel (script) that runs a list of tasks on EVERY GPU of the session (ported from HMM-Develop
-kaggle/l4x4/build.py; lessons: experience/02_GPU_RTX_L4.md).
+kaggle/l4x4/build.py; lessons: experience_good/experiences_parallel.md).
 Usage:
   build.py <out_dir> <owner/slug> <tier l4|rtx> <run_id> --task-dir DIR [--smoke] [--wpg N] [--ds a,b,c]
            [--payload-dataset owner/slug] [--public] TASK.json...

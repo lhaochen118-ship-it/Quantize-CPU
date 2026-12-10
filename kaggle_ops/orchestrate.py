@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Online, resumable orchestrator for a wave of Kaggle CPU sessions (experience/03_DIEU_PHOI_CPU_CHIA_TASK.md section 9).
+"""Online, resumable orchestrator for a wave of Kaggle CPU sessions (experience_good/experiences_CPU.md, C8).
 Ported from HMM-Develop research/sched/orchestrate.py.
   python3 -m kaggle_ops.orchestrate <plan.json> <state_dir> --wave <tag> [--backend kaggle|fake] [--kag $SP/kag.sh]
         [--scratch DIR] [--prefix qa] [--code pkg1,pkg2] [--merge-cmd "python3 my_merge.py"] [--push-branches b1,b2]
@@ -16,13 +16,13 @@ import os, sys, json, time, random, subprocess, shutil, collections
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, ROOT)
 from kaggle_ops.plan import CPU_ACCOUNTS
-from kaggle_ops.accounts import GPU_EXCLUDED, NO_RULES, CPU_SLOTS, GPU_SLOTS, CFG
+from kaggle_ops.accounts import GPU_EXCLUDED, T4_ONLY, NO_RULES, CPU_SLOTS, GPU_SLOTS, CFG
 OBSERVED = os.environ.get("KAGGLE_OPS_OBSERVED") or os.path.join(HERE, "state", "observed.jsonl")
 
 SLOTS = CPU_SLOTS                             # CPU commit sessions per account (Kaggle: 5)
 SLOTS_BY_KIND = {"cpu": CPU_SLOTS, "l4": GPU_SLOTS}   # D29: 5 CPU + 2 GPU (L4x4 VM) commit sessions per account at once
 TERMINAL = ("collected", "failed")
-NO_L4 = GPU_EXCLUDED | NO_RULES.get("l4", set())      # no usable L4 / L4 competition rules not accepted
+NO_L4 = GPU_EXCLUDED | T4_ONLY | NO_RULES.get("l4", set())      # no usable L4 / L4 competition rules not accepted
 
 
 def atomic_json(path, obj):
@@ -33,7 +33,7 @@ class KaggleBackend:
     """Real Kaggle via the token wrapper (`kag.sh <account> <kaggle args>`; tokens never printed)."""
     # Shared per-IP API gate (config.json api_*). 1.5 s (<= 40 calls/min over ALL processes) held 01-08/12 in HMM-Develop;
     # in Oct/Nov 59-80 pollers (~2 calls/s) and bulk output downloads got the IP blocked for 30+ min at a time
-    # (experience/04): every consecutive rate-limit reply DOUBLES the cooldown, up to api_cooldown_max_s.
+    # (experience_faults/experiences_dataset_api.md): every consecutive rate-limit reply DOUBLES the cooldown, up to api_cooldown_max_s.
     MIN_GAP_S = float(CFG.get("api_min_gap_s", 1.5))
     COOLDOWN_S = float(CFG.get("api_cooldown_s", 90.0))
     COOLDOWN_MAX_S = float(CFG.get("api_cooldown_max_s", 1800.0))

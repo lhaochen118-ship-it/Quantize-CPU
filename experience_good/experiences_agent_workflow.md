@@ -1,13 +1,15 @@
-# 06. Quy trình làm việc cho agent
+# Cách làm hay: quy trình làm việc của agent
 
-## 1. Đầu phiên
+_Nguồn: HMM-Develop nhánh `hmm-core-localization` (27/11–08/12/2026); mã `Axx/Rxx/Dxx` tra trong `research/ISSUES.md`, `ENGINEERING_LESSONS.md`, `DECISIONS.md` của repo đó._
 
-1. Đọc theo thứ tự: `AGENTS.md` (nếu có) → hand-off mới nhất → `STATE.md` (giai đoạn, 3 việc tiếp theo, blocker) → thư mục `experience/` này.
+## Đầu phiên
+
+1. Đọc theo thứ tự: `AGENTS.md` (nếu có) → hand-off mới nhất → `STATE.md` (giai đoạn, 3 việc tiếp theo, blocker) → `CLAUDE.md` (thứ tự đọc `quy_tac_toi_uu/` → `experience_*` → findings).
 2. Kiểm `date -u`; kiểm token đã được cấp lại vào `$SP/secrets/accounts.tsv` chưa (token không theo container); `export SP=...`.
 3. Kiểm dung lượng đĩa trống.
 4. Kiểm trạng thái các đợt còn dở (file state trên đĩa / Kaggle) trước khi đẩy gì mới — resume, không push lại tay.
 
-## 2. Cổng trước mỗi đợt (gate)
+## Cổng trước mỗi đợt (gate)
 
 1. Test cục bộ PASS (test lõi + test bộ lập lịch + test runner).
 2. `git status` của code lõi sạch; ghi commit của đợt (một đợt = một commit).
@@ -19,7 +21,7 @@
 7. Orchestrator chạy nền, state trên đĩa, log riêng; đặt danh sách tài khoản **trước** lần chạy đầu.
 8. Trong **5 phút** sau khi phát động: xác nhận MỘT kernel tồn tại và log cho thấy job đang chạy (không chỉ orchestrator ghi "push").
 
-## 3. Sau mỗi đợt
+## Sau mỗi đợt
 
 1. `collected` = tổng phiên, `failed` = 0 (hoặc đã xử lý: lỗi hạ tầng → chạy lại y hệt; lỗi code → sửa + đợt mới).
 2. Mọi kết quả có `build_commit` + `code_sha` của đợt; `rc = 0` trong manifest.
@@ -28,13 +30,13 @@
 5. Bảng / hình sinh lại bằng script từ registry, **không gõ tay số liệu**. Mỗi số có run_id hoặc nguồn.
 6. Ghi GPU-giờ vào sổ; cập nhật hand-off / STATE / FINDINGS / DECISIONS / ISSUES; commit + push.
 
-## 4. Bằng chứng
+## Bằng chứng
 
 - Mức bằng chứng: [V] đo thật, [S] cài đặt + test/mô phỏng, [P] pilot, [R] ghi chép từ nguồn khác, [H] ước lượng, [L] tài liệu.
 - Không tune trên tập test; quy tắc quyết định khoá thành code trước khi chạy; không chấm kết quả dở dang.
 - Job fail vì hạ tầng → chạy lại **y hệt**.
 
-## 5. Hand-off
+## Hand-off
 
 - Hand-off mới **thay thế** bản cũ (bản cũ chuyển vào `handoff/archive_YYYY-MM-DD/`); không nối thêm "Part A / Part B"
   (giảm ~50 % lượng phải đọc cho phiên mới).
@@ -42,22 +44,42 @@
   trạng thái + lệnh resume; 3 việc tiếp theo.
 - Sổ tài nguyên (GPU-giờ, phiên CPU theo tài khoản) và manifest SHA-256 của file chuẩn.
 
-## 6. Nhiều agent
+## Nhiều agent
 
 - Brief agent phụ cùng bộ quy tắc ngay từ đầu: chạy Kaggle mặc định, CLI theo từng ô, kiểm ≤ 2 ô cục bộ.
 - Mỗi agent tài khoản CPU riêng; slot GPU qua sổ chung có khoá; một cổng API chung. Dự án trước kết luận **tối đa 2 agent** song song.
 - Khi agent khác đang sửa code chung: `git add` theo đường dẫn, không `git add -A`.
 
-## 7. Vòng tự động (khi người dùng giao chạy tự động)
+## Vòng tự động (khi người dùng giao chạy tự động)
 
 - code → chạy → đọc kết quả → ý tưởng mới → lặp, không hỏi lại từng bước; protocol vẫn áp dụng.
 - Khi chạm giới hạn 5 giờ: tạm dừng, hẹn check-in sau khi reset (scheduled task / send_later), không dựa vào tiến trình nền
   (bị giết khi restart). Chờ nền tối đa ~2 h.
 
-## 8. Quy tắc tốc độ của người dùng
+## Quy tắc tốc độ của người dùng
 
 - D28: các phương án cho kết quả giống hệt → chọn phương án nhanh hơn.
 - D37: không âm thầm chọn đường chậm để khỏi hỏi; thao tác một lệnh làm nhanh hơn → làm ngay (trong quyền) hoặc hỏi ngay.
 - D38: (a) mixed plan VM 48 vCPU / phiên 4 vCPU mặc định; (b) straggler > 2 × trung vị → nhân bản; (c) tự nối stage;
   (d) kiểm một kernel chạy trong 5 phút; (e) tái dùng hạ tầng đã kiểm chứng thay vì viết lại.
 - Tên thư mục dùng ASCII (không dấu, không khoảng trắng) để tránh lỗi shell và Kaggle.
+
+## Vòng tự động dài (AUTOLOOP, nhánh cũ)
+
+_Nguồn: HMM-Develop nhánh `hmm-2nd-idea` + `hmm-navigation-5` (28/10–11/11/2026)._
+
+
+Người dùng giao "tự chạy tiếp 12 tiếng". Mẫu đã dùng:
+- File trạng thái `handoff/AUTOLOOP.md`. **Mọi lần thức dậy** (tin hẹn giờ hoặc container khởi động lại) đọc file này trước và cập nhật sau mỗi bước.
+- Tự đánh thức bằng tin nhắn hẹn giờ khoảng mỗi 2 giờ.
+- Đăng ký thí nghiệm, commit và push **trước** khi chạy tập kiểm tra.
+- Ngừng đẩy đợt mới khi không đợt nào kịp xong trước hạn.
+- Trong lúc GPU chạy, CPU chuẩn bị dữ liệu cho bước kế tiếp.
+- Container khởi động lại lúc 00:05; monitor chạy lại từ state, không mất kernel nào.
+
+
+## Quy tắc người dùng bổ sung (nhánh cũ)
+
+- 03/11: code xong phải tự rà lại code + công thức và **chạy thử đầu-cuối** trước khi chạy thật.
+- Thăm dò bằng chính job thật của đợt trước khi chạy đợt lớn: đo thời gian mỗi đơn vị dưới tải đầy, RAM đỉnh, so GPU với CPU.
+- Tách job theo seed để cắt đuôi dài (61 → ~20 phút).

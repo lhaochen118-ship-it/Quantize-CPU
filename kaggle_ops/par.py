@@ -1,4 +1,4 @@
-"""Exact intra-job parallelism for calibration grid searches (experience/03_DIEU_PHOI_CPU_CHIA_TASK.md section 5; ported from HMM-Develop hmmloc/exp/par.py).
+"""Exact intra-job parallelism for calibration grid searches (experience_good/experiences_parallel.md, C3; ported from HMM-Develop hmmloc/exp/par.py).
 pmap(fn, items) == [fn(x) for x in items] (same order, same values): with JOB_PAR = n > 1 the items are evaluated by a
 FORK pool, so workers inherit the already-loaded data copy-on-write (no reload, no pickling of
 data; only the small results travel back). Every grid point is an independent deterministic computation, and the caller

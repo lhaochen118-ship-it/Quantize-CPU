@@ -2,23 +2,24 @@
 
 Bộ công cụ này được chuyển từ HMM-Develop (`research/sched/`, `kaggle/cpu/`, `kaggle/l4x4/`, `kaggle/gpu_guard.py`, `hmmloc/exp/par.py`).
 - Đã bỏ phần riêng của HMM: registry, `sources.py`, lightglue.
-- Bài học và lý do của từng quy tắc nằm ở `experience/` (đọc `experience/README.md` trước).
+- Quy tắc bắt buộc: `quy_tac_toi_uu/`. Bài học: `experience_good/`, `experience_faults/` (đọc `CLAUDE.md` ở gốc repo trước).
 - **Chưa chạy thật trên Kaggle sau khi port.** Mới chạy test giả lập (xem cuối file).
 
 ## Quy tắc GPU của dự án này (người dùng chốt 10/12/2026)
 
-**Chỉ dùng RTX PRO 6000 và L4 x4. Không có fallback xuống T4.**
+**RTX PRO 6000 và L4 x4 cho việc lớn. T4 x2 chỉ trên 2 tài khoản chỉ-có-T4 (`yeshenhi`, `mxuanquy`).** Chi tiết: `quy_tac_toi_uu/03_QUY_TAC_GPU.md`.
 
-| Tier | `machine_shape` | Grant (đúng 1 competition) | Số GPU | Guard kiểm tên |
-|---|---|---|---|---|
-| `rtx` | `NvidiaRtxPro6000` | `generalist-gaming-agent` | 1 | `RTX PRO 6000` |
-| `l4` | `NvidiaL4` | `gemma-4-developer-agent` | 4 | `L4` |
+| Tier | `machine_shape` | Grant (đúng 1 competition) | Số GPU | Guard kiểm tên | Tài khoản |
+|---|---|---|---|---|---|
+| `rtx` | `NvidiaRtxPro6000` | `generalist-gaming-agent` | 1 | `RTX PRO 6000` | mọi tài khoản GPU lớn |
+| `l4` | `NvidiaL4` | `gemma-4-developer-agent` | 4 | `L4` | mọi tài khoản GPU lớn (trừ `no_rules.l4`) |
+| `t4` | `NvidiaTeslaT4` | không | 2 | `T4` | chỉ `t4_only` |
 
-- Mỗi tier được thử 3 lần, theo thứ tự `rtx` → `l4`.
-- Hết lượt thì job ở trạng thái **failed** và được báo lại. Dispatcher không tự chuyển sang T4 hay CPU; người dùng quyết định.
-- `gpu_guard` kiểm cả **số lượng** và **tên** GPU. Dispatcher kiểm lại tên trong log (`wrong_gpu`).
-  - Vì vậy trường hợp A96 (xin RTX nhưng nhận 2×T4) bị coi là lỗi hạ tầng: huỷ kernel rồi đẩy lại, không bao giờ coi là thành công.
-- Các tài khoản trong `config.json: gpu_excluded` (chỉ có T4 hoặc không có GPU) không nhận việc GPU nào.
+- Vòng xin GPU lớn: RTX chờ **15 phút** không có `GPU_OK` → huỷ, đẩy lại; **5 lần**. Rồi **preflight** (kiểm code/metadata/guard). Rồi L4 15 phút × 5. Rồi quay lại RTX (`gpu_max_cycles` 0 = lặp tới khi xong).
+- Job đánh dấu `--t4-ok` (vừa 2×T4, không cần GPU lớn) được giao cho tài khoản T4 trước. Chỉ tràn sang RTX/L4 khi T4 đầy **và** slot lớn đang rảnh, không job lớn nào chờ (`t4_overflow`).
+- Preflight cũng chạy một lần trước lần push đầu tiên. Code hỏng → job `code_error`, có `ERROR.log`, không tốn giờ GPU.
+- `gpu_guard` kiểm cả **số lượng** và **tên** GPU. Dispatcher kiểm lại tên trong log (`wrong_gpu`): xin RTX mà nhận 2×T4 (A96) là lỗi hạ tầng → huỷ, đẩy lại.
+- Mọi tham số nằm trong `config.json` (`gpu_wait_min`, `gpu_attempts_per_tier`, `gpu_max_cycles`, `t4_only`, `t4_overflow`).
 
 ## Thành phần
 
@@ -28,7 +29,7 @@ Bộ công cụ này được chuyển từ HMM-Develop (`research/sched/`, `kag
 | `accounts.py` | Đọc config cùng `$SP/secrets/accounts.tsv` (chỉ cột username). |
 | `kag.sh` | `kag.sh <acc> <lệnh kaggle…>`: lấy token của tài khoản rồi gọi CLI; không bao giờ in token. Copy vào `$SP/kag.sh`. |
 | `costs.py` | Mô hình thời gian và RAM: số đo trong `state/observed.jsonl` > ước lượng của job > trung vị module > mặc định. |
-| `plan.py` | Chia job thành các phiên CPU: LPT, phiên riêng cho job dài, ít tài khoản nhất có thể (eps 5 %). `--l4` dùng thêm VM L4 x4 (48 vCPU). |
+| `plan.py` | Chia job thành các phiên CPU: LPT, phiên riêng cho job dài, lấp đầy tài khoản trước rồi mới sang tài khoản mới (`cpu_priority`, `plan_eps`). `--l4` dùng thêm VM L4 x4 (48 vCPU). |
 | `orchestrate.py` | Chạy kế hoạch trực tuyến: lấp slot trống, poll thích ứng, cổng API dùng chung, có thể resume, retry 1 lần, phụ thuộc `after`. |
 | `cpu_runner/build_cpu.py` | Dựng một kernel CPU: đóng gói code, chạy `lanes` job song song, ghi `cpu_manifest.json`. |
 | `collect.sh` | Tải output của kernel CPU rồi merge (idempotent). Hook dự án tuỳ chọn qua `MERGE_CMD`. |
@@ -37,6 +38,7 @@ Bộ công cụ này được chuyển từ HMM-Develop (`research/sched/`, `kag
 | `gpu_probe/` | Kernel thăm dò nhỏ: kiểm nhanh tài khoản và tier trước đợt lớn. |
 | `multigpu/` | Runner dùng hết 4 GPU của phiên L4 (hàng đợi file, NG×WPG worker, hồi sinh worker chết, merge có kiểm tra). |
 | `par.py` | `pmap`: song song trong một job, kết quả giống hệt chạy tuần tự (fork pool, phục hồi khi worker chết). |
+| `publish_dataset.py` | Lưu kết quả/dataset tái sử dụng thành dataset **public** trên `nhatlong1103` (bận thì `yuan1103`), ghi vào `DATASETS.md`. `--dry-run` để kiểm trước. |
 
 ## Cách dùng nhanh
 
@@ -102,6 +104,10 @@ python3 kaggle_ops/tests/test_sched.py
 
 ```bash
 python3 kaggle_ops/multigpu/test_runner_local.py
+```
+
+```bash
+python3 kaggle_ops/tests/test_publish_dataset.py
 ```
 
 `test_sched` mất khoảng 2–3 phút vì orchestrator chạy theo thời gian thực đã thu nhỏ.

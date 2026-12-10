@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Planner: turn a list of CPU jobs into Kaggle CPU sessions and a predicted makespan across accounts, and plan GPU
-sessions across the GPU accounts (experience/03_DIEU_PHOI_CPU_CHIA_TASK.md). Pure functions + CLI; results of the jobs
+sessions across the GPU accounts (experience_good/experiences_CPU.md). Pure functions + CLI; results of the jobs
 are NOT affected (only placement / parallelism; intra-job parallelism is exact, kaggle_ops/par.py).
 Ported from HMM-Develop research/sched/plan.py (measured: 126.4 min / 122 sessions -> 65.5 min / 39 sessions).
 CLI:  python3 -m kaggle_ops.plan <jobs.jsonl|jobs.txt> <out_plan.json> [--sources S] [--accounts a,b,...] [--slots 5]
@@ -12,13 +12,14 @@ import os, sys, json, math, collections, heapq
 
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE))
 from kaggle_ops.costs import CostModel, load_jobs
-from kaggle_ops.accounts import cpu_priority, gpu_accounts, GPU_EXCLUDED, NO_RULES, CPU_SLOTS
-GPU_ACCOUNTS = gpu_accounts()
+from kaggle_ops.accounts import cpu_priority, big_gpu_accounts, GPU_EXCLUDED, T4_ONLY, NO_RULES, CPU_SLOTS, CFG
+GPU_ACCOUNTS = big_gpu_accounts()       # L4x4 / RTX sessions (T4-only accounts excluded)
 L4VM = {"vcpu": 48, "mem_gb": 189.0, "reserve_gb": 12.0, "ipar": 15, "max_lanes": 3, "overhead_min": 6.0, "slots": 2,
         "mem_calib": 0.65}    # L4x4 VM (measured 01/12: 48 vCPU, 189 GB); overhead = queue + boot + mount (W6a: ~2-6 min);
                               # mem_calib: measured peak / cost-model memory on Kaggle (nord u1 0.62, W6a) -> lanes guard
 CPU_ACCOUNTS = cpu_priority()          # D16: every granted account, user priority order (nhatlong1103, yuan1103, ...)
-EPS = 0.05                             # parsimony: fewest accounts / sessions whose makespan is within 5 % of the best
+EPS = float(CFG.get("plan_eps", 0.0))  # 0 = smallest makespan (user 10/12/2026: use the free resources fully);
+                                       # > 0 = fewest accounts / sessions whose makespan is within (1 + EPS) x the best
 SESSION = {"vcpu": 4, "mem_gb": 30.0, "reserve_gb": 4.0, "max_min": 11 * 60, "overhead_min": 3.0, "push_s": 8.0}
 LONG_MIN = 20.0                                   # jobs at least this long (serial) are candidates for a solo session
 TARGETS = [5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240, 360]
@@ -184,7 +185,7 @@ def plan_mixed(jobs, cm=None, accounts=CPU_ACCOUNTS, l4_accounts=None, eps=0.0, 
     (by their best CPU-session time) move to L4 VMs; the plan with the smallest predicted makespan wins (ties: fewer L4
     sessions). Both pools are filled account by account in priority order."""
     cm = cm or CostModel(); l4_accounts = l4_accounts or accounts
-    l4_accounts = [a for a in l4_accounts if a not in GPU_EXCLUDED | NO_RULES.get("l4", set())]   # no usable L4 / rules not accepted
+    l4_accounts = [a for a in l4_accounts if a not in GPU_EXCLUDED | T4_ONLY | NO_RULES.get("l4", set())]   # no usable L4 / rules not accepted
     ann = annotate(jobs, cm)
     cpu_t = {j["cmd"]: cm.minutes(j, best_ipar(j, cm)) for j in ann}
     order = sorted(ann, key=lambda j: -cpu_t[j["cmd"]]); best = None

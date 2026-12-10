@@ -1,17 +1,24 @@
 #!/usr/bin/env python3
 """GPU commit dispatcher for EVERY GPU kernel of this project (ported from HMM-Develop research/sched/gpu_dispatch.py;
-lessons: experience/02_GPU_RTX_L4.md).
+lessons: experience_good/experiences_GPU.md, quy_tac_toi_uu/03_QUY_TAC_GPU.md).
 
-Policy (per job) -- user decision 10/12/2026: ONLY RTX PRO 6000 and L4 x4. There is NO T4 fallback.
-  tier 1  RTX PRO 6000   machine_shape NvidiaRtxPro6000 + competition generalist-gaming-agent   (1 GPU, name "RTX PRO 6000")
-  tier 2  L4 x4          machine_shape NvidiaL4         + competition gemma-4-developer-agent   (4 GPUs, name "L4")
+Policy (per job) -- user decision 10/12/2026 (rules: quy_tac_toi_uu/03_QUY_TAC_GPU.md):
+  rtx  RTX PRO 6000   machine_shape NvidiaRtxPro6000 + competition generalist-gaming-agent   (1 GPU, name "RTX PRO 6000")
+  l4   L4 x4          machine_shape NvidiaL4         + competition gemma-4-developer-agent   (4 GPUs, name "L4")
+  t4   T4 x2          machine_shape NvidiaTeslaT4, no competition                            (2 GPUs, name "T4")
+  * Big-GPU cycle: RTX, no GPU_OK 15 min after the push -> cancel + re-push, 5 attempts -> PREFLIGHT (automatic check of
+    the staged code + metadata: grant, machine, guard, compile, size; a problem stops the job as code_error with
+    ERROR.log) -> L4, 15 min x 5 attempts -> back to RTX (config gpu_max_cycles, 0 = until done). Never T4.
+  * T4 x2 exists ONLY on config t4_only (yeshenhi, mxuanquy) and they get nothing else. Jobs marked "t4_ok" (small GPU
+    work) go there first (5 attempts); when both T4 accounts are full and a big-GPU slot would otherwise be idle (no
+    non-T4 job waiting), the job moves to the big-GPU cycle (config t4_overflow).
+  * A preflight also runs once before the first push of every job (catch broken code before it burns GPU time).
   * EXACTLY ONE grant competition per kernel: every other tier's grant is removed first (A96: a kernel that carried both
     the L4 and the RTX grant ran on 2x Tesla T4, 29/29 kernels). Other competition/dataset/kernel/model sources are kept.
   * kaggle_ops/gpu_guard.py is prepended to the code file: it checks the GPU COUNT and the GPU NAME of the tier and prints
     "GPU_OK <names> <count>" (flushed) or "NO_GPU ..." and exits 97. A wrong GPU (e.g. T4 on an RTX request) is therefore an
-    infra failure like a missing GPU: cancel + re-push, never accepted. No GPU_OK within NO_OUTPUT_S (10 min) of the push ->
-    cancel (official SDK cancel_kernel_session) + re-push. 3 attempts per tier, then the next tier; after the L4 tier the
-    job is FAILED and reported (no T4, no CPU fallback: the user decides).
+    infra failure like a missing GPU: cancel + re-push, never accepted. No GPU_OK within NO_OUTPUT_S (15 min) of the push ->
+    cancel (official SDK cancel_kernel_session) + re-push (see the cycle above).
   * Infra failures (stuck queue, NO_GPU / wrong GPU, machine OOM, error before the guard ran, externally cancelled) ->
     re-push. CODE errors (Python traceback / non-zero exit after GPU_OK, SyntaxError, invalid sources, run-time limit) ->
     stop, report (out_dir/<job>/ERROR.log), never re-push.
@@ -58,21 +65,25 @@ import os, sys, json, time, re, shutil, fcntl, statistics, collections, threadin
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 if ROOT not in sys.path: sys.path.insert(0, ROOT)
-from kaggle_ops.accounts import NO_RULES as _CFG_NO_RULES, GPU_SLOTS as _CFG_GPU_SLOTS
+from kaggle_ops.accounts import NO_RULES as _CFG_NO_RULES, GPU_SLOTS as _CFG_GPU_SLOTS, T4_ONLY, CFG as _CFG
 
-TIERS = (                               # user 10/12/2026: RTX and L4 x4 only, NO T4 tier
+TIERS = (                               # user 10/12/2026: big-GPU cycle rtx <-> l4; t4 only on the T4-only accounts
     {"tier": "rtx", "machine_shape": "NvidiaRtxPro6000", "competition": "generalist-gaming-agent", "gpus": 1,
      "gpu_name": "RTX PRO 6000"},
     {"tier": "l4", "machine_shape": "NvidiaL4", "competition": "gemma-4-developer-agent", "gpus": 4, "gpu_name": "L4"},
+    {"tier": "t4", "machine_shape": "NvidiaTeslaT4", "competition": None, "gpus": 2, "gpu_name": "T4"},
 )
+BIG = ("rtx", "l4")
 GRANT_COMPETITIONS = {"generalist-gaming-agent", "gemma-4-developer-agent", "arc-prize-2026-arc-agi-3"}   # never 2 at once
-ATTEMPTS_PER_TIER = 3
-NO_OUTPUT_S = 600.0                     # user policy: no output 10 min after the push -> cancel + re-push
+ATTEMPTS_PER_TIER = int(_CFG.get("gpu_attempts_per_tier", 5))
+NO_OUTPUT_S = 60.0 * float(_CFG.get("gpu_wait_min", 15))   # user policy: no GPU_OK 15 min after the push -> cancel + re-push
+MAX_CYCLES = int(_CFG.get("gpu_max_cycles", 0))           # RTX x5 -> L4 x5 cycles; 0 = until the job is done
+T4_OVERFLOW = bool(_CFG.get("t4_overflow", True))
 GPU_SLOTS = _CFG_GPU_SLOTS              # GPU commit sessions per account (RTX and L4 combined; Kaggle limit 2)
-NO_RULES = {t: set(_CFG_NO_RULES.get(t, ())) for t in ("rtx", "l4")}   # (account, tier) exclusions from config.json
+NO_RULES = {t: set(_CFG_NO_RULES.get(t, ())) for t in ("rtx", "l4", "t4")}   # (account, tier) exclusions from config.json
 GPU_LIMIT_COOLDOWN_S = 300.0
 MAX_SESSION_S = 12.5 * 3600             # a Kaggle GPU session cannot run longer than 12 h: older book entries are stale
-WAIT_POLL_S = 90.0                      # poll interval while waiting for GPU_OK (plus one poll right at the 10-min deadline)
+WAIT_POLL_S = 90.0                      # poll interval while waiting for GPU_OK (plus one poll right at the 15-min deadline)
 MAX_PUSH_ERRORS = 6
 GUARD_FILE = os.path.join(HERE, "gpu_guard.py")
 LEDGER = os.environ.get("GPU_LEDGER") or os.path.join(HERE, "state", "gpu_ledger.jsonl")
@@ -96,6 +107,7 @@ def utc(t): return time.strftime("%Y-%m-%dT%H:%MZ", time.gmtime(t))
 
 
 def pool_accounts(spec, tsv=None):
+    """GPU pool in priority order. T4-only accounts are included (eligible for the t4 tier only)."""
     from kaggle_ops.accounts import gpu_accounts, GPU_EXCLUDED
     if isinstance(spec, (list, tuple)): return [a for a in spec if a not in GPU_EXCLUDED]
     g = gpu_accounts(tsv)
@@ -250,6 +262,65 @@ def stage(kdir, dest, acc, slug, tier, job_id="", params=None, expect=True, guar
                        tier.get("gpu_name") if expect else None)
     open(cf, "w").write(inject_ipynb(code, hdr) if cf.endswith(".ipynb") else inject_py(code, hdr))
     return dest
+
+
+MAX_CODE_BYTES = 1_000_000                  # Kaggle refuses scripts > ~1 MiB (1 034 247 B passed, 1 095 372 B -> HTTP 400)
+
+
+def _compile_code(path):
+    """Compile a staged .py / .ipynb without running it. Notebook magics (%, !) are skipped. -> error text or ''."""
+    src = open(path).read()
+    try:
+        if path.endswith(".ipynb"):
+            for i, c in enumerate(json.loads(src).get("cells", [])):
+                if c.get("cell_type") != "code": continue
+                code = "".join(c.get("source", []))
+                code = "\n".join("" if l.lstrip().startswith(("%", "!")) else l for l in code.splitlines())
+                compile(code, f"{os.path.basename(path)}[cell {i}]", "exec")
+        else:
+            compile(src, os.path.basename(path), "exec")
+    except SyntaxError as e:
+        return f"SyntaxError {e.filename}:{e.lineno}: {e.msg}"
+    return ""
+
+
+def preflight(kdir, tiers, work, guard_file=GUARD_FILE, expect=True):
+    """Stage the kernel for every tier into `work` and check what Kaggle would receive. Returns a list of problems
+    (empty = OK). Checks: metadata readable + code file present; machine_shape == tier; EXACTLY the tier's grant
+    competition (none for T4) -- A96; enable_gpu; guard header with the tier's GPU count + name; the staged code
+    compiles; code size <= ~1 MiB; dataset/kernel sources look like owner/slug."""
+    probs = []
+    mp = os.path.join(kdir, "kernel-metadata.json")
+    if not os.path.exists(mp): return [f"{kdir}: kernel-metadata.json missing"]
+    try:
+        meta0 = json.load(open(mp))
+    except Exception as e:
+        return [f"kernel-metadata.json is not valid JSON: {e}"]
+    cf0 = os.path.join(kdir, meta0.get("code_file") or "")
+    if not meta0.get("code_file") or not os.path.isfile(cf0): return [f"code_file {meta0.get('code_file')!r} missing"]
+    for k in ("dataset_sources", "kernel_sources"):
+        bad = [x for x in meta0.get(k) or [] if not re.fullmatch(r"[\w.-]+/[\w.-]+", str(x))]
+        if bad: probs.append(f"{k} not owner/slug: {bad}")
+    grants = {t["competition"] for t in TIERS if t.get("competition")} | GRANT_COMPETITIONS
+    for t in tiers:
+        try:
+            d = stage(kdir, os.path.join(work, t["tier"]), "preflight", f"preflight-{t['tier']}", t, "preflight", {},
+                      expect, guard_file)
+        except Exception as e:
+            probs.append(f"[{t['tier']}] stage failed: {e}"); continue
+        m = json.load(open(os.path.join(d, "kernel-metadata.json")))
+        g = [c for c in m.get("competition_sources", []) if c in grants]
+        want = [t["competition"]] if t.get("competition") else []
+        if m.get("machine_shape") != t["machine_shape"]: probs.append(f"[{t['tier']}] machine_shape {m.get('machine_shape')}")
+        if g != want: probs.append(f"[{t['tier']}] grant competitions {g} != {want} (A96: two grants -> T4)")
+        if not m.get("enable_gpu"): probs.append(f"[{t['tier']}] enable_gpu is not true")
+        cf = os.path.join(d, m["code_file"]); code = open(cf).read()
+        if expect and f"_gpu_guard({t['gpus']}, expect_name={json.dumps(t['gpu_name'])})" not in code:
+            probs.append(f"[{t['tier']}] guard header missing / wrong")
+        err = _compile_code(cf)
+        if err: probs.append(f"[{t['tier']}] {err}")
+        if len(code.encode()) > MAX_CODE_BYTES: probs.append(f"[{t['tier']}] code {len(code.encode())} B > ~1 MiB")
+    return sorted(set(probs), key=probs.index)
 
 
 # ------------------------------------------------------------------------------------------------------- slot book
@@ -488,11 +559,14 @@ class Dispatcher:
     def __init__(self, state_path, backend, slots, pool, out_dir=None, tag="gd", owner=None, no_output_s=NO_OUTPUT_S,
                  poll_s=60.0, tick=10.0, replicate=True, ledger=LEDGER, clock=time.time, sleep=time.sleep, tiers=TIERS,
                  attempts_per_tier=ATTEMPTS_PER_TIER, max_polls_per_min=20, stage_root=None, log=None, threads=True,
-                 guard_file=GUARD_FILE):
+                 guard_file=GUARD_FILE, max_cycles=MAX_CYCLES, t4_only=None, t4_overflow=T4_OVERFLOW, preflight=True):
         self.sp_path = state_path; self.b = backend; self.slots = slots; self.out_dir = out_dir; self.tag = tag
         self.no_output_s = no_output_s; self.poll_s = poll_s; self.tick = tick; self.replicate = replicate
         self.ledger = ledger; self.clock = clock; self.sleep = sleep; self.tiers = tiers; self.apt = attempts_per_tier
         self.max_polls = max_polls_per_min; self.polls = []; self.threads = threads; self.guard_file = guard_file
+        self.max_cycles = max_cycles; self.t4_overflow = t4_overflow; self.do_preflight = preflight
+        self.t4_only = set(T4_ONLY if t4_only is None else t4_only)
+        self.ti = {t["tier"]: i for i, t in enumerate(self.tiers)}
         self.stage_root = stage_root or os.path.join(os.path.dirname(os.path.abspath(state_path)), "gd_stage")
         self.logf = log or (lambda m: print(f"[gpu_dispatch {time.strftime('%H:%M:%S')}] {m}", flush=True))
         self._lock = threading.RLock(); self._dl = {}
@@ -519,9 +593,9 @@ class Dispatcher:
             self.st["jobs"].append({"id": str(j["id"]), "kdir": os.path.abspath(j["kdir"]), "params": j.get("params"),
                                     "label": j.get("label", str(j["id"])), "expect_min": j.get("expect_min"),
                                     "download": j.get("download", True), "expect_gpus": j.get("expect_gpus", True),
-                                    "public": j.get("public"),
-                                    "status": "queued", "need": True, "tier_idx": 0, "tier_tries": 0, "push_errs": 0,
-                                    "attempts": [], "avoid": []})
+                                    "public": j.get("public"), "t4_ok": bool(j.get("t4_ok")), "cycle": 0,
+                                    "status": "queued", "need": True, "tier_idx": self._first_tier(j), "tier_tries": 0,
+                                    "push_errs": 0, "attempts": [], "avoid": []})
         self.save()
 
     def _live(self, job):
@@ -550,25 +624,65 @@ class Dispatcher:
 
     # -- eligibility
     def _eligible(self, acc, tier):
+        if (tier["tier"] == "t4") != (acc in self.t4_only): return False     # T4-only accounts <-> T4 tier
         return not self.slots.no_rules(acc, tier["tier"])
 
     def _tier_possible(self, tier):
         return any(self._eligible(a, tier) for a in self.st["pool"])
 
+    def _first_tier(self, j):
+        if j.get("t4_ok") and "t4" in self.ti and self._tier_possible(self.tiers[self.ti["t4"]]): return self.ti["t4"]
+        return self.ti["rtx"] if "rtx" in self.ti else 0
+
+    def _fail(self, job, why):
+        if not self._live(job):
+            job.update(status="failed", need=False, error=f"all tiers exhausted ({why})")
+            self.logf(f"FAILED {job['id']}: all tiers exhausted ({why})")
+        return False
+
     def _advance_tier(self, job, why):
-        job["tier_idx"] += 1; job["tier_tries"] = 0
-        while job["tier_idx"] < len(self.tiers) and not self._tier_possible(self.tiers[job["tier_idx"]]):
-            job["tier_idx"] += 1
-        if job["tier_idx"] >= len(self.tiers):
-            if not self._live(job):
-                job.update(status="failed", need=False, error=f"all tiers exhausted ({why})")
-                self.logf(f"FAILED {job['id']}: all tiers exhausted ({why})")
-            return False
-        self.logf(f"{job['id']}: fallback to tier {self.tiers[job['tier_idx']]['tier']} ({why})")
+        """t4 -> rtx; rtx -> PREFLIGHT -> l4; l4 -> (cycle + 1) -> rtx. Tiers no pool account may use are skipped."""
+        cur = self.tiers[job["tier_idx"]]["tier"]; job["tier_tries"] = 0
+        if cur == "rtx" and self.do_preflight and not self._preflight(job, "after RTX attempts"): return False
+        if cur == "l4":
+            job["cycle"] = job.get("cycle", 0) + 1
+            if self.max_cycles and job["cycle"] >= self.max_cycles:
+                return self._fail(job, f"{why}; {job['cycle']} RTX/L4 cycle(s)")
+        nxt = {"t4": "rtx", "rtx": "l4", "l4": "rtx"}[cur]
+        for _ in range(3):
+            if nxt in self.ti and self._tier_possible(self.tiers[self.ti[nxt]]): break
+            if nxt == "l4":
+                job["cycle"] = job.get("cycle", 0) + 1
+                if self.max_cycles and job["cycle"] >= self.max_cycles:
+                    return self._fail(job, f"{why}; {job['cycle']} cycle(s), no account may use l4")
+            nxt = "l4" if nxt == "rtx" else "rtx"
+        else:
+            return self._fail(job, f"{why}; no account in the pool may use rtx or l4")
+        if nxt == cur == "rtx" and self.do_preflight and not self._preflight(job, "RTX only (no L4 account)"): return False
+        job["tier_idx"] = self.ti[nxt]
+        self.logf(f"{job['id']}: next tier {nxt} (cycle {job.get('cycle', 0)}; {why})")
+        return True
+
+    def _preflight(self, job, when):
+        """Automatic check of the code + metadata a push would send (user rule: after the RTX attempts fail, check the
+        code for any mistake before switching to L4). A problem stops the job: code_error + ERROR.log, no more GPU time."""
+        tiers = [t for t in self.tiers if t["tier"] in BIG or job.get("t4_ok")]
+        probs = preflight(job["kdir"], tiers, os.path.join(self.stage_root, "_preflight", job["id"]), self.guard_file,
+                          job.get("expect_gpus", True))
+        reasons = collections.Counter((a.get("reason") or a.get("outcome") or "")[:40] for a in job["attempts"]
+                                      if a.get("state") == "done")
+        if probs:
+            msg = f"preflight ({when}) found problem(s): " + " | ".join(probs)
+            job.update(status="code_error", need=False, error=msg); self._write_error(job, msg)
+            self.logf(f"PREFLIGHT FAILED {job['id']}: {msg[:300]}"); return False
+        self.logf(f"preflight ({when}) {job['id']}: code + metadata OK; failures so far {dict(reasons)}")
+        job.setdefault("preflights", []).append({"when": when, "t": self.clock(), "ok": True})
         return True
 
     # -- push
-    def _push(self, job, now, replica=False):
+    def _push(self, job, now, replica=False, big_waiting=False):
+        if self.do_preflight and not job.get("preflights") and not job["attempts"]:
+            if not self._preflight(job, "before the first push"): return "code_error"
         tier = self.tiers[job["tier_idx"]]
         if not self._tier_possible(tier):
             if not self._advance_tier(job, f"no account in the pool may use {tier['tier']}"): return "none"
@@ -576,6 +690,14 @@ class Dispatcher:
         used_by_job = {a["acc"] for a in job["attempts"]}
         live_accs = {a["acc"] for a in self._live(job)}
         cand = [a for a in self.st["pool"] if self._eligible(a, tier) and a not in live_accs and self.slots.free(a) > 0]
+        if not cand and tier["tier"] == "t4" and not replica:
+            big = self.tiers[self.ti["rtx"]]
+            idle = any(self._eligible(a, big) and self.slots.free(a) > 0 for a in self.st["pool"])
+            if self.t4_overflow and idle and not big_waiting:
+                job["tier_idx"] = self.ti["rtx"]; job["tier_tries"] = 0
+                self.logf(f"{job['id']}: T4 slots full, big-GPU slot idle -> RTX/L4 cycle")
+                return self._push(job, now)
+            return "noslot_t4"
         if not cand: return "noslot"
         cand.sort(key=lambda a: (a in job["avoid"], a in used_by_job, self.st["pool"].index(a)))
         acc = cand[0]
@@ -772,10 +894,18 @@ class Dispatcher:
             for _, _, j, a in due:
                 if len(self.polls) >= self.max_polls: break
                 self.polls.append(now); self._poll(j, a, now); self.save()
-            for j in self.st["jobs"]:
-                if j["status"] in TERMINAL_JOB or not j["need"]: continue
+            pending = [j for j in self.st["jobs"] if j["status"] not in TERMINAL_JOB and j["need"]]
+            is_t4 = lambda j: self.tiers[j["tier_idx"]]["tier"] == "t4"
+            big_full = False
+            for j in [j for j in pending if not is_t4(j)]:       # big-GPU jobs first: a T4 job never takes their slot
                 r = self._push(j, self.clock())
-                if r in ("noslot", "rate"): break
+                if r == "rate": return False
+                if r == "noslot": big_full = True; break
+            big_waiting = big_full or any(j["need"] and j["status"] not in TERMINAL_JOB and not is_t4(j) for j in pending)
+            for j in [j for j in pending if is_t4(j) and j["need"] and j["status"] not in TERMINAL_JOB]:
+                r = self._push(j, self.clock(), big_waiting=big_waiting)
+                if r == "rate": return False
+                if r == "noslot": break
             self._replicate_stragglers(self.clock())
             self.save()
             return all(j["status"] in TERMINAL_JOB for j in self.st["jobs"])
@@ -815,11 +945,13 @@ def _cli(argv):
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run"); r.add_argument("--state", required=True); r.add_argument("--kdir", action="append", default=[])
     r.add_argument("--jobs"); r.add_argument("--params"); r.add_argument("--pool", default="all")
-    r.add_argument("--out"); r.add_argument("--tag", default="gd"); r.add_argument("--no-output-min", type=float, default=10.0)
+    r.add_argument("--out"); r.add_argument("--tag", default="gd"); r.add_argument("--no-output-min", type=float, default=NO_OUTPUT_S / 60.0)
     r.add_argument("--poll", type=float, default=60.0); r.add_argument("--tick", type=float, default=10.0)
     r.add_argument("--no-replicate", action="store_true"); r.add_argument("--max-polls-per-min", type=int, default=20)
     r.add_argument("--no-download", action="store_true"); r.add_argument("--expect-min", type=float)
     r.add_argument("--public", action="store_true", help="make every pushed kernel public (outputs mounted elsewhere)")
+    r.add_argument("--max-cycles", type=int, default=MAX_CYCLES, help="RTX x5 -> L4 x5 cycles (0 = until done)")
+    r.add_argument("--t4-ok", action="store_true", help="every job may run on T4 x2 (T4-only accounts first)")
     s = sub.add_parser("status"); s.add_argument("--state", required=True)
     sl = sub.add_parser("slots"); sl.add_argument("--cleanup", action="store_true")
     g = sub.add_parser("stage"); g.add_argument("--kdir", required=True); g.add_argument("--acc", required=True)
@@ -855,8 +987,9 @@ def _cli(argv):
         if a.expect_min and not j.get("expect_min"): j["expect_min"] = a.expect_min
         if a.no_download: j["download"] = False
         if a.public and j.get("public") is None: j["public"] = True
+        if a.t4_ok and "t4_ok" not in j: j["t4_ok"] = True
     dispatch(jobs, a.state, pool=a.pool, out_dir=a.out, tag=a.tag, no_output_s=a.no_output_min * 60.0, poll_s=a.poll,
-             tick=a.tick, replicate=not a.no_replicate, max_polls_per_min=a.max_polls_per_min)
+             tick=a.tick, replicate=not a.no_replicate, max_polls_per_min=a.max_polls_per_min, max_cycles=a.max_cycles)
     st = json.load(open(a.state))
     print(json.dumps(collections.Counter(j["status"] for j in st["jobs"])))
     return 0 if all(j["status"] == "done" for j in st["jobs"]) else 1

@@ -6,7 +6,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.pat
 from kaggle_ops import gpu_dispatch as G
 
 PROBE = os.path.join(ROOT, "kaggle_ops", "gpu_probe")
-NAMES = {"NvidiaRtxPro6000": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "NvidiaL4": "NVIDIA L4"}
+NAMES = {"NvidiaRtxPro6000": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "NvidiaL4": "NVIDIA L4", "NvidiaTeslaT4": "Tesla T4"}
 
 
 class Clock:
@@ -55,7 +55,7 @@ class FakeKaggle:
         st = self._state(x); return st, (x["sc"].get("failure", "") if st == "error" else "")
 
     def _logtext(self, x, live):
-        sc = x["sc"]; n = {"NvidiaRtxPro6000": 1, "NvidiaL4": 4}[x["meta"]["machine_shape"]]
+        sc = x["sc"]; n = {"NvidiaRtxPro6000": 1, "NvidiaL4": 4, "NvidiaTeslaT4": 2}[x["meta"]["machine_shape"]]
         name = NAMES[x["meta"]["machine_shape"]]
         if sc.get("gpu") == "t4": name, n = "Tesla T4", 2           # A96: Kaggle silently gave 2x T4
         first = (f"NO_GPU no CUDA device (torch_cuda=False, nvidia-smi=0, cpus=4)\n" if sc.get("gpu") is False
@@ -84,13 +84,13 @@ class FakeKaggle:
         open(os.path.join(dest, "result.txt"), "w").write(f"{acc}/{slug}\n"); return "Output file downloaded"
 
 
-def mk(tmp, scen, pool=("nhatlong1103", "quynhle07"), jobs=1, clock=None, **kw):
-    clock = clock or Clock(); fk = FakeKaggle(clock, scen)
+def mk(tmp, scen, pool=("nhatlong1103", "quynhle07"), jobs=1, clock=None, job_kw=None, **kw):
+    clock = clock or Clock(); fk = FakeKaggle(clock, scen); kw.setdefault("max_cycles", 1)
     sb = G.SlotBook(os.path.join(tmp, "slots.json"), orch_dir=kw.pop("orch_dir", None), clock=clock)
     d = G.Dispatcher(os.path.join(tmp, "state.json"), fk, sb, list(pool), out_dir=os.path.join(tmp, "out"), tag="t9",
                      clock=clock, sleep=clock.sleep, ledger=os.path.join(tmp, "ledger.jsonl"), threads=False,
                      log=lambda m: None, **kw)
-    d.add_jobs([{"id": f"j{i:02d}", "kdir": PROBE, "label": f"job {i}"} for i in range(jobs)])
+    d.add_jobs([dict({"id": f"j{i:02d}", "kdir": PROBE, "label": f"job {i}"}, **(job_kw or {})) for i in range(jobs)])
     return d, fk, sb, clock
 
 
@@ -116,23 +116,78 @@ def test_happy(tmp):
 
 
 def test_stuck_fallback_chain(tmp):
-    """Queue never starts: 3 x RTX (cancel at 10 min each) -> 3 x L4 (gemma) -> failed. NO T4 tier (user 10/12/2026)."""
+    """User rule 10/12/2026: queue never starts -> RTX x5 (cancel at 15 min each) -> preflight -> L4 x5 -> (max_cycles=1)
+    failed. Never T4 for a normal job."""
     d, fk, sb, clk = mk(tmp, lambda a, s, m, n: {"stuck": True})
-    st = d.run(max_ticks=5000)
+    st = d.run(max_ticks=20000)
     j = st["jobs"][0]
-    assert j["status"] == "failed" and "exhausted" in j["error"], j
+    assert j["status"] == "failed" and "exhausted" in j["error"], (j["status"], j.get("error"))
     shapes = [p["meta"]["machine_shape"] for p in fk.pushes]
-    assert shapes == ["NvidiaRtxPro6000"] * 3 + ["NvidiaL4"] * 3, shapes
+    assert shapes == ["NvidiaRtxPro6000"] * 5 + ["NvidiaL4"] * 5, shapes
     comps = [p["meta"]["competition_sources"] for p in fk.pushes]
-    assert comps[3] == ["gemma-4-developer-agent"] and comps[0] == ["generalist-gaming-agent"], comps
-    assert len(fk.cancels) == 6, fk.cancels
-    L = ledger(tmp); assert [x["outcome"] for x in L] == ["stuck"] * 6
+    assert comps[5] == ["gemma-4-developer-agent"] and comps[0] == ["generalist-gaming-agent"], comps
+    assert len(fk.cancels) == 10, fk.cancels
+    L = ledger(tmp); assert [x["outcome"] for x in L] == ["stuck"] * 10
     gaps = [b["t"] - a["t"] for a, b in zip(fk.pushes, fk.pushes[1:])]
-    assert all(600 <= g <= 700 for g in gaps), gaps        # re-push right after the 10-min cancel
+    assert all(900 <= g <= 1000 for g in gaps), gaps       # re-push right after the 15-min cancel
     assert '_gpu_guard(1, expect_name="RTX PRO 6000")' in fk.pushes[0]["code"] \
-        and '_gpu_guard(4, expect_name="L4")' in fk.pushes[3]["code"]
+        and '_gpu_guard(4, expect_name="L4")' in fk.pushes[5]["code"]
     assert all("NvidiaTeslaT4" not in json.dumps(p["meta"]) for p in fk.pushes)
+    assert [p["when"] for p in j["preflights"]] == ["before the first push", "after RTX attempts"], j["preflights"]
     assert sb.snapshot()["slots"] == {}
+
+
+def test_cycle_back_to_rtx(tmp):
+    """After L4 x5 the job goes back to RTX (cycle 2), and succeeds there."""
+    d, fk, sb, clk = mk(tmp, lambda a, s, m, n: {"stuck": n < 10, "queue_s": 60, "run_s": 120}, max_cycles=0)
+    st = d.run(max_ticks=20000); j = st["jobs"][0]
+    shapes = [p["meta"]["machine_shape"] for p in fk.pushes]
+    assert shapes == ["NvidiaRtxPro6000"] * 5 + ["NvidiaL4"] * 5 + ["NvidiaRtxPro6000"], shapes
+    assert j["status"] == "done" and j["cycle"] == 1 and j["tier_done"] == "rtx", (j["status"], j["cycle"])
+
+
+def test_preflight_catches_bad_code(tmp):
+    """A syntax error is caught BEFORE any GPU time is spent; bad sources are reported."""
+    k = os.path.join(tmp, "bad"); shutil.copytree(PROBE, k)
+    open(os.path.join(k, "probe.py"), "a").write("\nif True print('x')\n")
+    d, fk, sb, clk = mk(tmp, lambda a, s, m, n: {"queue_s": 30, "run_s": 60}, jobs=0)
+    d.add_jobs([{"id": "bad", "kdir": k}]); st = d.run(max_ticks=50); j = st["jobs"][0]
+    assert j["status"] == "code_error" and "SyntaxError" in j["error"] and fk.pushes == [], j.get("error")
+    assert "SyntaxError" in open(os.path.join(tmp, "out", "bad", "ERROR.log")).read()
+    assert G.preflight(PROBE, G.TIERS, os.path.join(tmp, "pf")) == []
+    m = os.path.join(tmp, "m"); shutil.copytree(PROBE, m)
+    meta = json.load(open(os.path.join(m, "kernel-metadata.json"))); meta["dataset_sources"] = ["not a slug"]
+    json.dump(meta, open(os.path.join(m, "kernel-metadata.json"), "w"))
+    assert any("not owner/slug" in x for x in G.preflight(m, G.TIERS[:1], os.path.join(tmp, "pf2")))
+
+
+def test_t4_accounts(tmp):
+    """Only yeshenhi / mxuanquy have T4 x2: t4_ok jobs go there first (NvidiaTeslaT4, no grant, guard 2 x "T4");
+    normal jobs never go there; a t4_ok job never takes an RTX/L4 slot while a big-GPU job waits; when T4 is full and
+    the big GPUs would be idle, a t4_ok job overflows to RTX."""
+    pool = ("nhatlong1103", "yeshenhi")
+    d, fk, sb, clk = mk(tmp, lambda a, s, m, n: {"queue_s": 30, "run_s": 600}, pool=pool, jobs=0, replicate=False)
+    d.add_jobs([{"id": f"big{i}", "kdir": PROBE} for i in range(3)] + [{"id": f"t{i}", "kdir": PROBE, "t4_ok": True} for i in range(4)])
+    st = d.run(max_ticks=5000)
+    assert all(j["status"] == "done" for j in st["jobs"]), d.summary()
+    for p in fk.pushes:
+        if p["acc"] == "yeshenhi":
+            assert p["meta"]["machine_shape"] == "NvidiaTeslaT4" and p["meta"]["competition_sources"] == []
+            assert '_gpu_guard(2, expect_name="T4")' in p["code"]
+        else:
+            assert p["meta"]["machine_shape"] != "NvidiaTeslaT4"
+    by = {p["meta"]["id"].split("/")[1]: p["acc"] for p in fk.pushes}
+    assert all(acc == "nhatlong1103" for sl, acc in by.items() if "-big" in sl), by
+    first4 = fk.pushes[:4]
+    assert sum("-big" in p["meta"]["id"] for p in first4) == 2 and sum(p["acc"] == "yeshenhi" for p in first4) == 2
+    # overflow: no big-GPU job at all -> 4 t4_ok jobs use 2 T4 + 2 RTX slots at once
+    t2 = os.path.join(tmp, "b"); os.makedirs(t2)
+    d2, fk2, sb2, _ = mk(t2, lambda a, s, m, n: {"queue_s": 30, "run_s": 600}, pool=pool, jobs=4, replicate=False,
+                         job_kw={"t4_ok": True})
+    d2.step()
+    shapes = sorted(p["meta"]["machine_shape"] for p in fk2.pushes)
+    assert shapes == ["NvidiaRtxPro6000"] * 2 + ["NvidiaTeslaT4"] * 2, shapes
+    assert G.wrong_gpu("t4", ["NVIDIA L4"]) and not G.wrong_gpu("t4", ["Tesla T4", "Tesla T4"])
 
 
 def test_wrong_gpu_t4(tmp):
@@ -225,12 +280,12 @@ def test_external_slots_and_gpu_limit(tmp):
 
 
 def test_no_rules_exclusion(tmp):
-    """thanhnhan2007 never gets an L4 push (gemma rules not accepted); a pool of only that account: RTX x3 -> failed.
-    A 'must accept this competition's rules' push error excludes (account, tier) in the shared book."""
+    """thanhnhan2007 never gets an L4 push (gemma rules not accepted); a pool of only that account: RTX x5 -> failed
+    (max_cycles=1). A 'must accept this competition's rules' push error excludes (account, tier) in the shared book."""
     d, fk, sb, clk = mk(tmp, lambda a, s, m, n: {"stuck": True}, pool=("thanhnhan2007",))
-    st = d.run(max_ticks=5000)
+    st = d.run(max_ticks=20000)
     shapes = [p["meta"]["machine_shape"] for p in fk.pushes]
-    assert shapes == ["NvidiaRtxPro6000"] * 3 and st["jobs"][0]["status"] == "failed", shapes
+    assert shapes == ["NvidiaRtxPro6000"] * 5 and st["jobs"][0]["status"] == "failed", shapes
     t2 = os.path.join(tmp, "b"); os.makedirs(t2)
     d2, fk2, sb2, _ = mk(t2, lambda a, s, m, n: {"push": "Kernel push error: You must accept this competition's rules before you'll be able to add it as a datasource: generalist-gaming-agent"} if a == "nhatlong1103" else {"queue_s": 30, "run_s": 60})
     st2 = d2.run(max_ticks=1000)
@@ -349,7 +404,7 @@ def test_stage_and_parsers(tmp):
     assert len(nb["cells"]) == 2 and '_gpu_guard(4, expect_name="L4")' in "".join(nb["cells"][0]["source"]) \
         and nb["cells"][1]["source"] == ["print(1)\n"]
     assert json.load(open(os.path.join(dn, "kernel-metadata.json")))["competition_sources"] == ["gemma-4-developer-agent"]
-    assert len(G.TIERS) == 2 and [t["tier"] for t in G.TIERS] == ["rtx", "l4"]       # no T4 tier
+    assert [t["tier"] for t in G.TIERS] == ["rtx", "l4", "t4"] and G.NO_OUTPUT_S == 900 and G.ATTEMPTS_PER_TIER == 5
     # parsers
     assert G.parse_push("Kernel version 3 successfully pushed.  Please check progress at ...") == ("ok", 3)
     assert G.parse_push("Kernel push error: Maximum batch GPU session count of 2 reached.")[0] == "gpu_limit"
@@ -410,7 +465,8 @@ def test_pools():
 
 
 if __name__ == "__main__":
-    tests = [test_happy, test_stuck_fallback_chain, test_wrong_gpu_t4, test_stuck_then_ok, test_no_gpu_running, test_no_gpu_terminal,
+    tests = [test_happy, test_stuck_fallback_chain, test_cycle_back_to_rtx, test_preflight_catches_bad_code,
+             test_t4_accounts, test_wrong_gpu_t4, test_stuck_then_ok, test_no_gpu_running, test_no_gpu_terminal,
              test_code_error, test_infra_error_before_guard, test_slot_limit_pool, test_external_slots_and_gpu_limit,
              test_no_rules_exclusion, test_resume, test_resume_pushing, test_straggler, test_stage_and_parsers,
              test_slotbook_concurrency]

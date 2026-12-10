@@ -195,6 +195,27 @@ Also negative: C09/C10 ITQ (noise), C06 boundary basis (noise), D06 Bayesian shr
 13. **H05** anisotropic PQ degrades monotonically with η, which contradicts ScaNN results. Possibly the sign or scale of the parallel penalty, or the "uncentred" variant.
 14. **H06 LVQ** at 2 bits is far below plain iso (t2i 0.2823 vs 0.4223), suspiciously weak for a published baseline.
 15. **Contradictions between datasets** (robust, not bugs, but they limit claims). κ*>1 helps dbp and hurts t2i (J01/J03). Tiers help t2i and hurt dbp (D01/H09/I01). Items-as-queries works on dbp and fails on t2i (C05). On dbp at ≤ 32 dims, iso beats joint (G02).
-16. **Missing full-data results.** B02 and B03 (both datasets). dbp: E01, E05, E06, E08, E10, F03, F04, F06, F08, G09, H01, H02, H05, H10, J04, J07. t2i: J09. All are in `jobs_d1.jsonl` but have not produced output yet.
+16. **Missing full-data results** (updated): only B02 and B03 (both datasets), H05 dbp and J09 t2i are still running. The other DBpedia directions arrived later; see the addendum.
 
 No NaN or inf values, and no recall > 1 or < 0 anywhere in the full-data rows (automated scan).
+
+---
+
+## Addendum: DBpedia results that arrived after the snapshot (300k items)
+
+- **E01** (query precision). 8-bit queries are free (joint 2b 0.9411 vs float 0.9422; iso/rand ±0.0003). 4-bit queries cost joint −0.038 (0.9042), iso −0.003, rand −0.005. **DIAGNOSTIC**: same as t2i, and the joint code is the most sensitive to coarse queries.
+- **E05** (stochastic 1-bit). rand 2× stochastic 1-bit 0.8007 ≈ deterministic 1-bit 0.8022, far below 2-bit 0.8860; pca 0.8635 vs 2-bit 0.9404. **NEGATIVE** (both datasets).
+- **E06** (two rotations × 1 bit). 0.8508 vs one 2-bit code 0.8860 (iso 0.8606 vs 0.8871). Averaging two 1-bit codes beats one 1-bit code (+0.049) but loses to 2 bits. **NEGATIVE** (both).
+- **E08** (1-bit thresholds/levels). rand: no change (±0.002). **pca: conditional-mean levels collapse** (0.6250 vs default 0.8654, with both thresholds). **SUSPICIOUS**: on t2i the same change gave +0.02. A likely cause is a level computation that breaks on near-constant or zero-bit PCA dimensions at d=1536; check before using.
+- **E10** (norm-decile correction). Factors are almost constant (iso 1.566–1.569), so r10 changes by ≤ 0.0003. **NEGATIVE / dead knob on dbp** (t2i was +0.008 at most).
+- **F03** (1-bit filter + 3-bit refine). r10 equals single 3-bit exactly (rand 0.9328, joint 0.9700) at L = 100 and 400, while scanning 1/3 of the bytes; at the same 4 bits of memory, single 4-bit is better (joint 0.9846). **MIXED**: a bytes-scanned win, a memory loss (t2i: loss on both).
+- **F04** (residual bit-planes). joint 0.8914 vs 2-bit 0.9422; pca 0.8878 vs 0.9404. **NEGATIVE** (both).
+- **F06** (4-bit rerank). joint 0.9846 vs float 1.0 (no rerank 0.9422); rand 0.9604. **NEGATIVE** vs float rerank (both).
+- **F08** (skip rerank when confident). On dbp the confidence signal works: skipping 10% of reranks keeps 0.9990 (skipped queries 0.9905); 50% keeps 0.9818. On t2i it failed (0.9525 → 0.9135). **MIXED**.
+- **G09** (calibration queries from another file). 2b 0.9404 vs learn 0.9419; 1b 0.8632 vs 0.8617. **DIAGNOSTIC**: no difference (both).
+- **H01** (PQ vs SA at equal bits). joint 0.8671 vs PQ 0.8105 (1b), 0.9422 vs 0.8979 (2b); PQ beats iso by ≈ +0.001–0.011. **POSITIVE for joint** (both datasets).
+- **H02** (OPQ-lite). 1b 0.6454, 2b 0.7866, far below PQ with a random rotation (0.8105 / 0.8979) and joint. The t2i 1-bit OPQ win (H02 t2i) does **not** transfer. **NEGATIVE** on dbp; the OPQ-lite implementation is suspicious on d=1536.
+- **H10** (SimHash). 1b 0.6639 vs iso 0.8089. **POSITIVE for SA** (weak baseline).
+- **J04** (power, dbp). Per-query paired SD 0.088 (joint − rand) and 0.055 (κ 1.25 − 1); CI95 full width at 2000 queries 0.0075 / 0.0050. dbp comparisons are about twice as precise as t2i.
+- **J07** (tail, dbp). CVaR10 joint 0.828 vs rand 0.7415 / iso 0.738 (2b); 3b joint 0.887 vs rand 0.8035. **POSITIVE** (both datasets): joint improves the worst 10% more than the mean.
+

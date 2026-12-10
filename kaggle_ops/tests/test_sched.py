@@ -6,7 +6,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.di
 from kaggle_ops.costs import CostModel, load_jobs, job_key
 from kaggle_ops.plan import plan, naive, plan_gpu, SESSION, plan_mixed, L4VM, Infeasible, attach_after
 from kaggle_ops import orchestrate as O
-from kaggle_ops.accounts import cpu_priority
+from kaggle_ops.accounts import cpu_priority, CFG
 
 
 def synthetic_jobs(n=60, seed=0):
@@ -87,7 +87,8 @@ def test_parsimony_and_deps(p):
     """Plan uses a PREFIX of the priority list; the orchestrator fills higher-priority accounts first; sessions with
     "after" wait for their dependency."""
     acc = cpu_priority()
-    assert acc[:6] == ["nhatlong1103", "yuan1103", "synchan5704", "loinguyentran", "mucnokieu", "huyenco"], acc[:6]
+    granted = [a for a in CFG["cpu_priority"] if a in acc]          # config order first (accounts with a token)
+    assert acc[:len(granted)] == granted, acc[:6]
     assert p["accounts_used"] == acc[:len(p["accounts_used"])], "accounts must be a prefix of the priority list"
     small = {"sessions": [{"sources": "x", "lanes": 4, "jobs": [{"cmd": f"m d{i} e", "ipar": 1, "est_min": 5}], "est_min": 8.0}
                           for i in range(7)], "accounts_used": acc[:2]}

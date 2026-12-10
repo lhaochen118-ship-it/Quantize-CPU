@@ -62,3 +62,9 @@ trong khi tính toán chỉ 8.45 phút).
 
 - `kaggle_ops/par.py`: `pmap` (fork pool, kết quả giống hệt tuần tự, phục hồi worker chết) + `argmin_first`.
 - `kaggle_ops/multigpu/`: NG × WPG worker, hàng đợi file, hồi sinh worker, merge có kiểm tra thiếu/trùng.
+
+## Job dùng BLAS (không dùng `par.pmap`) trong `cpu_runner` (10/12/2026, hướng SA)
+
+- `cpu_runner` đặt `OMP/OPENBLAS/MKL_NUM_THREADS = vCPU // (lanes × ipar)`. Planner cho job dài chạy một mình với `ipar = 4`, nên job chỉ dùng BLAS (GEMM top-K, encode) sẽ chỉ còn **1 luồng** trên phiên 4 vCPU: phí 3/4 phiên.
+- Cách đã dùng: `experiments/vector_search/sa_runs/__init__.py` nhân số luồng với `JOB_PAR` **trước khi numpy được import** (gói `__init__` chạy trước module khi gọi `python -m`).
+- Hằng số tốn thời gian tính lặp ở mọi job (bảng clip Gauss 8 bit: 35 s) thì cache thành `.json` trong code pack (được ship vì `build_cpu` gói cả `.json`) và có unit test so với bản tính lại.

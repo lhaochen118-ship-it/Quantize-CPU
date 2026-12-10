@@ -1,12 +1,21 @@
 {
  "_note": "Copied from HMM-Develop (Dec 2026). CONFIRM the accounts and their order with the user before the first wave. Usernames only: tokens live in $SP/secrets/accounts.tsv, never here.",
  "cpu_priority": [
-  "nhatlong1103",
   "yuan1103",
+  "anderson1202",
+  "dinhthinh",
+  "hieuho669",
+  "huuhien95",
+  "nguyenhoa99",
+  "nguynduylm",
+  "quynhle07",
+  "quynhtran35",
   "synchan5704",
+  "yeshenhi",
+  "huyenco",
   "loinguyentran",
   "mucnokieu",
-  "huyenco"
+  "mxuanquy"
  ],
  "_cpu_priority": "Fill-first order: every session of account 1 (2 GPU + 5 CPU) before account 2 gets any. Accounts with a token but not listed here come after, in accounts.tsv order.",
  "gpu_excluded": [],
@@ -44,5 +53,10 @@
  "_plan_eps": "0 = smallest makespan (use the free resources fully, user 10/12/2026); >0 = fewest accounts within (1+eps) x best.",
  "gpu_week_quota_h": 30,
  "gpu_quota_reset_weekday": null,
- "_gpu_quota": "Kaggle: 30 GPU-h/week/account; L4x4 counts 4 GPU-h per wall hour. Not readable through the API: gpu_dispatch sums kaggle_ops/state/gpu_ledger.jsonl (+ live attempts) and skips accounts where used + job need > quota. gpu_quota_reset_weekday: 0=Mon..6=Sun (reset 00:00 UTC); null = rolling 7 days (safe, may under-use). Set it once the reset day is confirmed on the Kaggle settings page."
+ "_gpu_quota": "Kaggle: 30 GPU-h/week/account; L4x4 counts 4 GPU-h per wall hour. Not readable through the API: gpu_dispatch sums kaggle_ops/state/gpu_ledger.jsonl (+ live attempts) and skips accounts where used + job need > quota. gpu_quota_reset_weekday: 0=Mon..6=Sun (reset 00:00 UTC); null = rolling 7 days (safe, may under-use). Set it once the reset day is confirmed on the Kaggle settings page.",
+ "_cpu_priority_note": "User 10/12/2026 granted these 15 CPU accounts (nhatlong1103 has no token). The 4 accounts that also run direction-C cq-* kernels go last.",
+ "code_dirs": [
+  "kaggle_ops",
+  "experiments"
+ ]
 }

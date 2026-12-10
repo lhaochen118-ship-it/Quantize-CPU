@@ -66,7 +66,7 @@ Tiến độ so với kế hoạch B (~80–95 CPU-h): khoảng 20 CPU-h đầu 
 | # | Phát biểu | Nhãn | Nguồn |
 |---|---|---|---|
 | F1 | Trên T2I 1M (query OOD), `joint_qaware` đạt recall@10 0.503/0.698/0.821 ở 2/3/4 bit so với `rand` 0.410/0.615/0.767 và `pca_recon` 0.427/0.623/0.762 | [VF] 1 dataset, 2–3 seed, chênh seed ≤ 0.006 | `e1b_t2i.json` |
-| F2 | Ở 1 bit, `iso_geomean` tốt nhất (0.257 so với `rand` 0.175); dùng thêm 1 float32/vector | [VF] | như trên |
+| F2 | Ở 1 bit, `iso_geomean` tốt nhất (0.257 so với `rand` 0.175); nhưng dùng thêm 1 float32/vector, tức 0.16 bit/chiều với d = 200, **nên chưa phải thắng ở cùng ngân sách** (V1.0 F-B01; §49.1) | [VF] | như trên |
 | F3 | Mô hình sai số chéo Σ a_i s_i δ(b_i) khớp MSE đo được: tỉ số 0.97–1.11 (iso_geomean 1 bit: 1.28) | [VF] trên 1 dataset | như trên |
 | F4 | Whitening theo E[qqᵀ] (VQ-bench) kém hơn identity ở mọi mức bit trên T2I | [VF] 1 dataset | như trên |
 | F5 | **MSE trung bình không dự đoán recall ở bit thấp**: Spearman(−MSE, recall@10) qua 7 phương pháp = 0.18 (1 bit), 0.89 (2), 1.00 (3, 4); `pca_qaware` MSE thấp hơn `rand` 30% nhưng recall thấp hơn 26% ở 1 bit | [VF] (tính lại trong phiên này) | `e1b_t2i.json` |

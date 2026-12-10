@@ -2,6 +2,8 @@
 
 ## 23. Experimental Strategy
 
+> **Hợp nhất:** protocol chuẩn hiện là §53 (lấy theo V1.0, chặt hơn). Mục này giữ lại làm bối cảnh.
+
 **Nguyên tắc.**
 
 1. **Cổng rẻ trước, đắt sau.** Mỗi tầng chỉ mở khi tầng trước qua tiêu chí.
@@ -297,6 +299,8 @@ Mỗi thẻ dưới đây là đặc tả để Agent thực thi trực tiếp. 
 
 ## 29. CPU Resource Allocation
 
+> **Hợp nhất:** ngân sách và cổng hiện hành ở §55. Đơn vị "CPU-h" trong Phần IV được hiểu là *session-h* (1 phiên Kaggle 4 vCPU trong 1 giờ).
+
 Tài nguyên: ~10 tài khoản × 5 phiên = **50 phiên song song tối đa**, mỗi phiên 4 vCPU (2 nhân thật), 30 GB, ≤ 12 h. Quy tắc từ `quy_tac_toi_uu/03–05`: song song bằng process, không bằng luồng BLAS; đặt `OMP_NUM_THREADS = 2`; phiên nên chạy 1–6 h để giảm rủi ro hỏng giữa chừng.
 
 | Giai đoạn | Thí nghiệm | Phiên | CPU-h ước lượng | Thời gian tường |
@@ -344,6 +348,8 @@ X6.3, X6.4 (rà mã: rò rỉ, công bằng bit)
 **Đường găng:** X6.3/6.4 → X2-core → X3.1 → X3.4 → X4.1/X4.2 → viết bài. Độ dài ~5–6 tuần nếu không có sự cố.
 
 ## 32. Research Decision Tree
+
+> **Hợp nhất:** cây này chạy sau cổng G0 và song song với G1 (baseline chính thức). Cây quyết định hợp nhất ở §55.
 
 ```
 G★1 (after 48h):

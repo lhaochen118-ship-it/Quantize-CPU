@@ -49,6 +49,8 @@ state/
 
 ## 42. Execution Order
 
+> **Hợp nhất:** thứ tự hiện hành bắt đầu bằng G0 của V1.0 (audit, thu job, tái lập, test mã), xem §55. Bảng dưới vẫn dùng được cho các bước sau G0.
+
 | Bước | Việc | Ai/đâu | Đầu ra | Thời gian |
 |---|---|---|---|---|
 | 0 | Thu kết quả E2 DBpedia/MSMARCO và E2/E4 hướng C (HANDOFF_WORK §7) | Container | `e2_dbp.json`, report C cập nhật | 0.5 ngày |

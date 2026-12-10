@@ -2,6 +2,8 @@
 
 ## 34. Primary Research Direction
 
+> **Hợp nhất:** hướng chính được chọn theo quyết định D-U1 sau G1 ∥ G★1 (§55–56), không chọn trước.
+
 **P★ — "Quantize for the Boundary, Not the Average: Selection-Aware Quantization for Vector Retrieval"** (tên làm việc).
 
 **Luận đề một câu:** recall của truy hồi lượng tử hoá được quyết định bởi sai số *tại biên top-k* và sự phụ thuộc của sai số vào điểm số, không phải bởi MSE. Hệ quả là ba thay đổi đơn giản: clip theo recall, cấp bit theo propensity của item, và biến đổi theo query. Ba thay đổi này cộng lại cho lợi ích lớn trên query lệch phân phối.

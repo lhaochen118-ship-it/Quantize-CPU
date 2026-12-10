@@ -1,6 +1,6 @@
 ---
 title: "Quantization CPU — NeurIPS Breakthrough Research Master Plan"
-subtitle: "Phân tích repository, khám phá khoa học, phương pháp đề xuất, kế hoạch thực nghiệm CPU và sổ tay thực thi cho AI Agent"
+subtitle: "Bản hợp nhất với Research Master Plan V1.0 — Phân tích repository, khám phá khoa học, phương pháp đề xuất, kế hoạch thực nghiệm CPU và sổ tay thực thi cho AI Agent"
 date: "10/12/2026 · nhánh nguồn `cpu-research` @ `0dcda36`"
 toc-title: "Mục lục"
 lang: vi
@@ -25,7 +25,8 @@ lang: vi
    - Hiện tượng "MSE ≠ recall" **đã được báo cáo** (2609.09854 và các bài liên quan).
    - Ý tưởng cấp bit theo tần suất truy vấn **đã được thử và thất bại** trong IVF-TQ (2605.17415, phụ lục).
    - Phần còn mở: cơ chế (coupling do clip), định luật σ∂ ở dạng định lượng, propensity *giải tích*, và cấp phát Σ_q/Σ_x cho rotation quantizer.
-4. **Không có kết quả nào trong tài liệu này là kết quả trên dữ liệu thật mới**; mọi số liệu thật đều lấy từ repo (E1 T2I, hướng C) và được ghi rõ nguồn. Phần tiếp theo là kế hoạch để Agent chạy trên Kaggle CPU.
+4. **Bản hợp nhất.** Tài liệu này đã được hợp nhất với *Research Master Plan V1.0 — "Quantization Beyond Average Distortion"* (30 trang, người dùng cung cấp). **Phần VII** đối chiếu hai kế hoạch: chỗ hội tụ (cả hai cùng nghi clip là cơ chế), chỗ bất đồng và thí nghiệm phân xử, pilot âm của V1.0 (trọng số biên theo *chiều* không thắng), kiểm toán mã đã kiểm lại, protocol chặt hơn của V1.0 và cổng hợp nhất G0 → G1 ∥ G★1. Phần VII **thay thế** §23, §29, §32, §34 và §42 khi có khác biệt. V1.0 được đính nguyên văn ở phụ lục cuối file.
+5. **Không có kết quả nào trong tài liệu này là kết quả trên dữ liệu thật mới**; mọi số liệu thật đều lấy từ repo (E1 T2I, hướng C) và được ghi rõ nguồn. Phần tiếp theo là kế hoạch để Agent chạy trên Kaggle CPU.
 
 </div>
 

@@ -40,11 +40,15 @@ SYNTH_ONLY = {"G04", "G05", "G06"}          # build their own synthetic problems
 TINY = "synth:d=32,n=20000,mtest=500"
 
 
-def direction_ids():
+ROUNDS = {1: "ABCDEFGHIJ", 2: "KLMNPQRSTU"}
+
+
+def direction_ids(rnd=1):
+    """Direction ids of one round (family letters in ROUNDS)."""
     import subprocess
     out = subprocess.run([sys.executable, "-m", M + "directions", "--data", "x", "--dir", "x", "--list"],
                          capture_output=True, text=True, check=True).stdout
-    return [ln.split()[0] for ln in out.splitlines() if ln.strip()]
+    return [d for d in (ln.split()[0] for ln in out.splitlines() if ln.strip()) if d.rstrip("0123456789") in ROUNDS[rnd]]
 
 
 def directions_smoke():
@@ -71,6 +75,22 @@ def directions_wave(est=None):
     return out
 
 
+def directions_smoke2():
+    """Round-2 Kaggle smoke: T2I with 50k items (real d), measures time / RAM per direction."""
+    return [job(f"directions --data t2i --nitems 50000 --dir {did} --seed 0", DS["t2i"], 4, 3) for did in direction_ids(2)]
+
+
+def directions_wave2(est=None):
+    """Round 2: every direction on T2I-1M, DBpedia (300k items) and MSMARCO-e5small-1M (third real dataset)."""
+    est = est or {}; out = []
+    for did in direction_ids(2):
+        out.append(job(f"directions --data t2i --dir {did} --seed 0", DS["t2i"], *est.get((did, "t2i"), (40, 9))))
+        out.append(job(f"directions --data dbp --dir {did} --seed 0 --nitems 300000", DS["dbp"], *est.get((did, "dbp"), (60, 14))))
+        out.append(job(f"directions --data msm --dir {did} --seed 0", DS["msm"], *est.get((did, "msm"), (50, 10))))
+    return out
+
+
 if __name__ == "__main__":
-    for j in {"w1": wave1, "d1smoke": directions_smoke, "d1": directions_wave}[sys.argv[1]]():
+    for j in {"w1": wave1, "d1smoke": directions_smoke, "d1": directions_wave, "d2smoke": directions_smoke2,
+              "d2": directions_wave2}[sys.argv[1]]():
         print(json.dumps(j))

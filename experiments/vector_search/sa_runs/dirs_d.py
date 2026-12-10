@@ -28,7 +28,12 @@ class Tiers:
         return self.C.evaluate(self.topk(bits), name)
 
 
-def emp(C, m=90000): return empirical_propensity(C.X, C.Qc[:m]) + 1e-9 * np.arange(C.n)[::-1] / C.n
+def emp(C, m=90000, kp=100):
+    """Empirical propensity (top-kp counts over the first m calibration queries); cached on the context."""
+    cache = C.__dict__.setdefault("_emp_cache", {})
+    if (m, kp) not in cache:
+        cache[(m, kp)] = empirical_propensity(C.X, C.Qc[:m], kp) + 1e-9 * np.arange(C.n)[::-1] / C.n
+    return cache[(m, kp)]
 
 
 def report(C, T, tag, plan, score, **kw):

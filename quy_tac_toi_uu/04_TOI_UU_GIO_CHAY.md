@@ -12,7 +12,7 @@ Hai đại lượng khác nhau, phải tối ưu cả hai:
 |---|---|---|
 | 1 | Đã có kết quả/đặc trưng trung gian ở dataset nào chưa? | Tái sử dụng (`DATASETS.md`); không tính lại |
 | 2 | Việc này có **cần** GPU không? | Không → phiên CPU Kaggle (miễn phí, 5 phiên/tài khoản) |
-| 3 | GPU nhỏ (vừa T4)? | `t4_ok` → T4 của yeshenhi/mxuanquy, giữ RTX/L4 cho việc lớn |
+| 3 | GPU nhỏ (vừa T4)? | `t4_ok` → T4 của tài khoản trong `t4_only` (yeshenhi/mxuanquy hiện bị loại theo `excluded`, 10/12/2026), giữ RTX/L4 cho việc lớn |
 | 4 | Có thể thử ý tưởng trên **tập con** trước? | Pilot nhỏ để loại hướng tồi; chỉ chạy đủ cho hướng đã qua pilot |
 | 5 | Có thể dừng sớm? | Early stopping / checkpoint; dừng cấu hình đã rõ là kém |
 | 6 | Job dài nhất là bao lâu? | Makespan ≥ job dài nhất → tách theo seed/fold/chunk, song song trong job (`pmap`) |

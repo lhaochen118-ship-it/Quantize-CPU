@@ -8,6 +8,7 @@ import os, json
 HERE = os.path.dirname(os.path.abspath(__file__))
 CFG = json.load(open(os.environ.get("KAGGLE_OPS_CONFIG") or os.path.join(HERE, "config.json")))
 PRIORITY = list(CFG.get("cpu_priority", []))
+EXCLUDED = set(CFG.get("excluded", []))          # user: never use these accounts (any kind of session)
 GPU_EXCLUDED = set(CFG.get("gpu_excluded", []))
 T4_ONLY = set(CFG.get("t4_only", []))
 DATASET_OWNERS = list(CFG.get("dataset_owners", []))
@@ -20,8 +21,9 @@ def granted(tsv=None):
     """Accounts with a token (names only; the token column is never read here)."""
     tsv = tsv or os.path.join(os.environ.get("SP", ""), "secrets", "accounts.tsv")
     if os.path.exists(tsv):
-        return [l.split("\t", 1)[0].strip() for l in open(tsv) if l.strip() and not l.startswith("#")]
-    return list(PRIORITY)
+        return [a for a in (l.split("\t", 1)[0].strip() for l in open(tsv) if l.strip() and not l.startswith("#"))
+                if a not in EXCLUDED]
+    return [a for a in PRIORITY if a not in EXCLUDED]
 
 
 def cpu_priority(tsv=None):

@@ -11,6 +11,8 @@
   "quynhle07",
   "quynhtran35",
   "synchan5704",
+  "bichthuy",
+  "nhatlong1103",
   "huyenco",
   "loinguyentran",
   "mucnokieu"
@@ -52,7 +54,7 @@
  "gpu_week_quota_h": 30,
  "gpu_quota_reset_weekday": null,
  "_gpu_quota": "Kaggle: 30 GPU-h/week/account; L4x4 counts 4 GPU-h per wall hour. Not readable through the API: gpu_dispatch sums kaggle_ops/state/gpu_ledger.jsonl (+ live attempts) and skips accounts where used + job need > quota. gpu_quota_reset_weekday: 0=Mon..6=Sun (reset 00:00 UTC); null = rolling 7 days (safe, may under-use). Set it once the reset day is confirmed on the Kaggle settings page.",
- "_cpu_priority_note": "User 10/12/2026: granted CPU accounts (nhatlong1103 has no token; mxuanquy, yeshenhi excluded). The accounts that also run direction-C cq-* kernels go last.",
+ "_cpu_priority_note": "User 10/12/2026: granted CPU accounts (17 tokens; mxuanquy, yeshenhi excluded). The accounts that also run direction-C cq-* kernels (huyenco, loinguyentran, mucnokieu) go last.",
  "code_dirs": [
   "kaggle_ops",
   "experiments"

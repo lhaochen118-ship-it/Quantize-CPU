@@ -31,7 +31,7 @@ def c01(C):
 
 def alpha_L(C, L):
     """Clip multiplier for L uniform levels: interpolate the Gaussian table in log2 L."""
-    b = np.log2(L); lo = int(np.floor(b)); hi = min(8, lo + 1)
+    b = min(float(np.log2(L)), 8.0); lo = min(int(np.floor(b)), 8); hi = min(8, lo + 1)   # table covers 0..8 bits
     return float(C.alphas[lo] + (b - lo) * (C.alphas[hi] - C.alphas[lo])) if L > 1 else 0.0
 
 
@@ -43,7 +43,7 @@ def c02(C):
         L = np.ones(C.d, int); budget = B * C.d
         # greedy on distortion w * c(L) with c(L) ~ 1/L^2 (high-resolution), cost log2(L+1) - log2(L)
         while True:
-            gain = w * (1 / L ** 2 - 1 / (L + 1) ** 2) / (np.log2(L + 1) - np.log2(L)); i = int(np.argmax(gain))
+            gain = w * (1 / L ** 2 - 1 / (L + 1) ** 2) / (np.log2(L + 1) - np.log2(L)); gain[L >= 256] = -np.inf; i = int(np.argmax(gain))
             if np.log2(L).sum() + np.log2(L[i] + 1) - np.log2(L[i]) > budget + 1e-9: break
             L[i] += 1
         e = Encoder(W, np.ones(C.d, int), C.mu, W @ C.Sx @ W.T, C.alphas, block_rotate=False)

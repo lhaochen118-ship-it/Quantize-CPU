@@ -443,3 +443,4 @@ Người dùng đã dán token Kaggle và HF trực tiếp vào chat (nhiều l�
   - Lưu ý: dbp ở B cao vượt trần số sub-space của OPQ/AVQ, nên B đó không có hàng so sánh baseline. W20 chạy chậm.
 - Đã chèn **wave full W**: 100 job, note `d3w`, script `scripts/ins_w.py`. **Vòng 3 đã vào hàng đợi đủ cả 5 họ.**
 - 11/12: hàng đợi cạn (Y, X xong; Z/V/W đang chạy), nên chèn **W seed 1 và V seed 1** (200 job, note `d3w1`, `d3v1`, scripts `ins_w1.py`, `ins_v1.py`). Mục đích: có seed thứ hai cho các so sánh then chốt với baseline.
+- 11/12: thêm 4 tài khoản CPU (vhonghoavin, vohoanghoavien, elisevo, seeksnap) vào `accounts.tsv` và `state["accounts"]`, nâng tổng lên 25. Người dùng gửi 5 token; hai token cùng thuộc vohoanghoavien. Tên tài khoản được xác định bằng `kernels list --mine` của từng token.

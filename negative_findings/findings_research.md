@@ -66,3 +66,6 @@ Chưa có. Ghi hướng đã thử mà không hiệu quả (kèm số) vào đâ
 | 10/12/2026 | **H★3, H★4, H★5 bị bác bỏ:** κ* = 1 ở t2i B ≥ 2 (18/20 seed-case, J03); RC-Clip không giúp rand; π giải tích thua uniform (t2i joint 2 bit 0.452 vs 0.506). | w1r; vòng 1 | `wave1_aggregate.json`; `RESULTS_R1.md` J03 |
 | 10/12/2026 | **Level 1 T3 (Jensen) bị bác bỏ:** phương sai sai số không đồng nhất lại *giảm* false positive (11186 → 5329, lognormal sd=2); sim3 σ=0.4: hetero 0.156 vs homo 0.429. Dither trừ không có tác dụng ở B ≥ 2 (chênh ≤ 0.035, sim1b). | synth Level 1, 1 seed | HANDOFF_RESEARCH §2.1, §9.3.1 [TR 14:50, 15:13] |
 | 10/12/2026 | **MSE thấp ≠ recall cao (repo cũ E1b T2I, 1 bit):** pca_qaware MSE thấp hơn rand 30% (1.11e-3 vs 1.58e-3) nhưng recall thấp hơn 26% (0.130 vs 0.175); joint_qaware MSE thấp nhất (7.6e-4) nhưng recall 0.202 < iso_geomean 0.257. | dữ liệu E1b repo cũ | HANDOFF_RESEARCH §9.3.1 [TR 14:50] |
+
+### Vòng 1, B02 dbp (về muộn, 11/12/2026; dbp 300k, seed 0; nguồn `research_plan/results_data/r1.json`, khoá `B02|dbp_n300000|0`)
+- Chọn κ riêng theo từng mức bit (trên Q_val) so với một κ chung: joint 2 bit 0,9491 so với 0,94765 (+0,0015, nằm trong nhiễu dbp ±0,004); 3 bit 0,9705 so với 0,97195 (−0,0015). pca_qaware tương tự. Kết luận: knob vô dụng trên dbp. Trên t2i, κ* = 1 trong 18/20 trường hợp, xem RESULTS_R1.

@@ -6775,13 +6775,15 @@
    "pred_start_min": 48.3,
    "pred_end_min": 84.0,
    "sid": 303,
-   "status": "running",
+   "status": "collected",
    "attempts": 0,
    "acc": "quynhle07",
    "note": "d1",
    "slug": "qsa-cpu-w1r-303",
    "t_push": 1796924910.8884573,
-   "next_poll": 1796953327.530049
+   "next_poll": 1796958163.4858956,
+   "t_done": 1796957983.4858956,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
@@ -20846,7 +20848,7 @@
    "acc": "yuan1103",
    "slug": "qsa-cpu-w1r-756",
    "t_push": 1796946253.0976357,
-   "next_poll": 1796953327.530049
+   "next_poll": 1796958163.4858956
   },
   {
    "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
@@ -20952,7 +20954,7 @@
    "acc": "yuan1103",
    "slug": "qsa-cpu-w1r-758",
    "t_push": 1796946253.0976357,
-   "next_poll": 1796953327.530049
+   "next_poll": 1796958163.4858956
   },
   {
    "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
@@ -21004,7 +21006,7 @@
    "acc": "yuan1103",
    "slug": "qsa-cpu-w1r-759",
    "t_push": 1796946253.0976357,
-   "next_poll": 1796953327.530049
+   "next_poll": 1796958163.4858956
   },
   {
    "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
@@ -21488,7 +21490,7 @@
    "acc": "dinhthinh",
    "slug": "qsa-cpu-w1r-768",
    "t_push": 1796946253.0976357,
-   "next_poll": 1796953327.530049
+   "next_poll": 1796958163.4858956
   },
   {
    "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
@@ -21702,7 +21704,7 @@
    "acc": "hieuho669",
    "slug": "qsa-cpu-w1r-772",
    "t_push": 1796946253.0976357,
-   "next_poll": 1796953327.530049
+   "next_poll": 1796958163.4858956
   },
   {
    "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
@@ -21910,13 +21912,15 @@
    "est_min": 33.0,
    "account": null,
    "sid": 776,
-   "status": "running",
+   "status": "collected",
    "attempts": 0,
    "note": "d3smoke",
    "acc": "huuhien95",
    "slug": "qsa-cpu-w1r-776",
    "t_push": 1796946253.0976357,
-   "next_poll": 1796953327.530049
+   "next_poll": 1796958163.4858956,
+   "t_done": 1796957983.4858956,
+   "merged": 5
   },
   {
    "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
@@ -22070,13 +22074,15 @@
    "est_min": 33.0,
    "account": null,
    "sid": 779,
-   "status": "running",
+   "status": "collected",
    "attempts": 0,
    "note": "d3smoke",
    "acc": "nguyenhoa99",
    "slug": "qsa-cpu-w1r-779",
    "t_push": 1796946253.0976357,
-   "next_poll": 1796953327.530049
+   "next_poll": 1796958163.4858956,
+   "t_done": 1796957983.4858956,
+   "merged": 5
   },
   {
    "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
@@ -22941,6 +22947,2289 @@
    "next_poll": 1796947475.921509,
    "t_done": 1796947223.5294666,
    "merged": 5
+  },
+  {
+   "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data t2i --dir X01 --seed 0",
+     "ipar": 4,
+     "est_min": 68.7,
+     "key": "directions --data t2i --dir X01 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 71.7,
+   "account": null,
+   "acc": "hieuho669",
+   "sid": 796,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-796",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data dbp --dir X01 --seed 0 --nitems 300000",
+     "ipar": 4,
+     "est_min": 157.1,
+     "key": "directions --data dbp --dir X01 --seed 0 --nitems 300000",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 160.1,
+   "account": null,
+   "acc": "yuan1103",
+   "sid": 797,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-797",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/msmarco-e5small-1m",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data msm --dir X01 --seed 0",
+     "ipar": 4,
+     "est_min": 109.0,
+     "key": "directions --data msm --dir X01 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 112.0,
+   "account": null,
+   "acc": "anderson1202",
+   "sid": 798,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-798",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/deep1m-ip-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data deep --dir X01 --seed 0",
+     "ipar": 4,
+     "est_min": 72.6,
+     "key": "directions --data deep --dir X01 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 75.6,
+   "account": null,
+   "acc": "dinhthinh",
+   "sid": 799,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-799",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/hotpotqa-bge-1m",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data hpq --dir X01 --seed 0",
+     "ipar": 4,
+     "est_min": 109.0,
+     "key": "directions --data hpq --dir X01 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 112.0,
+   "account": null,
+   "acc": "anderson1202",
+   "sid": 800,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-800",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data t2i --dir X02 --seed 0",
+     "ipar": 4,
+     "est_min": 21.9,
+     "key": "directions --data t2i --dir X02 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 24.9,
+   "account": null,
+   "acc": null,
+   "sid": 801,
+   "status": "planned",
+   "attempts": 0,
+   "note": "d3x"
+  },
+  {
+   "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data dbp --dir X02 --seed 0 --nitems 300000",
+     "ipar": 4,
+     "est_min": 44.0,
+     "key": "directions --data dbp --dir X02 --seed 0 --nitems 300000",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 47.0,
+   "account": null,
+   "acc": "nguynduylm",
+   "sid": 802,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-802",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/msmarco-e5small-1m",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data msm --dir X02 --seed 0",
+     "ipar": 4,
+     "est_min": 32.3,
+     "key": "directions --data msm --dir X02 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 35.3,
+   "account": null,
+   "acc": "bichthuy93",
+   "sid": 803,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-803",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/deep1m-ip-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data deep --dir X02 --seed 0",
+     "ipar": 4,
+     "est_min": 21.9,
+     "key": "directions --data deep --dir X02 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 24.9,
+   "account": null,
+   "acc": null,
+   "sid": 804,
+   "status": "planned",
+   "attempts": 0,
+   "note": "d3x"
+  },
+  {
+   "sources": "ds:nhatlong1103/hotpotqa-bge-1m",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data hpq --dir X02 --seed 0",
+     "ipar": 4,
+     "est_min": 32.3,
+     "key": "directions --data hpq --dir X02 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 35.3,
+   "account": null,
+   "acc": "bichthuy93",
+   "sid": 805,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-805",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data t2i --dir X03 --seed 0",
+     "ipar": 4,
+     "est_min": 42.7,
+     "key": "directions --data t2i --dir X03 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 45.7,
+   "account": null,
+   "acc": "quynhle07",
+   "sid": 806,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-806",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data dbp --dir X03 --seed 0 --nitems 300000",
+     "ipar": 4,
+     "est_min": 93.4,
+     "key": "directions --data dbp --dir X03 --seed 0 --nitems 300000",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 96.4,
+   "account": null,
+   "acc": "anderson1202",
+   "sid": 807,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-807",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/msmarco-e5small-1m",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data msm --dir X03 --seed 0",
+     "ipar": 4,
+     "est_min": 66.1,
+     "key": "directions --data msm --dir X03 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 69.1,
+   "account": null,
+   "acc": "hieuho669",
+   "sid": 808,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-808",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/deep1m-ip-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data deep --dir X03 --seed 0",
+     "ipar": 4,
+     "est_min": 44.0,
+     "key": "directions --data deep --dir X03 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 47.0,
+   "account": null,
+   "acc": "nguynduylm",
+   "sid": 809,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-809",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/hotpotqa-bge-1m",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data hpq --dir X03 --seed 0",
+     "ipar": 4,
+     "est_min": 66.1,
+     "key": "directions --data hpq --dir X03 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 69.1,
+   "account": null,
+   "acc": "hieuho669",
+   "sid": 810,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-810",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data t2i --dir X04 --seed 0",
+     "ipar": 4,
+     "est_min": 16.7,
+     "key": "directions --data t2i --dir X04 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 19.7,
+   "account": null,
+   "acc": null,
+   "sid": 811,
+   "status": "planned",
+   "attempts": 0,
+   "note": "d3x"
+  },
+  {
+   "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data dbp --dir X04 --seed 0 --nitems 300000",
+     "ipar": 4,
+     "est_min": 38.8,
+     "key": "directions --data dbp --dir X04 --seed 0 --nitems 300000",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 41.8,
+   "account": null,
+   "acc": "quynhtran35",
+   "sid": 812,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-812",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/msmarco-e5small-1m",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data msm --dir X04 --seed 0",
+     "ipar": 4,
+     "est_min": 25.8,
+     "key": "directions --data msm --dir X04 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 28.8,
+   "account": null,
+   "acc": null,
+   "sid": 813,
+   "status": "planned",
+   "attempts": 0,
+   "note": "d3x"
+  },
+  {
+   "sources": "ds:nhatlong1103/deep1m-ip-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data deep --dir X04 --seed 0",
+     "ipar": 4,
+     "est_min": 18.0,
+     "key": "directions --data deep --dir X04 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 21.0,
+   "account": null,
+   "acc": null,
+   "sid": 814,
+   "status": "planned",
+   "attempts": 0,
+   "note": "d3x"
+  },
+  {
+   "sources": "ds:nhatlong1103/hotpotqa-bge-1m",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data hpq --dir X04 --seed 0",
+     "ipar": 4,
+     "est_min": 25.8,
+     "key": "directions --data hpq --dir X04 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 28.8,
+   "account": null,
+   "acc": null,
+   "sid": 815,
+   "status": "planned",
+   "attempts": 0,
+   "note": "d3x"
+  },
+  {
+   "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data t2i --dir X05 --seed 0",
+     "ipar": 4,
+     "est_min": 38.8,
+     "key": "directions --data t2i --dir X05 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 41.8,
+   "account": null,
+   "acc": "quynhtran35",
+   "sid": 816,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-816",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data dbp --dir X05 --seed 0 --nitems 300000",
+     "ipar": 4,
+     "est_min": 71.3,
+     "key": "directions --data dbp --dir X05 --seed 0 --nitems 300000",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 74.3,
+   "account": null,
+   "acc": "dinhthinh",
+   "sid": 817,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-817",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/msmarco-e5small-1m",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data msm --dir X05 --seed 0",
+     "ipar": 4,
+     "est_min": 58.3,
+     "key": "directions --data msm --dir X05 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 61.3,
+   "account": null,
+   "acc": "huuhien95",
+   "sid": 818,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-818",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/deep1m-ip-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data deep --dir X05 --seed 0",
+     "ipar": 4,
+     "est_min": 42.7,
+     "key": "directions --data deep --dir X05 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 45.7,
+   "account": null,
+   "acc": "quynhle07",
+   "sid": 819,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-819",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/hotpotqa-bge-1m",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data hpq --dir X05 --seed 0",
+     "ipar": 4,
+     "est_min": 58.3,
+     "key": "directions --data hpq --dir X05 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 61.3,
+   "account": null,
+   "acc": "huuhien95",
+   "sid": 820,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-820",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data t2i --dir X06 --seed 0",
+     "ipar": 4,
+     "est_min": 27.1,
+     "key": "directions --data t2i --dir X06 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 30.1,
+   "account": null,
+   "acc": "huyenco",
+   "sid": 821,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-821",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data dbp --dir X06 --seed 0 --nitems 300000",
+     "ipar": 4,
+     "est_min": 57.0,
+     "key": "directions --data dbp --dir X06 --seed 0 --nitems 300000",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 60.0,
+   "account": null,
+   "acc": "huuhien95",
+   "sid": 822,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-822",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/msmarco-e5small-1m",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data msm --dir X06 --seed 0",
+     "ipar": 4,
+     "est_min": 40.1,
+     "key": "directions --data msm --dir X06 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 43.1,
+   "account": null,
+   "acc": "quynhtran35",
+   "sid": 823,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-823",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/deep1m-ip-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data deep --dir X06 --seed 0",
+     "ipar": 4,
+     "est_min": 27.1,
+     "key": "directions --data deep --dir X06 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 30.1,
+   "account": null,
+   "acc": "loinguyentran",
+   "sid": 824,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-824",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/hotpotqa-bge-1m",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data hpq --dir X06 --seed 0",
+     "ipar": 4,
+     "est_min": 40.1,
+     "key": "directions --data hpq --dir X06 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 43.1,
+   "account": null,
+   "acc": "quynhtran35",
+   "sid": 825,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-825",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data t2i --dir X07 --seed 0",
+     "ipar": 4,
+     "est_min": 19.3,
+     "key": "directions --data t2i --dir X07 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 22.3,
+   "account": null,
+   "acc": null,
+   "sid": 826,
+   "status": "planned",
+   "attempts": 0,
+   "note": "d3x"
+  },
+  {
+   "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data dbp --dir X07 --seed 0 --nitems 300000",
+     "ipar": 4,
+     "est_min": 44.0,
+     "key": "directions --data dbp --dir X07 --seed 0 --nitems 300000",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 47.0,
+   "account": null,
+   "acc": "quynhle07",
+   "sid": 827,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-827",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/msmarco-e5small-1m",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data msm --dir X07 --seed 0",
+     "ipar": 4,
+     "est_min": 29.7,
+     "key": "directions --data msm --dir X07 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 32.7,
+   "account": null,
+   "acc": "huyenco",
+   "sid": 828,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-828",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/deep1m-ip-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data deep --dir X07 --seed 0",
+     "ipar": 4,
+     "est_min": 19.3,
+     "key": "directions --data deep --dir X07 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 22.3,
+   "account": null,
+   "acc": null,
+   "sid": 829,
+   "status": "planned",
+   "attempts": 0,
+   "note": "d3x"
+  },
+  {
+   "sources": "ds:nhatlong1103/hotpotqa-bge-1m",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data hpq --dir X07 --seed 0",
+     "ipar": 4,
+     "est_min": 29.7,
+     "key": "directions --data hpq --dir X07 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 32.7,
+   "account": null,
+   "acc": "huyenco",
+   "sid": 830,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-830",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data t2i --dir X08 --seed 0",
+     "ipar": 4,
+     "est_min": 32.3,
+     "key": "directions --data t2i --dir X08 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 35.3,
+   "account": null,
+   "acc": "bichthuy93",
+   "sid": 831,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-831",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data dbp --dir X08 --seed 0 --nitems 300000",
+     "ipar": 4,
+     "est_min": 60.9,
+     "key": "directions --data dbp --dir X08 --seed 0 --nitems 300000",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 63.9,
+   "account": null,
+   "acc": "huuhien95",
+   "sid": 832,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-832",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/msmarco-e5small-1m",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data msm --dir X08 --seed 0",
+     "ipar": 4,
+     "est_min": 47.9,
+     "key": "directions --data msm --dir X08 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 50.9,
+   "account": null,
+   "acc": "nguyenhoa99",
+   "sid": 833,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-833",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/deep1m-ip-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data deep --dir X08 --seed 0",
+     "ipar": 4,
+     "est_min": 34.9,
+     "key": "directions --data deep --dir X08 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 37.9,
+   "account": null,
+   "acc": "bichthuy93",
+   "sid": 834,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-834",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/hotpotqa-bge-1m",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data hpq --dir X08 --seed 0",
+     "ipar": 4,
+     "est_min": 47.9,
+     "key": "directions --data hpq --dir X08 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 50.9,
+   "account": null,
+   "acc": "nguynduylm",
+   "sid": 835,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-835",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data t2i --dir X09 --seed 0",
+     "ipar": 4,
+     "est_min": 18.0,
+     "key": "directions --data t2i --dir X09 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 21.0,
+   "account": null,
+   "acc": null,
+   "sid": 836,
+   "status": "planned",
+   "attempts": 0,
+   "note": "d3x"
+  },
+  {
+   "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data dbp --dir X09 --seed 0 --nitems 300000",
+     "ipar": 4,
+     "est_min": 37.5,
+     "key": "directions --data dbp --dir X09 --seed 0 --nitems 300000",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 40.5,
+   "account": null,
+   "acc": "synchan5704",
+   "sid": 837,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-837",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/msmarco-e5small-1m",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data msm --dir X09 --seed 0",
+     "ipar": 4,
+     "est_min": 27.1,
+     "key": "directions --data msm --dir X09 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 30.1,
+   "account": null,
+   "acc": null,
+   "sid": 838,
+   "status": "planned",
+   "attempts": 0,
+   "note": "d3x"
+  },
+  {
+   "sources": "ds:nhatlong1103/deep1m-ip-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data deep --dir X09 --seed 0",
+     "ipar": 4,
+     "est_min": 19.3,
+     "key": "directions --data deep --dir X09 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 22.3,
+   "account": null,
+   "acc": null,
+   "sid": 839,
+   "status": "planned",
+   "attempts": 0,
+   "note": "d3x"
+  },
+  {
+   "sources": "ds:nhatlong1103/hotpotqa-bge-1m",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data hpq --dir X09 --seed 0",
+     "ipar": 4,
+     "est_min": 27.1,
+     "key": "directions --data hpq --dir X09 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 30.1,
+   "account": null,
+   "acc": null,
+   "sid": 840,
+   "status": "planned",
+   "attempts": 0,
+   "note": "d3x"
+  },
+  {
+   "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data t2i --dir X10 --seed 0",
+     "ipar": 4,
+     "est_min": 18.0,
+     "key": "directions --data t2i --dir X10 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 21.0,
+   "account": null,
+   "acc": null,
+   "sid": 841,
+   "status": "planned",
+   "attempts": 0,
+   "note": "d3x"
+  },
+  {
+   "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data dbp --dir X10 --seed 0 --nitems 300000",
+     "ipar": 4,
+     "est_min": 37.5,
+     "key": "directions --data dbp --dir X10 --seed 0 --nitems 300000",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 40.5,
+   "account": null,
+   "acc": "synchan5704",
+   "sid": 842,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-842",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/msmarco-e5small-1m",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data msm --dir X10 --seed 0",
+     "ipar": 4,
+     "est_min": 27.1,
+     "key": "directions --data msm --dir X10 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 30.1,
+   "account": null,
+   "acc": null,
+   "sid": 843,
+   "status": "planned",
+   "attempts": 0,
+   "note": "d3x"
+  },
+  {
+   "sources": "ds:nhatlong1103/deep1m-ip-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data deep --dir X10 --seed 0",
+     "ipar": 4,
+     "est_min": 19.3,
+     "key": "directions --data deep --dir X10 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 22.3,
+   "account": null,
+   "acc": null,
+   "sid": 844,
+   "status": "planned",
+   "attempts": 0,
+   "note": "d3x"
+  },
+  {
+   "sources": "ds:nhatlong1103/hotpotqa-bge-1m",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data hpq --dir X10 --seed 0",
+     "ipar": 4,
+     "est_min": 27.1,
+     "key": "directions --data hpq --dir X10 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 30.1,
+   "account": null,
+   "acc": null,
+   "sid": 845,
+   "status": "planned",
+   "attempts": 0,
+   "note": "d3x"
+  },
+  {
+   "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data t2i --dir X11 --seed 0",
+     "ipar": 4,
+     "est_min": 44.0,
+     "key": "directions --data t2i --dir X11 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 47.0,
+   "account": null,
+   "acc": "quynhle07",
+   "sid": 846,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-846",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data dbp --dir X11 --seed 0 --nitems 300000",
+     "ipar": 4,
+     "est_min": 129.8,
+     "key": "directions --data dbp --dir X11 --seed 0 --nitems 300000",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 132.8,
+   "account": null,
+   "acc": "yuan1103",
+   "sid": 847,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-847",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/msmarco-e5small-1m",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data msm --dir X11 --seed 0",
+     "ipar": 4,
+     "est_min": 75.2,
+     "key": "directions --data msm --dir X11 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 78.2,
+   "account": null,
+   "acc": "dinhthinh",
+   "sid": 848,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-848",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/deep1m-ip-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data deep --dir X11 --seed 0",
+     "ipar": 4,
+     "est_min": 44.0,
+     "key": "directions --data deep --dir X11 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 47.0,
+   "account": null,
+   "acc": "quynhle07",
+   "sid": 849,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-849",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/hotpotqa-bge-1m",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data hpq --dir X11 --seed 0",
+     "ipar": 4,
+     "est_min": 75.2,
+     "key": "directions --data hpq --dir X11 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 78.2,
+   "account": null,
+   "acc": "dinhthinh",
+   "sid": 850,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-850",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data t2i --dir X12 --seed 0",
+     "ipar": 4,
+     "est_min": 18.0,
+     "key": "directions --data t2i --dir X12 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 21.0,
+   "account": null,
+   "acc": null,
+   "sid": 851,
+   "status": "planned",
+   "attempts": 0,
+   "note": "d3x"
+  },
+  {
+   "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data dbp --dir X12 --seed 0 --nitems 300000",
+     "ipar": 4,
+     "est_min": 37.5,
+     "key": "directions --data dbp --dir X12 --seed 0 --nitems 300000",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 40.5,
+   "account": null,
+   "acc": "synchan5704",
+   "sid": 852,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-852",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/msmarco-e5small-1m",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data msm --dir X12 --seed 0",
+     "ipar": 4,
+     "est_min": 27.1,
+     "key": "directions --data msm --dir X12 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 30.1,
+   "account": null,
+   "acc": null,
+   "sid": 853,
+   "status": "planned",
+   "attempts": 0,
+   "note": "d3x"
+  },
+  {
+   "sources": "ds:nhatlong1103/deep1m-ip-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data deep --dir X12 --seed 0",
+     "ipar": 4,
+     "est_min": 19.3,
+     "key": "directions --data deep --dir X12 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 22.3,
+   "account": null,
+   "acc": null,
+   "sid": 854,
+   "status": "planned",
+   "attempts": 0,
+   "note": "d3x"
+  },
+  {
+   "sources": "ds:nhatlong1103/hotpotqa-bge-1m",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data hpq --dir X12 --seed 0",
+     "ipar": 4,
+     "est_min": 27.1,
+     "key": "directions --data hpq --dir X12 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 30.1,
+   "account": null,
+   "acc": null,
+   "sid": 855,
+   "status": "planned",
+   "attempts": 0,
+   "note": "d3x"
+  },
+  {
+   "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data t2i --dir X13 --seed 0",
+     "ipar": 4,
+     "est_min": 20.6,
+     "key": "directions --data t2i --dir X13 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 23.6,
+   "account": null,
+   "acc": null,
+   "sid": 856,
+   "status": "planned",
+   "attempts": 0,
+   "note": "d3x"
+  },
+  {
+   "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data dbp --dir X13 --seed 0 --nitems 300000",
+     "ipar": 4,
+     "est_min": 42.7,
+     "key": "directions --data dbp --dir X13 --seed 0 --nitems 300000",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 45.7,
+   "account": null,
+   "acc": "quynhtran35",
+   "sid": 857,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-857",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/msmarco-e5small-1m",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data msm --dir X13 --seed 0",
+     "ipar": 4,
+     "est_min": 31.0,
+     "key": "directions --data msm --dir X13 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 34.0,
+   "account": null,
+   "acc": "nhatlong1103",
+   "sid": 858,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-858",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/deep1m-ip-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data deep --dir X13 --seed 0",
+     "ipar": 4,
+     "est_min": 21.9,
+     "key": "directions --data deep --dir X13 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 24.9,
+   "account": null,
+   "acc": null,
+   "sid": 859,
+   "status": "planned",
+   "attempts": 0,
+   "note": "d3x"
+  },
+  {
+   "sources": "ds:nhatlong1103/hotpotqa-bge-1m",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data hpq --dir X13 --seed 0",
+     "ipar": 4,
+     "est_min": 31.0,
+     "key": "directions --data hpq --dir X13 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 34.0,
+   "account": null,
+   "acc": "nhatlong1103",
+   "sid": 860,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-860",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data t2i --dir X14 --seed 0",
+     "ipar": 4,
+     "est_min": 31.0,
+     "key": "directions --data t2i --dir X14 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 34.0,
+   "account": null,
+   "acc": "nhatlong1103",
+   "sid": 861,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-861",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data dbp --dir X14 --seed 0 --nitems 300000",
+     "ipar": 4,
+     "est_min": 63.5,
+     "key": "directions --data dbp --dir X14 --seed 0 --nitems 300000",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 66.5,
+   "account": null,
+   "acc": "hieuho669",
+   "sid": 862,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-862",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/msmarco-e5small-1m",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data msm --dir X14 --seed 0",
+     "ipar": 4,
+     "est_min": 46.6,
+     "key": "directions --data msm --dir X14 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 49.6,
+   "account": null,
+   "acc": "nguynduylm",
+   "sid": 863,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-863",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/deep1m-ip-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data deep --dir X14 --seed 0",
+     "ipar": 4,
+     "est_min": 32.3,
+     "key": "directions --data deep --dir X14 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 35.3,
+   "account": null,
+   "acc": "nhatlong1103",
+   "sid": 864,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-864",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/hotpotqa-bge-1m",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data hpq --dir X14 --seed 0",
+     "ipar": 4,
+     "est_min": 46.6,
+     "key": "directions --data hpq --dir X14 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 49.6,
+   "account": null,
+   "acc": "nguynduylm",
+   "sid": 865,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-865",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data t2i --dir X15 --seed 0",
+     "ipar": 4,
+     "est_min": 29.7,
+     "key": "directions --data t2i --dir X15 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 32.7,
+   "account": null,
+   "acc": "huyenco",
+   "sid": 866,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-866",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data dbp --dir X15 --seed 0 --nitems 300000",
+     "ipar": 4,
+     "est_min": 94.7,
+     "key": "directions --data dbp --dir X15 --seed 0 --nitems 300000",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 97.7,
+   "account": null,
+   "acc": "anderson1202",
+   "sid": 867,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-867",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/msmarco-e5small-1m",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data msm --dir X15 --seed 0",
+     "ipar": 4,
+     "est_min": 51.8,
+     "key": "directions --data msm --dir X15 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 54.8,
+   "account": null,
+   "acc": "nguyenhoa99",
+   "sid": 868,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-868",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/deep1m-ip-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data deep --dir X15 --seed 0",
+     "ipar": 4,
+     "est_min": 28.4,
+     "key": "directions --data deep --dir X15 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 31.4,
+   "account": null,
+   "acc": "huyenco",
+   "sid": 869,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-869",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/hotpotqa-bge-1m",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data hpq --dir X15 --seed 0",
+     "ipar": 4,
+     "est_min": 51.8,
+     "key": "directions --data hpq --dir X15 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 54.8,
+   "account": null,
+   "acc": "nguyenhoa99",
+   "sid": 870,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-870",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data t2i --dir X16 --seed 0",
+     "ipar": 4,
+     "est_min": 11.5,
+     "key": "directions --data t2i --dir X16 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 14.5,
+   "account": null,
+   "acc": null,
+   "sid": 871,
+   "status": "planned",
+   "attempts": 0,
+   "note": "d3x"
+  },
+  {
+   "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data dbp --dir X16 --seed 0 --nitems 300000",
+     "ipar": 4,
+     "est_min": 19.3,
+     "key": "directions --data dbp --dir X16 --seed 0 --nitems 300000",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 22.3,
+   "account": null,
+   "acc": null,
+   "sid": 872,
+   "status": "planned",
+   "attempts": 0,
+   "note": "d3x"
+  },
+  {
+   "sources": "ds:nhatlong1103/msmarco-e5small-1m",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data msm --dir X16 --seed 0",
+     "ipar": 4,
+     "est_min": 14.1,
+     "key": "directions --data msm --dir X16 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 17.1,
+   "account": null,
+   "acc": null,
+   "sid": 873,
+   "status": "planned",
+   "attempts": 0,
+   "note": "d3x"
+  },
+  {
+   "sources": "ds:nhatlong1103/deep1m-ip-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data deep --dir X16 --seed 0",
+     "ipar": 4,
+     "est_min": 11.5,
+     "key": "directions --data deep --dir X16 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 14.5,
+   "account": null,
+   "acc": null,
+   "sid": 874,
+   "status": "planned",
+   "attempts": 0,
+   "note": "d3x"
+  },
+  {
+   "sources": "ds:nhatlong1103/hotpotqa-bge-1m",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data hpq --dir X16 --seed 0",
+     "ipar": 4,
+     "est_min": 14.1,
+     "key": "directions --data hpq --dir X16 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 17.1,
+   "account": null,
+   "acc": null,
+   "sid": 875,
+   "status": "planned",
+   "attempts": 0,
+   "note": "d3x"
+  },
+  {
+   "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data t2i --dir X17 --seed 0",
+     "ipar": 4,
+     "est_min": 25.8,
+     "key": "directions --data t2i --dir X17 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 28.8,
+   "account": null,
+   "acc": null,
+   "sid": 876,
+   "status": "planned",
+   "attempts": 0,
+   "note": "d3x"
+  },
+  {
+   "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data dbp --dir X17 --seed 0 --nitems 300000",
+     "ipar": 4,
+     "est_min": 54.4,
+     "key": "directions --data dbp --dir X17 --seed 0 --nitems 300000",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 57.4,
+   "account": null,
+   "acc": "huuhien95",
+   "sid": 877,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-877",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/msmarco-e5small-1m",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data msm --dir X17 --seed 0",
+     "ipar": 4,
+     "est_min": 38.8,
+     "key": "directions --data msm --dir X17 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 41.8,
+   "account": null,
+   "acc": "synchan5704",
+   "sid": 878,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-878",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/deep1m-ip-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data deep --dir X17 --seed 0",
+     "ipar": 4,
+     "est_min": 27.1,
+     "key": "directions --data deep --dir X17 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 30.1,
+   "account": null,
+   "acc": null,
+   "sid": 879,
+   "status": "planned",
+   "attempts": 0,
+   "note": "d3x"
+  },
+  {
+   "sources": "ds:nhatlong1103/hotpotqa-bge-1m",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data hpq --dir X17 --seed 0",
+     "ipar": 4,
+     "est_min": 38.8,
+     "key": "directions --data hpq --dir X17 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 41.8,
+   "account": null,
+   "acc": "synchan5704",
+   "sid": 880,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-880",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data t2i --dir X18 --seed 0",
+     "ipar": 4,
+     "est_min": 14.1,
+     "key": "directions --data t2i --dir X18 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 17.1,
+   "account": null,
+   "acc": null,
+   "sid": 881,
+   "status": "planned",
+   "attempts": 0,
+   "note": "d3x"
+  },
+  {
+   "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data dbp --dir X18 --seed 0 --nitems 300000",
+     "ipar": 4,
+     "est_min": 25.8,
+     "key": "directions --data dbp --dir X18 --seed 0 --nitems 300000",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 28.8,
+   "account": null,
+   "acc": null,
+   "sid": 882,
+   "status": "planned",
+   "attempts": 0,
+   "note": "d3x"
+  },
+  {
+   "sources": "ds:nhatlong1103/msmarco-e5small-1m",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data msm --dir X18 --seed 0",
+     "ipar": 4,
+     "est_min": 19.3,
+     "key": "directions --data msm --dir X18 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 22.3,
+   "account": null,
+   "acc": null,
+   "sid": 883,
+   "status": "planned",
+   "attempts": 0,
+   "note": "d3x"
+  },
+  {
+   "sources": "ds:nhatlong1103/deep1m-ip-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data deep --dir X18 --seed 0",
+     "ipar": 4,
+     "est_min": 14.1,
+     "key": "directions --data deep --dir X18 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 17.1,
+   "account": null,
+   "acc": null,
+   "sid": 884,
+   "status": "planned",
+   "attempts": 0,
+   "note": "d3x"
+  },
+  {
+   "sources": "ds:nhatlong1103/hotpotqa-bge-1m",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data hpq --dir X18 --seed 0",
+     "ipar": 4,
+     "est_min": 19.3,
+     "key": "directions --data hpq --dir X18 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 22.3,
+   "account": null,
+   "acc": null,
+   "sid": 885,
+   "status": "planned",
+   "attempts": 0,
+   "note": "d3x"
+  },
+  {
+   "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data t2i --dir X19 --seed 0",
+     "ipar": 4,
+     "est_min": 14.1,
+     "key": "directions --data t2i --dir X19 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 17.1,
+   "account": null,
+   "acc": null,
+   "sid": 886,
+   "status": "planned",
+   "attempts": 0,
+   "note": "d3x"
+  },
+  {
+   "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data dbp --dir X19 --seed 0 --nitems 300000",
+     "ipar": 4,
+     "est_min": 25.8,
+     "key": "directions --data dbp --dir X19 --seed 0 --nitems 300000",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 28.8,
+   "account": null,
+   "acc": null,
+   "sid": 887,
+   "status": "planned",
+   "attempts": 0,
+   "note": "d3x"
+  },
+  {
+   "sources": "ds:nhatlong1103/msmarco-e5small-1m",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data msm --dir X19 --seed 0",
+     "ipar": 4,
+     "est_min": 19.3,
+     "key": "directions --data msm --dir X19 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 22.3,
+   "account": null,
+   "acc": null,
+   "sid": 888,
+   "status": "planned",
+   "attempts": 0,
+   "note": "d3x"
+  },
+  {
+   "sources": "ds:nhatlong1103/deep1m-ip-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data deep --dir X19 --seed 0",
+     "ipar": 4,
+     "est_min": 14.1,
+     "key": "directions --data deep --dir X19 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 17.1,
+   "account": null,
+   "acc": null,
+   "sid": 889,
+   "status": "planned",
+   "attempts": 0,
+   "note": "d3x"
+  },
+  {
+   "sources": "ds:nhatlong1103/hotpotqa-bge-1m",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data hpq --dir X19 --seed 0",
+     "ipar": 4,
+     "est_min": 19.3,
+     "key": "directions --data hpq --dir X19 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 22.3,
+   "account": null,
+   "acc": null,
+   "sid": 890,
+   "status": "planned",
+   "attempts": 0,
+   "note": "d3x"
+  },
+  {
+   "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data t2i --dir X20 --seed 0",
+     "ipar": 4,
+     "est_min": 32.3,
+     "key": "directions --data t2i --dir X20 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 35.3,
+   "account": null,
+   "acc": "nhatlong1103",
+   "sid": 891,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-891",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data dbp --dir X20 --seed 0 --nitems 300000",
+     "ipar": 4,
+     "est_min": 77.8,
+     "key": "directions --data dbp --dir X20 --seed 0 --nitems 300000",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 80.8,
+   "account": null,
+   "acc": "anderson1202",
+   "sid": 892,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-892",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/msmarco-e5small-1m",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data msm --dir X20 --seed 0",
+     "ipar": 4,
+     "est_min": 50.5,
+     "key": "directions --data msm --dir X20 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 53.5,
+   "account": null,
+   "acc": "nguyenhoa99",
+   "sid": 893,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-893",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/deep1m-ip-gt",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data deep --dir X20 --seed 0",
+     "ipar": 4,
+     "est_min": 33.6,
+     "key": "directions --data deep --dir X20 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 36.6,
+   "account": null,
+   "acc": "bichthuy93",
+   "sid": 894,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-894",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
+  },
+  {
+   "sources": "ds:nhatlong1103/hotpotqa-bge-1m",
+   "pin": null,
+   "lanes": 1,
+   "jobs": [
+    {
+     "cmd": "experiments.vector_search.sa_runs.directions --data hpq --dir X20 --seed 0",
+     "ipar": 4,
+     "est_min": 50.5,
+     "key": "directions --data hpq --dir X20 --seed 0",
+     "par_fraction": 0.8
+    }
+   ],
+   "est_min": 53.5,
+   "account": null,
+   "acc": "nguyenhoa99",
+   "sid": 895,
+   "status": "pushed",
+   "attempts": 0,
+   "note": "d3x",
+   "slug": "qsa-cpu-w1r-895",
+   "t_push": 1796958063.6031356,
+   "next_poll": 1796958483.6031356
   }
  ]
 }

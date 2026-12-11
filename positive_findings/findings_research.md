@@ -67,3 +67,8 @@ Chưa có. Ghi kết quả dương tính (cấu hình quantize giữ chính xác
 | 10/12/2026 | **H★2 có điều kiện:** vế 1 đúng (Spearman σ∂ dbp 0.9986/469 cấu hình, t2i 0.9982/504); vế 2 (hơn MSE ≥ 0.2) chỉ đúng với proxy rẻ (A05: chênh 0.09–0.23), sai trên toàn cấu hình (MSE 0.956/0.963). | w1r; vòng 1 A05 | `wave1_aggregate.json` predictors; `RESULTS_R1.md` A05 |
 | 10/12/2026 | **Level 1 (synth, sim5/sim5b): bit theo item thắng lượng tử đều:** sim5 (2 bit trung bình) uniform 0.363 → tách 1/6 tại 20% 0.585–0.594; sim5b (chuẩn 1, 2 bit): π thực nghiệm 0.824, π giải tích 0.759, theo norm 0.232, đều 2 bit 0.364, đều 3 bit 0.575. | synth Level 1, 1 seed | HANDOFF_RESEARCH §2.1 (I4), §9.3.1 [TR 14:50, 15:13]; `research_plan/sims/` |
 | 10/12/2026 | **Level 1 sim4:** tỉ số cơ sở joint = 1.000000, cả 2000 ma trận A ngẫu nhiên ≥ 1; cận nuclear² f(geomean) 77.594 (identity 119.89, whitening 137.78). Đã biết, không phải novelty. | synth Level 1 | HANDOFF_RESEARCH §9.3.1 |
+
+### Smoke vòng 3, V01: baseline AVQ-PQ trung thực, cùng bộ nhớ (11/12/2026; t2i 50k item, seed 0, Q_test 2000, T của AVQ chọn trên Q_val; nguồn `research_plan/results_data/r3smoke.json`, khoá `V01|t2i_n50000|0`)
+- Ở 2 bit/chiều (400 bit/item, codebook tính riêng vào `bits_total`): joint 0,6479 và joint+ 0,6634 (hệ số 8 bit lấy từ ngân sách mã) so với AVQ-PQ 0,6229. Chênh lệch +0,025 và +0,040.
+- Ở 1 bit: joint+ 0,3963 so với AVQ-PQ 0,3825 (+0,014). joint thường 0,3755 thua AVQ 0,007, nằm trong nhiễu.
+- Đây là lần đầu có so sánh cùng bộ nhớ, có tune baseline, trên t2i. Mới là smoke 50k; chờ số full 1M và các dataset khác (V01 dbp chưa về).

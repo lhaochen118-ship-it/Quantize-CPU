@@ -219,3 +219,9 @@ No NaN or inf values, and no recall > 1 or < 0 anywhere in the full-data rows (a
 - **J04** (power, dbp). Per-query paired SD 0.088 (joint − rand) and 0.055 (κ 1.25 − 1); CI95 full width at 2000 queries 0.0075 / 0.0050. dbp comparisons are about twice as precise as t2i.
 - **J07** (tail, dbp). CVaR10 joint 0.828 vs rand 0.7415 / iso 0.738 (2b); 3b joint 0.887 vs rand 0.8035. **POSITIVE** (both datasets): joint improves the worst 10% more than the mean.
 
+
+## Addendum (11/12/2026): B02 on dbp, the last round-1 job
+- B02 (per-bit-level κ vs one global κ, both chosen on Q_val), `B02|dbp_n300000|0`:
+  - joint 2 b: 0.9491 per-level vs 0.94765 global; 3 b: 0.9705 vs 0.97195.
+  - pca_qaware: 0.9461 vs 0.943 at 2 b; 0.97095 vs 0.972 at 3 b.
+  - All differences are within dbp noise (±0.004), so this is a dead knob. Round 1 now has all 160 jobs collected.

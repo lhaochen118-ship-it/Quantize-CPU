@@ -380,3 +380,15 @@ Nguồn: `[TR hh:mm]` = bản ghi hội thoại phiên coordinator (giờ UTC, 1
 ### 11.5 Bảo mật
 
 Người dùng đã dán token Kaggle và HF trực tiếp vào chat (nhiều lần, kể cả các acc thêm sau). Coordinator đã khuyên **đổi các token này khi xong việc** [TR 16:01, 17:10]. Phiên mới nên nhắc lại khuyến nghị này khi xin token.
+
+---
+
+## 12. Cập nhật cuối (11/12/2026 ~03:05 UTC)
+- **Vòng 1 xong 160/160.** B02 dbp đã về; addendum trong `RESULTS_R1.md`.
+- **Orchestrator đã chết lần 3** (khoảng 01:36 UTC, phát hiện lúc 02:59). Đã khởi động lại và thêm **`kaggle_ops/watchdog.sh`** (đang chạy, kiểm mỗi 120 s).
+  - Phiên mới phải: chạy watchdog sau khi khởi động orchestrator; `pkill -f kaggle_ops/watchdog.sh` trước khi sửa state; kiểm `pgrep -af kaggle_ops` ở đầu mỗi lượt (bài học TONG_HOP G1–G3).
+- **Đã chèn wave full của họ X:** 100 job (20 hướng × t2i, dbp 300k, msm, deep, hpq), note `d3x`, sid 796–895, một job mỗi phiên, est = 1,3 × ước lượng đếm của helper + 5 phút. Script: `kaggle_ops/state/handoff_w1r/scripts/ins_x.py`.
+  - Họ W, V, Y, Z vẫn chờ review và sửa trước khi chèn full (§6).
+- Smoke vòng 3: 175 job đã về (`results_data/r3smoke.*`). Kết quả mới đáng chú ý là V01 t2i, ở `positive_findings/findings_research.md`.
+- Bản chụp state trong `kaggle_ops/state/handoff_w1r/` đã làm mới, có cả các phiên `d3x`.
+- **Khi khung chat mới tiếp quản:** dừng watchdog VÀ orchestrator ở phiên cũ trước (nếu phiên cũ còn sống), rồi mới chạy ở phiên mới. Chỉ được một orchestrator trên cùng một state.

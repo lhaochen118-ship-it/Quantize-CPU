@@ -246,3 +246,17 @@ Trước mỗi wave, mỗi lần viết hoặc review code hướng mới, và m
 | 5 helper smoke trên 4 lõi | F1 |
 | Số chỉ có trong báo cáo helper; commit "fixes pending" sai | D1, D4, F2 |
 | Vòng 2 xong khi code vòng 3 chưa sẵn | C1 |
+
+## G. Tái phạm sau khi đã ghi bài học (11/12/2026)
+
+**G1. Orchestrator chết lần thứ 3 (khoảng 01:36 UTC) mà không ai phát hiện trong khoảng 80 phút**, ngay sau khi C3 đã được ghi. Lỗi gốc: ghi bài học nhưng không có cơ chế tự động; monitor cũng chết theo và không được re-arm.
+- Nguyên tắc:
+  - Mỗi lượt làm việc (mỗi khi nhận tin nhắn hoặc thông báo) phải chạy `pgrep -af kaggle_ops` TRƯỚC mọi việc khác.
+  - Chạy `kaggle_ops/watchdog.sh` (kiểm mỗi 120 s, tự khởi động lại orchestrator).
+  - Sau restart container, khởi động lại cả watchdog lẫn monitor.
+
+**G2. Slot sắp trống lần nữa, vì smoke vòng 3 gần xong mà chưa chèn job full.**
+- Đã sửa bằng cách chèn ngay wave full của họ X (họ đã sạch). Đúng quy tắc 08: chèn từng họ đã sạch, không chờ cả vòng.
+
+**G3. Watchdog và sửa state bằng tay có thể đụng nhau.** Nếu watchdog đang chạy, nó sẽ khởi động lại orchestrator giữa lúc đang sửa state.
+- Nguyên tắc: `pkill -f kaggle_ops/watchdog.sh` trước, rồi dừng orchestrator, sửa state, rồi khởi động lại cả hai.

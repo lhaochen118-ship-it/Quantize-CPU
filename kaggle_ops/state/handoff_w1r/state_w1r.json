@@ -6781,7 +6781,7 @@
    "note": "d1",
    "slug": "qsa-cpu-w1r-303",
    "t_push": 1796924910.8884573,
-   "next_poll": 1796952594.4873245
+   "next_poll": 1796953327.530049
   },
   {
    "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
@@ -20846,7 +20846,7 @@
    "acc": "yuan1103",
    "slug": "qsa-cpu-w1r-756",
    "t_push": 1796946253.0976357,
-   "next_poll": 1796952594.4873245
+   "next_poll": 1796953327.530049
   },
   {
    "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
@@ -20952,7 +20952,7 @@
    "acc": "yuan1103",
    "slug": "qsa-cpu-w1r-758",
    "t_push": 1796946253.0976357,
-   "next_poll": 1796952594.4873245
+   "next_poll": 1796953327.530049
   },
   {
    "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
@@ -21004,7 +21004,7 @@
    "acc": "yuan1103",
    "slug": "qsa-cpu-w1r-759",
    "t_push": 1796946253.0976357,
-   "next_poll": 1796952594.4873245
+   "next_poll": 1796953327.530049
   },
   {
    "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
@@ -21488,7 +21488,7 @@
    "acc": "dinhthinh",
    "slug": "qsa-cpu-w1r-768",
    "t_push": 1796946253.0976357,
-   "next_poll": 1796952594.4873245
+   "next_poll": 1796953327.530049
   },
   {
    "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
@@ -21702,7 +21702,7 @@
    "acc": "hieuho669",
    "slug": "qsa-cpu-w1r-772",
    "t_push": 1796946253.0976357,
-   "next_poll": 1796952594.4873245
+   "next_poll": 1796953327.530049
   },
   {
    "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
@@ -21916,7 +21916,7 @@
    "acc": "huuhien95",
    "slug": "qsa-cpu-w1r-776",
    "t_push": 1796946253.0976357,
-   "next_poll": 1796952594.4873245
+   "next_poll": 1796953327.530049
   },
   {
    "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
@@ -22016,13 +22016,15 @@
    "est_min": 33.0,
    "account": null,
    "sid": 778,
-   "status": "running",
+   "status": "collected",
    "attempts": 0,
    "note": "d3smoke",
    "acc": "nguyenhoa99",
    "slug": "qsa-cpu-w1r-778",
    "t_push": 1796946253.0976357,
-   "next_poll": 1796952594.4873245
+   "next_poll": 1796953144.293171,
+   "t_done": 1796952964.293171,
+   "merged": 5
   },
   {
    "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
@@ -22074,7 +22076,7 @@
    "acc": "nguyenhoa99",
    "slug": "qsa-cpu-w1r-779",
    "t_push": 1796946253.0976357,
-   "next_poll": 1796952594.4873245
+   "next_poll": 1796953327.530049
   },
   {
    "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",

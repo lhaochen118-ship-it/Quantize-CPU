@@ -233,7 +233,7 @@ Ký hiệu trạng thái: **CONFIRMED** / **REFUTED** / **CONDITIONAL** (đúng 
 |---|---|---|
 | V | joint/joint+ ≥ baseline tốt nhất (chọn trên Q_val) ở 1 và 2 bit trên ≥ 4/5 dataset, với baseline cài đúng | **Đã có phản ví dụ:** AVQ-PQ trung thực thắng joint thường trên Deep 2 bit (−0.026, smoke 50k) [COORD (c)]; t2i 1 bit joint − avq_pq = −0.0181 [−0.027, −0.009] **[smoke 50k]** [R3s W20]. joint+ vẫn thắng AVQ trên t2i |
 | W | Xoá sàn lỗi msm (RMSE giảm đơn điệu theo B; rerank joint ≥ iso) mà không hại dataset khác quá 0.003 | msm κ chọn trên val: r10 4 bit 0.783 → 0.933 **[smoke 50k]** [PF] |
-| X | joint+shrink không bao giờ thua iso quá 0.005 trên query lệch, và giữ ≥ 70% lợi ích in-distribution | dbp smoke: joint − iso +0.083 (test), +0.068 (items-as-queries), +0.102 (stress) ở 1 bit **[smoke 50k]** [R3s X20]. Đã sửa lỗi dấu của keep-rule [EF Q22] |
+| X | joint+shrink không bao giờ thua iso quá 0.005 trên query lệch, và giữ ≥ 70% lợi ích in-distribution | dbp smoke: joint − iso +0.083 (test), +0.068 (items-as-queries), +0.102 (stress) ở 1 bit **[smoke 50k]** [R3s X20]. **t2i smoke fail keep-rule** (keep_pass 0 ở 1 và 2 bit): items-as-queries joint − iso −0.0884 ở 1 bit, xem §4.4. Đã sửa lỗi dấu của keep-rule [EF Q22] |
 | Y | Một đường z = σ∂/gap dự báo recall mọi họ mã, 5 dataset, MAE < 0.02 | Chưa có kết luận. Luật dạng đóng vẫn dự báo cao về mức (t2i smoke: rand 2 bit pred0 0.68 so với thực 0.56) [R3s Y20] |
 | Z | joint+ trên mặt Pareto recall–QPS ở ≥ 4/5 dataset khi tính đủ rerank | Chỉ có kernel numpy proxy, không có SIMD; Z20 t2i smoke: joint+ 2 bit − PQ 2 bit +0.0631 [0.0551, 0.0702] r10 **[smoke 50k]** [R3s] |
 
@@ -446,6 +446,51 @@ Dataset public, mount trực tiếp: **không tải lại, không tính lại GT
 | iso_geomean | `inv(Sx)` trước khi chặn sàn eigenvalue | Có `iso_geomean_ridge`; số dbp: iso_geomean = iso_geomean_ridge 0.81805 ở 1 bit [W1agg] |
 
 Danh sách đầy đủ lỗi code Q1–Q24 ở `experience_faults/experiences_code.md`. Các lỗi đã từng làm hỏng (hoặc suýt làm hỏng) kết quả nghiên cứu: Q12, Q13, Q14, Q16, Q18, Q19, Q20, Q21, Q22, Q23, Q24. Q11 làm `--list` rỗng, khiến mọi job có thể `KeyError`.
+
+### 4.4 Smoke vòng 3: tóm tắt theo họ (bổ sung khi audit, nguồn `results_data/r3smoke.json`)
+
+**Cảnh báo đọc số.** Mọi số dưới đây là **[smoke 50k]**, seed 0, t2i (d=200) và dbp (d=1536), không so trực tiếp với số full. Code V, W, Y, Z ở đây là **bản trước review** (W chưa sửa lỗi bộ nhớ HIGH; V, Y, Z chưa review), nên chỉ coi là tín hiệu; chỉ X đã review và sửa. Hiệu (Δ) là r10 trên Q_test, CI 95% bootstrap khi file có.
+
+**Độ phủ.** File có 160/200 job. **Thiếu 40 job** (8 phiên còn chạy lúc chuyển giao): V01–V05 và V11–V20 trên cả hai dataset (tức là AVQ-PQ trung thực V01–V03, OPQ đầy đủ V04, PQ metric query V05, và V11–V20 đều **chưa có số**), cùng Y01–Y05 dbp và Z01–Z05 dbp (Y01–Y05, Z01–Z05 chỉ có t2i). Con số "AVQ-PQ thắng joint trên Deep 2 bit −0.026" **không nằm trong file nào của repo**; nó chỉ đến từ [COORD].
+
+**V (baseline trung thực, chỉ V06–V10):**
+- V06 1 bit: hàng `rabitq` **trùng từng số** với `iso_fixedclip+unbiased32` trên cả hai dataset (t2i r10 0.3137, dbp 0.7994). Có thể đúng về toán (dấu sau xoay + hệ số không chệch) nhưng cần review xác nhận đây không phải alias. joint 1 bit thắng: t2i 0.3755 (joint+@eq 0.4469), dbp 0.8823.
+- V07 ext-RaBitQ ≈ iso+factor ở mọi B (t2i 2 bit 0.5853 so với 0.5868); joint 2 bit t2i 0.6479, dbp 0.9489 so với 0.8966.
+- V08/V09 ở **8 bit joint thua**: dbp joint 0.9921 so với LVQ 0.9970, iso 0.9965, faiss SQ minmax 0.9966; t2i joint 0.9819 so với LVQ 0.9888, SQ 0.9835. Ở 4 bit joint thắng (dbp 0.9856 so với LVQ 0.9557, SQ chọn trên val 0.9584; t2i 0.8795 so với LVQ 0.8481, SQ 0.8343). Lợi thế joint biến mất ở bit cao.
+- V10 PQ fast-scan 16 centroid, 1 bit: t2i AVQ-16 (T=0.2 chọn trên val) 0.3438 > PQ raw 0.3221 nhưng < joint@eq 0.3755; dbp AVQ-16 0.7966 so với joint@eq 0.8823. LUT 8 bit gần như không mất (t2i 0.3433 so với 0.3438).
+
+**W (lượng tử hoá bền, bản trước review):**
+- Không có cải tiến nào lớn ngoài joint+: W02 κ* theo val chỉ +0.0004…+0.0175 (lớn nhất t2i 1 bit), kurtosis toạ độ joint thấp (max ≤ 1.01), nên giả thuyết "đuôi nặng" không đúng trên t2i/dbp (khác msm, W18 [PF]).
+- W05 companding: +0.0092 t2i 3 bit (0.8014 so với 0.7922), +0.0074 t2i 4 bit; dbp +0.001–0.002.
+- W11 gain theo chiều với lưới ridge mở rộng: t2i 1 bit +0.0335, 2 bit +0.0114; dbp 1 bit +0.0176. Ridge tốt nhất **vẫn nằm ở biên lưới 1e-6 trên t2i** (`on_grid_edge` True), nên E09/W11 chưa đóng.
+- Null/âm: W09 dự đoán chiều 0 bit = 0 lợi ích (r10 bằng zero-fill); W10 MMSE ±0.0025; W13 dither **hại** (t2i 2 bit 0.6253 so với 0.6479); W14 xoay khối ≈ 0; W17 đổi tâm ≤ +0.005, tâm 0 hại (t2i 2 bit 0.635).
+- W07, W16: dùng 32 bit phụ cho **thêm bit code** tốt hơn hẳn giữ toạ độ exact hoặc giữ norm float (t2i 1 bit: thêm 32 bit code 0.4215; 1 toạ độ exact 0.3605; norm float 0.3703). Kết luận: ngân sách phụ nên đổ vào code.
+- W19/W20 (joint+) đã tóm ở P14; joint+ dbp chỉ có ý nghĩa ở 1–2 bit (3 bit +0.0017 CI chứa 0). Ở dbp 3–4 bit OPQ và AVQ-PQ bị bỏ vì chi phí (`576/768 sub-spaces > cap`), ở t2i 3–4 bit AVQ-PQ bị bỏ (`75/100 sub-spaces > cap 64`), nên "baseline tốt nhất" ở các ô đó chỉ là OPQ hoặc không có.
+
+**X (độ bền dưới query shift, code đã review):**
+- dbp: keep_pass = 1 ở 1 và 2 bit cho cả quy tắc argmax và safe (X20). joint − iso: +0.083 test, +0.0856 noise 0.3, +0.0676 items, +0.1016 stress ở 1 bit.
+- **t2i: keep_pass = 0 ở cả 1 và 2 bit** (X20). Khi query là item (items-as-queries), joint thua iso: −0.0884 [−0.0982, −0.0778] ở 1 bit; shrink_safe vẫn thua −0.0664 [−0.077, −0.0554]; ở 2 bit −0.0072 [−0.0147, 0.0007]. joint − pca_recon trên items −0.0467 (1 bit). X06 cho cùng kết luận. Đây là kết quả âm quan trọng cho rủi ro "query giống item" (khớp với Deep [COORD]) và **chưa được nêu ở bảng 2.7 cũ** (bảng đó chỉ dẫn dbp).
+- X03/X04/X07 trên dbp và t2i: joint vẫn thắng iso trên cluster/độ dài/log cũ bị lệch (ví dụ X07 dbp 1 bit −0.1226 tức joint hơn iso 0.12 ở decile kế tiếp). X03 drift ngẫu nhiên (2 bit): shrink giữ 97–98% lợi ích trên dbp, ≥ 99.8% trên t2i (retention_test_seen).
+- X10 "chỉ trung bình query" (log-free) **không** thay được joint: t2i 1 bit 0.2949–0.2986 so với joint 0.3579 và iso 0.3179.
+- X12 t2i: dùng Sq = moment item (joint_itemsq) thua joint −0.0799, pca_qaware thua pca_recon −0.0417.
+
+**Y (σ∂ như lý thuyết, bản trước review):**
+- Xếp hạng rất tốt: Y01 t2i Spearman(σ∂, recall) 0.9985 trên 29 cấu hình (concordance chéo họ 1.0); Y18 within-dataset −ρ(σ∂_val) 0.9984 dbp, 0.9981 t2i, cao hơn MSE (0.9153/0.964).
+- **Dự báo mức không tham số thì hỏng trên t2i**: Y20 MAE zero-parameter (test) 0.147 t2i (max 0.3276) so với 0.0154 dbp. Có fit LOFO logit thì MAE 0.0103 t2i, 0.0024 dbp; keep = True ở mọi họ **chỉ nhờ predictor LOFO**. Y02 t2i val-fit MAE 0.01. Y07 GT-free raw MAE 0.2054 t2i so với 0.017 dbp.
+- Y05: dự báo từ phổ chỉ đúng ở B = 3–4 (MAE 0.015) và sai ở B thấp (MAE all 0.1074). Y11: zero-param t2i MAE 0.2187 (k=1) → 0.0925 (k=100). Y13 (theo d): MAE 0.15–0.26 không tham số, 0.02 khi leave-one-d-out. Y17 (query lượng tử hoá): t2i 0.1534 không tham số, 0.0048 khi theo đường float.
+- Y08 dbp: dự báo recall sau rerank (GT-free, calib) MAE ≤ 0.0037; t2i 0.04–0.07. Y15 dự báo lợi ích hệ số: dấu đúng 100% dbp, 86% t2i.
+- Kết luận smoke: σ∂ là **công cụ xếp hạng** mạnh, chưa phải luật mức dạng đóng trên dữ liệu cross-modal.
+
+**Z (hệ thống CPU, numpy proxy, bản trước review):**
+- Z20 (cấu hình chọn trên val so với baseline tốt nhất, cùng bit code): dbp joint+ − PQ +0.074 [0.0688, 0.0789] (1 bit), +0.0559 (2 bit), +0.0209 (4 bit); t2i +0.0356 (1 bit), +0.0631 (2 bit), +0.0294 (4 bit). Baseline ở Z20 là PQ thường (không phải OPQ/AVQ) và joint+ dùng thêm 4 bit (204 so với 200; 1540 so với 1536).
+- Sau rerank 100, dbp bão hoà (mọi phương pháp ≈ 1.0), t2i joint+ vẫn hơn PQ +0.0549 (1 bit), +0.0137 (2 bit).
+- Z03 (t2i, 4 lõi): quét byte-LUT joint 2 bit 229 ns/item ≈ iso 218 ≈ PQ 224; float GEMV 31 ns/item, GEMM batch 64 là 3.75 ns/item. **Kernel numpy proxy chậm hơn float** nhiều lần, nên mọi kết luận QPS phải chờ kernel SIMD.
+- Z19 t2i: p50 float exact 2.50 ms; joint 2 bit full scan + rerank 8.47 ms; IVF1024 joint 2 bit nprobe 64 + rerank 1.44 ms (r10 0.968 trên 200 query đo).
+- Z07 cascade 1 bit → 4 bit → float: t2i 0.9272–0.9936 so với một tầng 1 bit 0.7063–0.9178 ở cùng bytes/query, nhưng nhánh một tầng 2 bit bị **skip** (`matched L` âm), nên so sánh chính chưa có.
+- Z17: rerank bằng mã 8 bit ≈ float (t2i 1 bit, L=100: 0.845 so với 0.8498), 4 bit mất nhiều hơn (0.795).
+- Z13: thêm 10% item với basis cũ không mất gì (t2i 2 bit 0.6432 so với rebuilt 0.6479).
+
+**Hệ quả cho vòng 3 đầy đủ:** (1) chờ số V01–V05 (AVQ-PQ/OPQ) trước khi viết bất cứ tuyên bố nào về baseline; (2) X trên t2i cho thấy keep-rule có thể fail ở dataset cross-modal khi query là item; (3) Y nên được trình bày như luật xếp hạng + hiệu chuẩn, không phải luật dạng đóng; (4) review V06 (RaBitQ trùng iso) và Z07 (nhánh 2 bit skip) trước wave full.
 
 ---
 

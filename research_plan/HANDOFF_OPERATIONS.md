@@ -225,3 +225,93 @@ Chi tiết ở `experience_faults/experiences_agent_workflow.md`, `experiences_c
 - Nhánh làm việc: `claude/zealous-meitner-a3a340`. Bản chuyển giao cũng được đẩy lên nhánh đặt theo hướng nghiên cứu: `claude/selection-aware-quantization-mips`.
 - Commit: `git add` từng đường dẫn cụ thể; không đưa tên mô hình AI vào repo; grep token trước khi commit.
 - Không tạo PR nếu người dùng không yêu cầu.
+
+---
+
+## 9. Ngữ cảnh chỉ có trong hội thoại (không có trong file nào khác)
+
+### 9.1 Dòng thời gian yêu cầu của người dùng (tiếng Việt, theo thứ tự)
+1. Brief "NEURIPS BREAKTHROUGH RESEARCH": viết master plan PDF. Luật trung thực bắt buộc: không bịa, không tuyên bố tính mới chưa kiểm chứng, không cherry-pick, báo cáo âm tính, không đổi giao thức đánh giá cho đẹp.
+2. "Sau khi làm xong việc của bạn. Hãy merge nó với file pdf này": gộp với PDF V1.0. Đã xong, kết quả là `research_plan/Quantization_CPU_NeurIPS_Breakthrough_Research_Master_Plan.pdf`.
+3. Lên pipeline, viết code và chạy tất cả trên Kaggle CPU, song song tối đa, theo quy tắc repo. Người dùng cấp 15 cặp username/token.
+4. "acc mxuanquy và yeshenhi ko được sử dụng."
+5. "Không cần chờ smoke, đẩy luôn wave thật đi". Hệ quả: các wave sau được phép đẩy song song với smoke. Smoke vẫn phải chạy, và code đã review mới được chạy full.
+6. "CPU là miễn phí. Nếu có acc nào gặp lỗi thì cứ sửa rồi chạy lại."
+7. Thêm acc BichThuy và nhatlong1103.
+8. Hỏi tiến độ; hỏi vì sao còn 108 phiên chờ slot dù mỗi acc có 5 phiên.
+9. "1. Tối ưu kế hoạch đi nhé 2. Mỗi khi 1 phiên chạy xong thì đẩy ngay phiên mới vào".
+10. "Xong khi chạy xong tất cả thì bạn tự đánh giá kết quả. Đóng vai AI researcher hàng đầu thế giới. Đào sâu vào bản chất và nghĩ ra ít nhất 100 hướng phát triển mới để đạt đến NEURIPS (có chọn lọc, ko spam bừa). Sau đó chạy hết 100 hướng đó. Rồi tạm dừng."
+11. "Những lỗi đã mắc phải thì tuyệt đối ko lặp lại và ko phạm lỗi tương tự nữa".
+12. "Cập nhật lại là chạy 100 hướng 3 lần … Sau đó lại tiếp tục vòng lặp này thêm 3 lần nữa. Rồi mới tạm dừng. Bạn hãy tự động chạy tiếp đừng hỏi tôi." Cách đã hiểu: tổng 4 vòng × 100 hướng, rồi tạm dừng.
+13. "Tôi cho bạn thêm 5 acc nữa. Tổng là 25 CPU commit sessions chạy song song." Trong tin nhắn có phuongnehe, phatle1578, anderson1202, duylnng. Danh sách acc đầy đủ đang dùng ở §1.
+14. "Hãy lưu mọi thứ là public, bạn được quyền chuyển thành public dataset. Tôi ko quan tâm bảo mật, chỉ cần bạn chạy ra kết quả nhanh nhất có thể." Kèm một HF token, đang ở `$SP/secrets/hf_token`, chưa dùng.
+15. "báo cáo tiến độ" và "báo cáo tiến độ nghiên cứu" (11/12).
+16. "đánh giá kết quả đạt được, ý tưởng và khả năng đạt NEURIPS". Câu trả lời đã nằm trong `HANDOFF_RESEARCH.md` §6.
+17. Yêu cầu viết hai tài liệu chuyển giao này và đẩy lên nhánh đặt theo hướng nghiên cứu.
+
+### 9.2 Memory của Claude Code cho repo này (đọc được bằng công cụ memory)
+- `project_selection_aware_quantization.md`: nhiệm vụ thường trực ở mục 10 phía trên.
+- `feedback_kaggle_wave_operations.md`: lấp đủ slot; cấm hai acc; lỗi thì sửa rồi chạy lại; đọc checklist 07 trước mỗi wave; gọi API Kaggle ≤ ~20 lần/phút.
+
+### 9.3 Cách điều phối đã dùng, và bài học về nó
+- Mỗi vòng có 5 họ × 20 hướng. Mỗi họ giao cho một helper (subagent). Mỗi helper chỉ viết đúng một file `dirs_<x>.py` theo `R3_IMPLEMENTATION_BRIEF.md`, smoke cục bộ, rồi báo cáo.
+- Sau đó một **helper review độc lập** đọc code. Đã bắt được lỗi thật ở X (đảo dấu retention) và W (bộ nhớ không bằng nhau).
+- Coordinator sửa, hoặc gửi lại cho helper sửa, rồi smoke lại và commit.
+- Helper có thể bị dừng giữa chừng: đã xảy ra do restart container và do giới hạn 5 giờ của API. Khi đó code dở và smoke dở vẫn nằm trên đĩa. Phiên mới phải tự kiểm tra trạng thái từng file (`git diff`, chạy `--list` và smoke).
+- Trạng thái helper lúc chuyển giao:
+  - V: đang chạy lại smoke d200, rồi d768, deep 50k và một phép thử đường ngân sách bit (budget-path).
+  - W: đang smoke lại các hướng đã sửa theo review; chưa xác nhận đã sửa đủ.
+  - Y, Z: đang chờ smoke deep 50k.
+  - Không helper nào gửi báo cáo cuối, trừ W (trước review) và X.
+- Tổng hợp kết quả một vòng cũng giao cho helper: đọc JSON bằng python, không nạp toàn bộ markdown. Coordinator sau đó kiểm các điểm đáng ngờ và viết mục "Resolution".
+
+### 9.4 Chi tiết kỹ thuật dễ mất
+- `experiments/vector_search/kaggle/encode_beir.py`:
+  - bge-small: CLS pooling, instruction cho query "Represent this sentence for searching relevant passages: ".
+  - e5-small: mean pooling, tiền tố "query: " / "passage: ".
+  - Văn bản corpus = title + ". " + text. maxlen 192 cho corpus, 64 cho query.
+  - Mỗi shard 200k mất ~2,6 giờ trên CPU Kaggle, cần `internet=True` để tải model.
+  - Query HotpotQA (97 852) được mã hoá trên container của phiên cũ. File đã được đưa vào dataset Kaggle `hotpotqa-bge-1m` (learn/test).
+- `assemble_beir.py`: hoán vị query với seed 2026; 91 000 learn, phần còn lại là test; ground truth chính xác top-100 theo inner product.
+- `kaggle_ops/cpu_runner/build_cpu.py` có cờ `--internet`; `orchestrate.py` truyền cờ này khi session có `internet: True`.
+- Ước lượng chi phí: đếm số lần encode và số hàng query×item rồi nhân với đơn giá đo theo d (xem `experience_good/experiences_agent_workflow.md`). Cách này tốt hơn scale thời gian smoke, vì smoke chạy khi máy đang tải nặng.
+- Container của phiên cũ có 4 lõi và 15 GB RAM. Smoke cục bộ phải dùng `OMP_NUM_THREADS=2` và chạy từng cái một khi nhiều helper chạy cùng lúc.
+
+---
+
+## 10. Bổ sung khi audit: sự thật hạ tầng và tính năng tooling chưa nêu ở trên
+
+### 10.1 Nền tảng Kaggle (nguồn: `positive_findings/`, `negative_findings/findings_kaggle_platform.md`, `quy_tac_toi_uu/00_QUY_TAC_VANG.md`)
+- API bị giới hạn **theo IP**, chung cho mọi tiến trình: cổng ≥ 1.5 s giữa hai lệnh, nghỉ 90 s sau 429, gấp đôi mỗi lần bị chặn liên tiếp (tối đa 1800 s). Đây là `api_min_gap_s`, `api_cooldown_s`, `api_cooldown_max_s` trong `kaggle_ops/config.json`. Tháng 10–11 từng bị chặn 30+ phút khi ~2 lệnh/s cộng tải output hàng loạt; bị chặn thì nâng giãn cách lên 15–60 s.
+- Kernel **COMPLETE không có nghĩa job thành công**: luôn đọc `rc` trong manifest/log (`job N … rc=R`).
+- `kernels output` có thể tải thiếu mà không báo lỗi, và trả 429 khi ~5 000 file: gom output thành ít file lớn, đối chiếu với danh sách job.
+- Push version mới **không** dừng version đang chạy; bản cũ vẫn giữ slot. Huỷ phiên bằng SDK `CancelKernelSession` (được cả QUEUED và RUNNING).
+- Script kernel ≤ ~1 MiB (1 034 247 B qua; 1 095 372 B → HTTP 400). Payload lớn phải vào dataset.
+- Tài khoản B không mount được dataset/kernel **private** của A. `datasets create` mặc định private; `datasets metadata --update isPrivate=false` không có hiệu lực, nên tạo `--public` ngay từ đầu. Kernel PUBLIC thì mọi tài khoản mount output qua `kernel_sources`.
+- Upload dataset: dùng hardlink (`cp -al`), không symlink (zip rỗng 22 B); Kaggle tự giải nén `.zip`, bỏ ký tự `+` khỏi tên file; slug < 5 ký tự bị từ chối.
+- **Mâu thuẫn cần biết:** quy tắc vàng #10 ghi phiên CPU "không internet", nhưng các phiên `enc_hotpotqa` (sid 750–754) đã chạy với `internet: True` (§2, §9.4). Mặc định vẫn coi là không có internet; chỉ bật cờ khi job thật sự cần tải model.
+
+### 10.2 CPU và song song (nguồn: `findings_CPU_parallel.md`, quy tắc vàng #10–17)
+- Phiên CPU Kaggle: 4 vCPU, ~30 GB RAM, ≤ 12 h (lập kế hoạch ≤ 11 h), 5 phiên/tài khoản.
+- Song song bằng **tiến trình**, không bằng luồng BLAS: 4 tiến trình 64.7 s so với tuần tự 203 s (giống hệt từng bit); 4 luồng BLAS 199.5 s so với 1 luồng 203 s. Công thức: `làn × ipar = vCPU`, `OMP/OPENBLAS/MKL_NUM_THREADS = vCPU // (làn × ipar)`.
+- Hai job lớn chung phiên 30 GB → OOM rc −9. Worker fork bị OOM kill làm `multiprocessing.Pool` treo vĩnh viễn (13 phiên treo > 9 h); dùng `kaggle_ops/par.py::pmap` (phát hiện worker chết).
+- Mô hình chi phí từng ước thấp 2× (học wall-time song song như tuần tự) và 4× (job mới). Ghi kết quả chính trước, checkpoint.
+- Planner (LPT + phiên solo cho job dài + lấp slot) so với round-robin: 126.4 phút / 122 phiên / 14 tài khoản → 65.5 phút / 39 phiên / 4 tài khoản.
+- Straggler > 2 × trung vị: nhân bản job đó sang tài khoản khác, bản xong trước thắng.
+
+### 10.3 Tooling `kaggle_ops/` chưa nêu (nguồn: `kaggle_ops/README.md`, `config.json`)
+- `config.json`: `cpu_priority` (thứ tự lấp đầy, 18 acc), `excluded` (mxuanquy, yeshenhi), `cpu_slots` 5, `plan_eps` 0.0 (= makespan nhỏ nhất, người dùng chốt 10/12), `dataset_owners` [nhatlong1103, yuan1103], `code_dirs` [kaggle_ops, experiments]. Các khoá GPU (`gpu_*`, `t4_only`, `no_rules`) là di sản, repo này không dùng.
+- Theo `_cpu_priority_note`, **ngoài** huyenco/loinguyentran/mucnokieu (kernel `cq-*`), ba acc phuongnehe/phatle1578/duylnng cũng chạy kernel khác (`qlab-*`) nên được xếp cuối và có thể báo "Maximum batch".
+- Định dạng job JSONL: `{"cmd", "sources", "pin", "key", "est_min", "mem_gb", "par_fraction", "after": []}`. `pin` ghim job vào một tài khoản (cần khi dữ liệu private); `after` cho phụ thuộc giữa job.
+- `costs.py`: thứ tự ưu tiên ước lượng = số đo `observed.jsonl` > `est_min` của job > trung vị module > mặc định.
+- `publish_dataset.py`: đăng dataset **public** dưới `nhatlong1103` (bận thì `yuan1103`), tự ghi `DATASETS.md`; luôn chạy `--dry-run` trước. Dùng chung cổng API với orchestrator.
+- `collect.sh`: tải output và merge idempotent (hook `MERGE_CMD`).
+- Test không gọi Kaggle: `test_par.py`, `test_sched.py` (2–3 phút), `test_publish_dataset.py`.
+- `plan.py --l4` và phiên `l4` vẫn có trong code nhưng không dùng (repo chỉ CPU).
+
+### 10.4 `DATASETS.md` không đầy đủ
+- `DATASETS.md` chỉ liệt kê msm, deep, hpq. Hai dataset chính **t2i** (`nhatlong1103/yandex-t2i-1m-subset-gt`) và **dbp** (`nhatlong1103/dbpedia-openai1536-split-gt`) chỉ có ở §3 và `sa_runs/data.py`.
+- msm: learn 100K / test 10K query; có bản sao ở `yuan1103/msmarco-e5small-1m`. deep: 100K learn / 10K query công khai.
+
+### 10.5 Trạng thái smoke vòng 3 trong repo
+- `r3smoke.json` có 160/200 job. 40 job thiếu ứng với 8 phiên đang chạy lúc chuyển giao: V01–V05 và V11–V20 (cả t2i và dbp), Y01–Y05 dbp, Z01–Z05 dbp. Sau khi orchestrator collect, chạy lại `aggregate_dirs.py --fams VWXYZ` để có đủ 200. Tóm tắt số theo họ: `HANDOFF_RESEARCH.md` §4.4.

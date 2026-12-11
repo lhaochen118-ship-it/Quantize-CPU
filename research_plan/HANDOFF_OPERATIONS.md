@@ -416,3 +416,11 @@ Người dùng đã dán token Kaggle và HF trực tiếp vào chat (nhiều l�
 - **Các phiên đang chạy trên Kaggle** (77 + 6) vẫn chạy tiếp đến khi xong, vì không có lệnh huỷ. Output nằm trên kernel. Khi chạy lại, orchestrator resume sẽ tự collect.
 - **Sửa dở của các agent review** trong `dirs_{v,w,y,z}.py` (khoảng +107/−41 dòng) đã commit dưới nhãn WIP. **Chưa review xong và chưa smoke xong.** Phải review lại trước khi chèn wave full.
 - Để chạy tiếp: khởi động orchestrator bằng lệnh ở §2, rồi chạy `kaggle_ops/watchdog.sh`.
+
+## 16. Chạy lại theo yêu cầu (11/12/2026 ~06:30 UTC)
+- Thêm 3 tài khoản lelynhan, linhmai24 và thanhnhan2007 (tên thật trên Kaggle của "Thanhnhan") vào `accounts.tsv` và vào `state["accounts"]`. Orchestrator chỉ dùng danh sách tài khoản lưu trong state, nên tài khoản mới phải được thêm vào đó.
+- **Họ Y review xong: READY.** Các sửa dở trong `dirs_y.py` (commit aa8b0c6) đã được kiểm tra đúng cả 9 mục. Smoke: d=96 đủ 20/20 rc=0; d=200 có 12/20 xác nhận, phần còn lại dừng vì hết giờ chứ không phải lỗi.
+  - Rủi ro: các hướng có OPQ/AVQ (Y01–Y04, Y20) chạy rất lâu. Một luồng ở d=200 tốn OPQ ~230 s và AVQ ~120 s mỗi code.
+  - Ghi nhận khoa học: luật σ_b không tham số dự đoán recall họ PQ cao hơn thực tế khoảng 0,2 ở d=200.
+- Đã chèn **wave full Y**: 100 job, note `d3y`, sid 1096–1195, script `scripts/ins_y.py`. Ước lượng thời gian = 1,3 × giây smoke Kaggle × (n_full/50k) + 5, chặn trong [15, 600] phút.
+- V, W, Z đang review lại.

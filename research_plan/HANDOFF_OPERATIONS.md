@@ -431,3 +431,7 @@ Người dùng đã dán token Kaggle và HF trực tiếp vào chat (nhiều l�
   - Rủi ro thời gian: Z08 (GEMM one-hot) và Z01/Z02 (quét theo nprobe) có thể chạy hàng giờ.
   - Smoke Kaggle của dbp Z01–Z05 chưa về.
 - Đã chèn **wave full Z**: 100 job, note `d3z`, sid 1196–1295, script `scripts/ins_z.py`. Ước lượng thời gian rơi về mức sàn 15 phút vì các dòng smoke của Z không có trường `secs`; ước lượng chỉ ảnh hưởng thứ tự xếp lịch.
+- **Họ V review xong: READY.** Smoke ở d=96 và d=200 đều chạy được 20/20.
+  - Sửa quan trọng (aa8b0c6, đã kiểm): iso trước đây không tính 32 bit chuẩn (norm) cho mỗi item, và chỉ được dùng κ=1. **Mọi số V iso/joint cũ không so sánh được với wave mới.** Kết quả smoke V01 t2i trong positive findings là code trước khi sửa; chờ số mới.
+  - Hàng iso trùng rabitq ở V06 là đúng theo thiết kế: ở B=1, mã dấu với hệ số unbiased chính là RaBitQ.
+- Đã chèn **wave full V**: 100 job, note `d3v`, script `scripts/ins_v.py`.

@@ -408,3 +408,4 @@ Người dùng đã dán token Kaggle và HF trực tiếp vào chat (nhiều l�
 - Lúc này hàng đợi đã cạn (0 planned/pushed, 13 running) trong khi V/W/Y/Z chưa review xong. Đã chèn **họ X seed 1** (100 job, note `d3x1`, sid 896–995, script `scripts/ins_x1.py`), dùng code X đã review. Mục đích là có seed thứ hai cho mọi số liệu vòng 3 (trước đây mọi kết quả chỉ có seed 0, một điểm yếu đã ghi).
 - Thứ tự đã làm: dừng watchdog, dừng orchestrator, chèn, rồi khởi động lại cả hai (G3).
 - Việc tiếp theo không đổi: review V/Y/Z, review lại W, rồi chèn wave full từng họ ngay khi sạch.
+- 11/12 ~05:00 UTC: seed 1 đã đẩy hết lên Kaggle, các review vẫn chưa xong, nên chèn tiếp **X seed 2** (100 job, note `d3x2`, sid 996–1095, `scripts/ins_x2.py`). Họ X giờ có đủ 3 seed trên 5 dataset.

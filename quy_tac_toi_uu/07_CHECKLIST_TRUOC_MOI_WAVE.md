@@ -15,3 +15,9 @@ Mỗi dòng là một lỗi **đã xảy ra**, kèm nguồn trong `experience_fa
 | 9 | Test giả lập `kaggle_ops/tests/test_sched.py` + unit test của runner pass trước commit | CLAUDE.md |
 | 10 | `git grep -nE "KGAT_[A-Za-z0-9]{8,}"` rỗng; `git add` từng đường dẫn; không tên mô hình AI trong repo | CLAUDE.md |
 | 11 | Giao thức đánh giá cố định: chọn tham số trên Q_val, báo cáo Q_test; propensity dùng Q_test chỉ là cận trên có nhãn leak | research_plan §53 |
+| 12 | Hàng đợi `planned` ≥ số slot; việc vòng sau đã chuẩn bị song song; orchestrator đang sống (`pgrep`) và monitor đã arm (`tail -F`, lọc `rc != 0`) | 08_KHONG_DE_SLOT_TRONG; TONG_HOP C1–C3 |
+| 13 | Code hướng mới đã qua **review độc lập** (không chỉ smoke rc=0); mọi so sánh có `bits_total` bằng nhau (assert) và cùng tập ứng viên chọn trên val | TONG_HOP A1, B4 (Q20 tái phạm ở W) |
+| 14 | Tỉ số / sqrt / log có guard miền; verdict có cờ `evaluable`; tách dữ liệu theo tỉ lệ; mẫu con đã hoán vị; GT tính lại khi query đổi | TONG_HOP A2–A6 (Q22, Q23, P01) |
+| 15 | Sửa lớp dùng chung → smoke lại mọi hướng import nó; smoke có dbp (d=1536) và synth d lớn | TONG_HOP B1–B2 (Q16, Q21) |
+| 16 | Phiên chèn tay đúng schema (`acc=None`…), ghi atomic, có backup; kiểm tra token và `git commit` là hai lệnh tách rời, sau đó kiểm `git ls-remote` | TONG_HOP C4–C5 |
+| 17 | Mọi số sắp báo cáo đã lưu trong `research_plan/results_data/` và ghi rõ smoke/full, trước/sau review | TONG_HOP D1–D4 |

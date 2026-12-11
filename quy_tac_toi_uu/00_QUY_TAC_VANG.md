@@ -36,3 +36,5 @@ Tóm tắt từ `experience_good/`, `experience_faults/`. Quy tắc tối ưu m�
 - D28: giữa các phương án cho kết quả giống hệt, **luôn chọn phương án nhanh hơn**.
 - D37: không âm thầm chấp nhận đường chậm để khỏi hỏi. Nếu một lệnh / một thao tác của người dùng làm đợt nhanh hơn (public dataset, thêm tài khoản, cấp token) thì làm ngay nếu trong quyền, hoặc hỏi ngay.
 - D38: tự động nối các giai đoạn phụ thuộc (stage 2 tự đẩy khi output stage 1 về), không chờ người poll.
+- D39 (11/12/2026, người dùng chốt): hết một phiên thì đẩy job mới vào ngay, không chờ xong hết mới đẩy; chuẩn bị vòng sau song song với vòng trước (`08_KHONG_DE_SLOT_TRONG.md`).
+- D40 (11/12/2026, người dùng chốt): lỗi đã mắc tuyệt đối không lặp lại, kể cả lỗi tương tự. Trước mỗi wave, mỗi lần review code và mỗi lần báo cáo, đọc `experience_faults/experiences_TONG_HOP.md`.

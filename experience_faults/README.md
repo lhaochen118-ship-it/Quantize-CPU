@@ -6,6 +6,7 @@
 
 | File | Loại lỗi |
 |---|---|
+| `experiences_TONG_HOP.md` | **Đọc đầu tiên**: mọi lỗi phiên 10–11/12 đã tổng quát hoá thành nguyên tắc (đo lường, code, vận hành, báo cáo) |
 | `experiences_CPU.md` | Gói job, phiên CPU, mô hình chi phí, danh mục lỗi không tối ưu |
 | `experiences_parallel.md` | Chia luồng: tiến trình/luồng, Pool, worker chết, đa GPU |
 | `experiences_accounts.md` | Chia tài khoản, token, wrapper, slot |

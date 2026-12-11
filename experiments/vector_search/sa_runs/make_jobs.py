@@ -5,7 +5,8 @@ import sys, json, itertools
 
 M = "experiments.vector_search.sa_runs."
 DS = {"t2i": "ds:nhatlong1103/yandex-t2i-1m-subset-gt", "dbp": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
-      "msm": "ds:nhatlong1103/msmarco-e5small-1m", "deep": "ds:nhatlong1103/deep1m-ip-gt"}
+      "msm": "ds:nhatlong1103/msmarco-e5small-1m", "deep": "ds:nhatlong1103/deep1m-ip-gt",
+      "hpq": "ds:nhatlong1103/hotpotqa-bge-1m"}
 REAL_METHODS = ["rand", "pca_recon", "pca_qaware", "joint_qaware", "iso_identity", "iso_whiten", "iso_geomean",
                 "iso_geomean_ridge", "joint_bnd"]
 SYN_METHODS = "rand,pca_qaware,joint_qaware,joint_bnd,iso_identity,iso_whiten,iso_geomean_ridge"
@@ -90,7 +91,7 @@ def directions_wave2(est=None):
     return out
 
 
-R3_DATA = ("t2i", "dbp", "msm", "deep")          # + "hpq" once the HotpotQA-bge dataset is published
+R3_DATA = ("t2i", "dbp", "msm", "deep", "hpq")
 
 
 def directions_smoke3():

@@ -17,6 +17,7 @@ SETS = {
                 test="query.test.10K.fbin", gt="gt.ip.top100.query10K.npy"),   # kaggle/assemble_msm.py (exact IP)
     "deep": dict(slug="deep1m-ip-gt", base="base.1M.fbin", learn="query.learn.100K.fbin",
                  test="query.test.10K.fbin", gt="gt.ip.top100.query10K.npy"),  # kaggle/assemble_deep.py (learn = base distribution)
+    "hpq": dict(slug="hotpotqa-bge-1m", base="base.1M.fbin", learn="query.learn.fbin", test="query.test.fbin", gt="gt.ip.top100.npy"),  # kaggle/assemble_beir.py (BeIR HotpotQA, bge-small)
 }
 NCAL, NVAL = 90_000, 1_000
 

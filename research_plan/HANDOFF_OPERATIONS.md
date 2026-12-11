@@ -403,3 +403,8 @@ Người dùng đã dán token Kaggle và HF trực tiếp vào chat (nhiều l�
   - Lỗi chưa ghi: Q25–Q28, TONG_HOP G4–G5.
   - CLI dùng `sys.argv` (vi phạm quy tắc argparse): `aggregate_dirs.py`, `aggregate.py`, `make_jobs.py` đã sửa. Còn `experiments/direction_c/launch.py` và các script chạy trong kernel (`kaggle/assemble_*.py`, `build.py`; được gọi tự động, không phải CLI cho người).
 - Sau khi xử lý, lần chạy lại script không còn MISSING nào ở các mục (1)–(3).
+
+## 14. Lấp slot (11/12/2026 ~04:30 UTC)
+- Lúc này hàng đợi đã cạn (0 planned/pushed, 13 running) trong khi V/W/Y/Z chưa review xong. Đã chèn **họ X seed 1** (100 job, note `d3x1`, sid 896–995, script `scripts/ins_x1.py`), dùng code X đã review. Mục đích là có seed thứ hai cho mọi số liệu vòng 3 (trước đây mọi kết quả chỉ có seed 0, một điểm yếu đã ghi).
+- Thứ tự đã làm: dừng watchdog, dừng orchestrator, chèn, rồi khởi động lại cả hai (G3).
+- Việc tiếp theo không đổi: review V/Y/Z, review lại W, rồi chèn wave full từng họ ngay khi sạch.

@@ -12,7 +12,8 @@ Tài liệu này dành cho một phiên làm việc mới chưa từng thấy d�
 - `[EF Qn]` = `experience_faults/experiences_code.md`, lỗi Qn;
 - `[W1agg]` = `research_plan/results_data/wave1_aggregate.json`;
 - `[R3s]` = `research_plan/results_data/r3smoke.md` (smoke vòng 3, **50k item**, seed 0);
-- `[COORD]` = đánh giá của coordinator, được đưa vào nhiệm vụ viết handoff này. Các số này chưa có file kết quả trong repo; chúng nằm ở scratchpad của coordinator.
+- `[COORD]` = đánh giá của coordinator, được đưa vào nhiệm vụ viết handoff này. Các số này chưa có file kết quả trong repo; chúng nằm ở scratchpad của coordinator. (Audit lần 3: hai số Deep −0.026 và msm 0.783 → 0.933 nay đã có file, xem `[R3L]` và §9.)
+- `[R3L]` = `research_plan/results_data/r3_local_smoke/*.json|md` (smoke cục bộ của helper vòng 3 trên container coordinator, **50k item, seed 0**; V/W/Y/Z chạy trên code **trước review**; tóm tắt ở §9.2).
 
 **Ký hiệu.** r10 = recall@10 trên Q_test (2000 query). r10_val = recall@10 trên Q_val. rr100 hoặc r10_rerank100 = recall@10 sau khi rerank chính xác top-100 của mã. "u2" = uniform 2 bit, κ=1. B = số bit trên mỗi chiều. **[smoke 50k]** đánh dấu số đo trên tập con 50 000 item. Các số này cao hơn số đo trên toàn bộ item và không so trực tiếp được với số full.
 
@@ -25,7 +26,7 @@ Tài liệu này dành cho một phiên làm việc mới chưa từng thấy d�
 3. **σ∂ (sai số biên)** xếp hạng cấu hình gần hoàn hảo: Spearman 0.998–0.9986 trên 462–504 cấu hình, so với MSE 0.955–0.963 [PF]. Tuy vậy, σ∂ **không** dự báo được recall tuyệt đối hay theo từng query, và không thay được việc chọn tham số trên Q_val [R1 A01, R2 N02/N10].
 4. **RC-Clip (κ > 1)** mạnh trên dữ liệu tổng hợp (+0.16…+0.23) nhưng gần như không có lợi trên dữ liệu thật: dbp +0.004, t2i chỉ ở 1 bit [PF, NF, R1 J03].
 5. **BTQ (tier bit theo item)** chỉ có điều kiện. Nó thắng code r10 trên t2i/msm với base iso, nhưng thua joint uniform trên dbp/msm, hỏng rerank, hỏng khi query drift, và làm thiệt nhóm query propensity thấp [R2]. Nút thắt là ước lượng propensity: Spearman learn→test chỉ ~0.3; với oracle propensity thì tier thắng cả dbp [R2 K01, P10].
-6. **Rủi ro lớn nhất:** novelty (ScaNN/AVQ, codebook biết query, OPQ có trọng số); baseline chỉ xấp xỉ cho tới vòng 3. AVQ-PQ trung thực thắng joint thường trên Deep ở 2 bit (−0.026, smoke 50k) [COORD]. Chưa có đường recall–QPS, chưa có kernel SIMD, mới chỉ có seed 0.
+6. **Rủi ro lớn nhất:** novelty (ScaNN/AVQ, codebook biết query, OPQ có trọng số); baseline chỉ xấp xỉ cho tới vòng 3. AVQ-PQ trung thực thắng joint thường trên Deep ở 2 bit (−0.0264 [−0.0418, −0.0100], smoke 50k, code W trước review) [R3L `w_out_deep50k.json` W20]; bản đã sửa cùng bộ nhớ: −0.0346 [R3L `w_out_deep50kc.json`]. Chưa có đường recall–QPS, chưa có kernel SIMD, mới chỉ có seed 0.
 7. **Ước lượng cơ hội main track:** ~10–20% với hiện trạng, ~25–35% nếu kế hoạch vòng 4 thành công [COORD].
 
 ---
@@ -166,7 +167,7 @@ Ký hiệu trạng thái: **CONFIRMED** / **REFUTED** / **CONDITIONAL** (đúng 
 | H14 | Recall p10 dưới BTQ tăng ít nhất bằng trung bình | **CONDITIONAL** | K08: CVaR10 t2i .1035 → .179, nhưng nhóm thấp thua −.384; T07 CI < 0 trên cả 3 dataset [R2] |
 | H15 | Rerank budget từ σ∂ đạt 0.95 với k' nhỏ hơn ≥ 20% | **REFUTED phần lớn** | F02 −0.016…−0.024 ở L=20; N08 chỉ dương trên msm (+.011/+.0165) [R1, R2]; Y09 **RUNNING** |
 | H16 | Trên ID (dbp), lợi ích clip nhỏ hơn OOD | **REFUTED (ngược)** | dbp (ID) có lợi nhỏ, t2i (OOD) không [R1 J01/J03] |
-| H17 | corr(s,e) thật âm, tỉ lệ với clip fraction của item top | **CONFIRMED vế 1**; vế 2 UNTESTED | corr_se_top100 từ −0.05 đến −0.51 ở mọi phương pháp và dataset [W1agg] |
+| H17 | corr(s,e) thật âm, tỉ lệ với clip fraction của item top | **CONFIRMED vế 1**; vế 2 UNTESTED | Ở κ=1, corr_se_top100 âm ở mọi hàng (139/139): t2i −0.021…−0.359, dbp −0.067…−0.785, càng âm khi B càng nhỏ [W1agg, audit lần 3 tính lại; số cũ "−0.05 đến −0.51" sai]. Ở κ ≥ 2 có nhiều hàng dương (321/973 hàng toàn bảng), khớp cơ chế "clip tạo coupling âm" |
 | H18–H20 | σ∂ cho LM head; clip tail-preserving cho weight; KV-BTQ | **UNTESTED** (nhánh LLM chưa mở) | — |
 | H21–H23 | GPTQ < RTN lặp lại; biến mất khi calib trùng miền; c_Q ở 2 bit | **UNTESTED trong dòng này** (thuộc hướng C) | F-C05: Haar GPTQ4 22.27 tốt hơn RTN4 25.69 [MP §49.1] |
 | H24 | Lợi ích recall-clip chuyển sang IVF end-to-end | **RUNNING** (Z01/Z02) | — |
@@ -231,7 +232,7 @@ Ký hiệu trạng thái: **CONFIRMED** / **REFUTED** / **CONDITIONAL** (đúng 
 
 | Họ | Tiêu chí giữ (đặt trước khi chạy) | Tín hiệu smoke hiện có |
 |---|---|---|
-| V | joint/joint+ ≥ baseline tốt nhất (chọn trên Q_val) ở 1 và 2 bit trên ≥ 4/5 dataset, với baseline cài đúng | **Đã có phản ví dụ:** AVQ-PQ trung thực thắng joint thường trên Deep 2 bit (−0.026, smoke 50k) [COORD (c)]; t2i 1 bit joint − avq_pq = −0.0181 [−0.027, −0.009] **[smoke 50k]** [R3s W20]. joint+ vẫn thắng AVQ trên t2i |
+| V | joint/joint+ ≥ baseline tốt nhất (chọn trên Q_val) ở 1 và 2 bit trên ≥ 4/5 dataset, với baseline cài đúng | **Đã có phản ví dụ:** AVQ-PQ trung thực thắng joint thường trên Deep 2 bit (−0.0264 [−0.0418, −0.0100], smoke 50k) [R3L `w_out_deep50k.json` W20; xem §9.2]; t2i 1 bit joint − avq_pq = −0.0181 [−0.027, −0.009] **[smoke 50k]** [R3s W20]. joint+ vẫn thắng AVQ trên t2i |
 | W | Xoá sàn lỗi msm (RMSE giảm đơn điệu theo B; rerank joint ≥ iso) mà không hại dataset khác quá 0.003 | msm κ chọn trên val: r10 4 bit 0.783 → 0.933 **[smoke 50k]** [PF] |
 | X | joint+shrink không bao giờ thua iso quá 0.005 trên query lệch, và giữ ≥ 70% lợi ích in-distribution | dbp smoke: joint − iso +0.083 (test), +0.068 (items-as-queries), +0.102 (stress) ở 1 bit **[smoke 50k]** [R3s X20]. **t2i smoke fail keep-rule** (keep_pass 0 ở 1 và 2 bit): items-as-queries joint − iso −0.0884 ở 1 bit, xem §4.4. Đã sửa lỗi dấu của keep-rule [EF Q22] |
 | Y | Một đường z = σ∂/gap dự báo recall mọi họ mã, 5 dataset, MAE < 0.02 | Chưa có kết luận. Luật dạng đóng vẫn dự báo cao về mức (t2i smoke: rand 2 bit pred0 0.68 so với thực 0.56) [R3s Y20] |
@@ -308,7 +309,7 @@ Dataset public, mount trực tiếp: **không tải lại, không tính lại GT
 - Điều kiện:
   - ở dbp ≤ 32 chiều thì iso thắng (G02);
   - trên msm, joint κ=1 bị sàn clip làm thấp (dùng hàng κ*);
-  - trên Deep (query ≈ item), joint gần như không lợi hoặc thua iso (Q22) và thua AVQ-PQ ở 2 bit [COORD].
+  - trên Deep (query ≈ item), joint gần như không lợi hoặc thua iso (Q22) và thua AVQ-PQ ở 2 bit [R3L W20 deep, §9.2].
 
 **P2. σ∂ xếp hạng cấu hình** (wave 1 full).
 - dbp 0.9986 (MSE 0.955, MSE-top 0.805); t2i 0.998 (MSE 0.963, MSE-top 0.876) [PF].
@@ -442,7 +443,7 @@ Dataset public, mount trực tiếp: **không tải lại, không tính lại GT
 | Q22 | Keep-rule họ X: tỉ số retention đảo dấu khi joint thua iso (Deep) | Đã sửa: tỉ số chỉ khi gain > eps, ngược lại dùng luật mất mát; thêm cờ `keep_evaluable` [EF Q22; COORD (k)] |
 | Q23 | W09/W10 tập giữ lại rỗng khi n < 60k → r²=1 | Đã sửa: tách theo tỉ lệ [EF Q23] |
 | Q24 | Aggregator giữ file nhiều dòng hơn (bản lỗi cũ) | Đã sửa: giữ file mới nhất [EF Q24] |
-| W19/W20 | joint+ dùng nhiều hơn joint 4 bit/item | **Đang sửa** [COORD (j)] |
+| W19/W20 | joint+ dùng nhiều hơn joint 4 bit/item | **Đang sửa** [COORD (j)]. Audit lần 3: code `dirs_w.py` ở commit `d4e7dca` đã có bản sửa (code_bits = B·d − 4, nhánh joint κ_val, AVQ T chọn trên val); số chạy bằng bản sửa ở [R3L `*c.json`], chưa qua review lại (§9.2) |
 | iso_geomean | `inv(Sx)` trước khi chặn sàn eigenvalue | Có `iso_geomean_ridge`; số dbp: iso_geomean = iso_geomean_ridge 0.81805 ở 1 bit [W1agg] |
 
 Danh sách đầy đủ lỗi code Q1–Q24 ở `experience_faults/experiences_code.md`. Các lỗi đã từng làm hỏng (hoặc suýt làm hỏng) kết quả nghiên cứu: Q12, Q13, Q14, Q16, Q18, Q19, Q20, Q21, Q22, Q23, Q24. Q11 làm `--list` rỗng, khiến mọi job có thể `KeyError`.
@@ -451,7 +452,7 @@ Danh sách đầy đủ lỗi code Q1–Q24 ở `experience_faults/experiences_c
 
 **Cảnh báo đọc số.** Mọi số dưới đây là **[smoke 50k]**, seed 0, t2i (d=200) và dbp (d=1536), không so trực tiếp với số full. Code V, W, Y, Z ở đây là **bản trước review** (W chưa sửa lỗi bộ nhớ HIGH; V, Y, Z chưa review), nên chỉ coi là tín hiệu; chỉ X đã review và sửa. Hiệu (Δ) là r10 trên Q_test, CI 95% bootstrap khi file có.
 
-**Độ phủ.** File có 160/200 job. **Thiếu 40 job** (8 phiên còn chạy lúc chuyển giao): V01–V05 và V11–V20 trên cả hai dataset (tức là AVQ-PQ trung thực V01–V03, OPQ đầy đủ V04, PQ metric query V05, và V11–V20 đều **chưa có số**), cùng Y01–Y05 dbp và Z01–Z05 dbp (Y01–Y05, Z01–Z05 chỉ có t2i). Con số "AVQ-PQ thắng joint trên Deep 2 bit −0.026" **không nằm trong file nào của repo**; nó chỉ đến từ [COORD].
+**Độ phủ.** File có 160/200 job. **Thiếu 40 job** (8 phiên còn chạy lúc chuyển giao): V01–V05 và V11–V20 trên cả hai dataset (tức là AVQ-PQ trung thực V01–V03, OPQ đầy đủ V04, PQ metric query V05, và V11–V20 đều **chưa có số**), cùng Y01–Y05 dbp và Z01–Z05 dbp (Y01–Y05, Z01–Z05 chỉ có t2i). Con số "AVQ-PQ thắng joint trên Deep 2 bit −0.026" không nằm trong `r3smoke.*`; nó nằm trong smoke cục bộ `[R3L] w_out_deep50k.json` (W20, contrast `joint - avq_pq`, B=2: −0.0264) — xem §9.2.
 
 **V (baseline trung thực, chỉ V06–V10):**
 - V06 1 bit: hàng `rabitq` **trùng từng số** với `iso_fixedclip+unbiased32` trên cả hai dataset (t2i r10 0.3137, dbp 0.7994). Có thể đúng về toán (dấu sau xoay + hệ số không chệch) nhưng cần review xác nhận đây không phải alias. joint 1 bit thắng: t2i 0.3755 (joint+@eq 0.4469), dbp 0.8823.
@@ -469,7 +470,7 @@ Danh sách đầy đủ lỗi code Q1–Q24 ở `experience_faults/experiences_c
 
 **X (độ bền dưới query shift, code đã review):**
 - dbp: keep_pass = 1 ở 1 và 2 bit cho cả quy tắc argmax và safe (X20). joint − iso: +0.083 test, +0.0856 noise 0.3, +0.0676 items, +0.1016 stress ở 1 bit.
-- **t2i: keep_pass = 0 ở cả 1 và 2 bit** (X20). Khi query là item (items-as-queries), joint thua iso: −0.0884 [−0.0982, −0.0778] ở 1 bit; shrink_safe vẫn thua −0.0664 [−0.077, −0.0554]; ở 2 bit −0.0072 [−0.0147, 0.0007]. joint − pca_recon trên items −0.0467 (1 bit). X06 cho cùng kết luận. Đây là kết quả âm quan trọng cho rủi ro "query giống item" (khớp với Deep [COORD]) và **chưa được nêu ở bảng 2.7 cũ** (bảng đó chỉ dẫn dbp).
+- **t2i: keep_pass = 0 ở cả 1 và 2 bit** (X20). Khi query là item (items-as-queries), joint thua iso: −0.0884 [−0.0982, −0.0778] ở 1 bit; shrink_safe vẫn thua −0.0664 [−0.077, −0.0554]; ở 2 bit −0.0072 [−0.0147, 0.0007]. joint − pca_recon trên items −0.0467 (1 bit). X06 cho cùng kết luận. Đây là kết quả âm quan trọng cho rủi ro "query giống item" (khớp với Deep [R3L], §9.2) và **chưa được nêu ở bảng 2.7 cũ** (bảng đó chỉ dẫn dbp).
 - X03/X04/X07 trên dbp và t2i: joint vẫn thắng iso trên cluster/độ dài/log cũ bị lệch (ví dụ X07 dbp 1 bit −0.1226 tức joint hơn iso 0.12 ở decile kế tiếp). X03 drift ngẫu nhiên (2 bit): shrink giữ 97–98% lợi ích trên dbp, ≥ 99.8% trên t2i (retention_test_seen).
 - X10 "chỉ trung bình query" (log-free) **không** thay được joint: t2i 1 bit 0.2949–0.2986 so với joint 0.3579 và iso 0.3179.
 - X12 t2i: dùng Sq = moment item (joint_itemsq) thua joint −0.0799, pca_qaware thua pca_recon −0.0417.
@@ -754,3 +755,262 @@ Lệnh chạy một hướng: `python -m experiments.vector_search.sa_runs.direc
 - So cùng bộ nhớ với `bits_total` đủ và cùng quyền calibration (Q20). Sửa lớp dùng chung thì smoke lại mọi hướng import nó (Q21).
 - Smoke cục bộ phải có d thật (200, 1536) và tier nhỏ (Q12). Smoke Kaggle phải có job trên dữ liệu d lớn nhất (Q16).
 - Mỗi file hướng mới phải qua review độc lập trước khi đẩy lên Kaggle (Q22).
+
+---
+
+## 9. Bổ sung audit lần 3: transcript phiên coordinator và smoke cục bộ vòng 3
+
+**Nguồn mới của mục này.**
+- `[R3L]` = `research_plan/results_data/r3_local_smoke/` (276 kết quả, mỗi họ một file `.json` + `.md`). Đây là smoke **cục bộ** của 5 helper vòng 3, chạy trên container coordinator: synth d=200/768, **deep 50k**, **msm 50k**, **seed 0**. V, W, Y, Z chạy trên code **trước review độc lập**. Riêng các file `w_out_*c.json` chạy trên bản W đã sửa theo review (xem 9.2.1). X chạy sau khi đã sửa lỗi Q22.
+- `[TR hh:mm]` = bản ghi hội thoại của phiên coordinator (`b312b7ce….jsonl`, giờ UTC ngày 10–11/12/2026). Nguồn gồm: câu trả lời của coordinator, các bản tóm tắt khi nén ngữ cảnh, và báo cáo của helper. Không có file kết quả riêng trong repo. Đã lọc bỏ mọi token và email.
+
+### 9.1 Kiểm tra các số trích từ `wave1_aggregate.json` (chưa ai kiểm trước đây)
+
+Tính lại bằng python trực tiếp trên `[W1agg]`:
+
+| Chỗ trích trong handoff | Kết quả kiểm |
+|---|---|
+| H★2: ρ(σ∂) dbp 0.9986 (469 cấu hình), t2i 0.9982 (504); MSE 0.956/0.963 | **Đúng** (0.99864/0.99819; 0.95634/0.96289). MSE_top: dbp 0.809, t2i 0.876 |
+| H★1: t2i 2 bit, r_perm − r_act ≥ 0.05 chỉ ở joint_qaware 0.056/0.050, joint_bnd 0.055/0.061, pca_qaware 0.054/0.054, pca_recon 0.056/0.042; 3 bit không phương pháp nào | **Đúng** (κ=1, seed 0/1; max ở 3 bit là 0.028) |
+| I1: rand 2 bit +0.02…0.03; iso ≤ +0.02; dbp 2 bit −0.025…+0.024 | **Đúng** (rand 0.028/0.020; iso max 0.020; dbp −0.025 … +0.024) |
+| iso_geomean = iso_geomean_ridge = 0.81805 ở dbp 1 bit | **Đúng** (seed 0; seed 1 là 0.82095) |
+| §4.1: BTQ t2i joint 0.610 vs 0.506, iso 0.565 vs 0.420 (2 bit) | **Đúng** nếu hiểu là trung bình 2 seed như [PF] (joint 0.6102 vs 0.5060; iso 0.5649 vs 0.4203; rand 0.5630 vs 0.4129). Seed 0 riêng: joint 0.6104 vs 0.5088 |
+| G★1: dbp joint +0.011 (B=1), +0.0055 (B=2), +0.002 (B=3) | **Đúng** (0.0109/0.01125; 0.00535/0.00575; 0.0024, CI dưới 0.00025 > 0). Lưu ý: ở dbp B=3 vẫn có 3 hàng CI > 0 (joint_qaware s0, pca_qaware s0/s1, gain ≈ +0.0023), nên "không có ở B ≥ 3" chỉ đúng theo ngưỡng 0.005 |
+| H17: "corr_se_top100 từ −0.05 đến −0.51 ở mọi phương pháp và dataset" | **SAI, đã sửa ở bảng 2.2.** Ở κ=1: 139/139 hàng âm, t2i −0.021…−0.359, dbp −0.067…−0.785. Toàn bảng (κ 0.75–3) có 321/973 hàng dương (κ ≥ 2) |
+| H★4 "t2i κ* = 1 ở B ≥ 2 với 18/20 seed-case" [R1 J03] | Nguồn khác ([R1]). Trên `[W1agg]` rc_clip: 48/54 hàng t2i B ≥ 2 có κ* = 1; 2 hàng có lợi CI > 0 (joint_bnd 2 bit, +0.0065/+0.0057). Không mâu thuẫn kết luận |
+
+### 9.2 Smoke cục bộ vòng 3 theo họ `[R3L]` (50k item, seed 0; V/W/Y/Z là code trước review)
+
+**Độ phủ.** V chỉ có synth (`v_s200`, `v_s768`), **không có số deep/msm**. W có synth, deep 50k (bản gốc + bản sửa `c`) và msm 50k (chỉ W01, W02, W18, W19, code trước sửa). X, Y, Z có synth và deep 50k. Không họ nào có t2i, dbp hay hpq trong `[R3L]`.
+
+#### 9.2.1 W trên deep 50k: joint / joint+ so với AVQ-PQ và OPQ (W20)
+
+**Xác nhận hai số [COORD].** Số "Deep −0.026 ở 2 bit" nằm ở `w_out_deep50k.json`, W20, contrast `joint - avq_pq`, B=2: **−0.0264 [−0.0418, −0.0100]**. Số "joint+ thắng AVQ-PQ +0.019" cũng ở đó: **+0.0194 [+0.0046, +0.0356]**. Tuy vậy, ở bản này joint+ có `bits_total` 196 so với 192 (thêm 4 bit hệ số).
+
+Bản sửa theo review là `w_out_deep50kc.json`. Ở bản này joint+ dùng code B·d − 4 bit, nên `bits_total` bằng nhau. Bản sửa cũng thêm nhánh "joint κ chọn trên Q_val", và T của AVQ được chọn trên val trong {0.1, 0.2, 0.3} (T = 0.3 thắng ở mọi B).
+
+| B (bit/chiều) | joint κ=1 | joint+ (cùng bit) | AVQ-PQ (T val) | OPQ | joint+ − AVQ [CI] | joint(κ_val) − AVQ [CI] |
+|---|---|---|---|---|---|---|
+| 1 | 0.3682 | 0.4106 | 0.4322 | 0.3974 | **−0.0216 [−0.0398, −0.0036]** | −0.062 [−0.082, −0.043] |
+| 1.5 | 0.5358 | 0.5854 | 0.5340 | 0.5122 | +0.0514 [+0.0344, +0.0692] | +0.0088 (ns) |
+| 2 | 0.6560 | 0.6956 | 0.6906 | 0.6162 | **+0.005 [−0.0104, +0.0206] (ns)** | −0.0346 [−0.052, −0.0186] |
+| 3 | 0.7936 | 0.8208 | 0.7836 | 0.7428 | +0.0372 [+0.025, +0.0492] | +0.010 (ns) |
+| 4 | 0.8802 | 0.8930 | 0.8974 | 0.8546 | −0.0044 [−0.0126, +0.0038] (ns) | −0.0172 [−0.0268, −0.008] |
+
+Kết luận cho Deep (query ≈ item), ở smoke 50k:
+- Sau khi cân bằng bộ nhớ, lợi thế "+0.019 so với AVQ ở 2 bit" **biến mất** (+0.005, CI chứa 0).
+- joint+ **thua** AVQ-PQ có ý nghĩa ở 1 bit. Ở 1.5 và 3 bit joint+ thắng.
+  - Lưu ý: B=1.5 và B=3 là chỗ PQ có `pq_dim_padded` (108 chiều cho 96), nên cần kiểm lại cách so ở các B không chia hết.
+- joint thường (không có hệ số và clip theo val) thua AVQ ở 1, 2 và 4 bit.
+- OPQ thua joint+ ở mọi B.
+- Phần lớn lợi ích của joint+ đến từ nhánh hệ số 4 bit và gain: ablation ở B=1 cho "joint+ minus factor" 0.3878, so với joint+ 0.4106.
+
+Câu "joint+ vẫn thắng AVQ trên t2i" ở bảng 2.7 lấy từ `[R3s]` t2i. Ở t2i, joint+ ở bản đó cũng chưa cùng bộ nhớ, nên cần chạy lại bằng bản sửa.
+
+**Các hướng W khác trên deep (bản `c`):**
+- W04: Lloyd-Max không hơn uniform ở mọi B. Ví dụ ở 4 bit: lloyd_all 0.8532, uniform 0.8802.
+- W13: dither trừ luôn thua rounding thường. Ví dụ ở 1 bit: 0.353 so với 0.3682.
+- W17: đổi tâm (query mean, selected mean, zero) đổi r10 rất ít, |Δ| ≤ 0.013 (lớn nhất: tâm 0, chỉ đổi tâm, 2 bit, 0.6434 so với 0.656).
+- κ chọn trên val trên deep chỉ là 1.25 ở B ≤ 1.5, và 1 ở B ≥ 2.
+
+#### 9.2.2 W trên msm 50k: sàn lỗi do clip, và joint+ (code trước sửa)
+
+**Xác nhận số [COORD] "msm 0.783 → 0.933 ở 4 bit".** Trong `w_out_msm50k.json`, W19 ở B=4: joint κ=1 có r10 **0.7826**; joint+ (clip qclip t=0.1, ridge 1e-6, factor unbiased) có **0.9328**. Số này cũng có ở [PF].
+
+Bảng W18, msm, d=384:
+
+| B | joint κ=1 | joint κ=2 | iso κ=1 | tỉ phần lỗi do clip trên item chọn (κ=1 → κ=2) |
+|---|---|---|---|---|
+| 1 | 0.5274 | 0.5922 | 0.3142 | 0.267 → 0.0035 |
+| 2 | 0.7054 | 0.7436 | 0.5872 | 0.356 → 0.0025 |
+| 3 | 0.7594 | 0.8410 | 0.7662 | 0.347 → 0.0010 |
+| 4 | 0.7826 | 0.9034 | 0.8676 | 0.422 → 0.0010 |
+| 6 | 0.8192 | 0.9620 | 0.9542 | 0.668 → 0.0005 |
+| 8 | 0.8244 | 0.9744 | 0.9864 | 0.788 → 0 |
+
+- Ở κ=1, joint thua iso từ 3 bit trở lên, và recall gần như đứng yên từ 4 đến 8 bit. Đây chính là "sàn lỗi".
+- κ=2 gỡ sàn: phần lỗi do clip về gần 0. Nhưng ở 8 bit joint vẫn dưới iso (0.9744 so với 0.9864).
+- Quét κ (W02): κ tối ưu theo val là 1.8 ở cả B = 1, 2, 3, 4; quá κ tối ưu thì recall giảm đều.
+- W19 msm, chọn trên val: qclip theo phân vị (t = 0.1–0.3) tốt hơn κ cố định ở mọi B.
+- Nhánh hệ số đóng góp phần lớn ở 1 bit:
+
+| B | joint+ | joint+ bỏ clip | joint+ bỏ gain | joint+ bỏ hệ số |
+|---|---|---|---|---|
+| 1 | 0.6484 | 0.5486 | 0.6446 | 0.6334 |
+| 4 | 0.9328 | 0.7668 | 0.9318 | 0.9316 |
+
+- **Chênh bộ nhớ ở msm nhỏ.** joint+ dùng 388/772/1540 bit so với 384/768/1536, tức +1% ở 1 bit. Riêng "joint+ bỏ hệ số" là cùng bộ nhớ (1536 bit, 0.9316). Vậy kết luận "clip chọn trên val gỡ sàn lỗi msm" **đứng được ở cùng bộ nhớ** trong smoke này.
+- **W01 msm, chẩn đoán.** Kurtosis toạ độ thấp (max 0.77), tỉ lệ clip của item chọn bằng của mọi item (0.073 so với 0.075). Toạ độ có lỗi lớn nhất là coord 0 (7 bit); 93% lỗi của item chọn ở toạ độ này là do clip.
+
+#### 9.2.3 Y trên deep 50k: định luật σ∂ (29 cấu hình, 7 họ: scalar rand/pca/joint, iso, RaBitQ/ext-RaBitQ, PQ, OPQ, AVQ)
+
+- **Xếp hạng (Y01).**
+  - Spearman(σ∂ trên val, recall) = 0.978. Với z = σ∂/gap là 0.990. MSE ngẫu nhiên chỉ 0.866.
+  - Trong nhóm PQ-like: σ∂ 0.943, MSE 0.60.
+  - Độ khớp cặp xuyên họ: 0.964 với σ∂, 0.978 với z.
+- **Dự đoán tuyệt đối (Y02).** Dạng không tham số lệch lớn: MAE 0.120, bias +0.119, tức đoán cao hơn thực tế. Đường cong z fit trên các họ khác (LOFO) cho MAE 0.009 (max 0.034), nên `keep_lofo = true`.
+- **Theo k (Y11).** Dạng không tham số: MAE 0.22 ở k=1, 0.13 ở k=10, 0.05 ở k=100. LOFO logit: 0.025 / 0.010 / 0.014.
+- **Theo độ sâu rerank L (Y08).** MAE không tham số giảm từ 0.147 (L=10) xuống 0.012 (L=100) và 0.004 (L=200).
+- **Từ phổ, không mã hoá item nào (Y05).** MAE 0.014 ở B=3–4, nhưng 0.095 trên toàn bộ B. Bảng nhiễu Gauss thuần kém hơn: 0.049 ở B=3–4.
+- **Theo d (Y13, cắt PCA).** Không tham số: MAE 0.245. Đường cong leave-one-d-out: 0.015.
+- **Query lượng tử hoá (Y17).** Đường cong float dùng lại được, MAE 0.009.
+- **Gộp 3 dataset (Y18, 156 cấu hình).** ρ(−z) = 0.996 nhưng ρ(−log σ∂) chỉ 0.474. **σ∂ thô không chuyển được giữa các dataset; phải chuẩn hoá theo gap.**
+- **Theo họ (Y20).** Dự đoán bằng logit fit trên 110 điểm của các dataset trước:
+  - đạt tiêu chí giữ (MAE < 0.02) cho iso (0.015), RaBitQ (0.014), scalar_rand (0.009) và ALL (0.0185);
+  - **không đạt** cho AVQ (0.024), OPQ (0.023), PQ (0.024), scalar_joint (0.022), scalar_pca (0.026).
+- **Phân bổ bit (Y06).** Ở B=1, phân bổ nguyên greedy cách cận Shannon reverse water-filling 0.25 bit/chiều. Mixed-radix gỡ được ~0.01 bit và cho r10 0.3822, so với 0.3738 của greedy. `cont_floor` kém hẳn (0.3072).
+- **Hàm ý cho hướng 7.2.** Định luật là công cụ **xếp hạng** mạnh và **dự đoán sau hiệu chỉnh (LOFO)** tốt. Dạng zero-parameter thì không dùng được. Trên deep, các họ PQ không đạt MAE < 0.02.
+
+#### 9.2.4 Z trên deep 50k: hệ thống, đo bằng proxy numpy (không phải SIMD)
+
+- **Z03, quét byte-LUT.** joint 1 bit (14 byte/item) mất 31.7 ns/item; rand 1 bit (12 byte) 26.5 ns; PQ 8-bit LUT (12 byte) 27.9 ns; PQ4 dạng cặp 26.1 ns. Float GEMV mất 159 ns/item, nhưng GEMM theo batch 64 chỉ 5.0 ns/item. Các mã nén ở cùng độ rộng băng thông (~0.45 GB/s); joint không đắt hơn PQ khi quét.
+- **Z11, theo batch.** Ở batch 1, float GEMM đạt 2146 QPS-proxy; decode-scalar + GEMM chỉ 126. Từ batch 16 trở lên hai cách gần nhau (1490 so với 1841). **Lợi thế tốc độ của mã nén chưa thể hiện được bằng numpy.** Cần kernel thật (hướng 7.3).
+- **Z19, độ trễ mỗi query.**
+
+| Cấu hình | p50 (ms) | p95 (ms) | r10 |
+|---|---|---|---|
+| float chính xác | 0.83 | 8.0 | 1.0 |
+| joint 1 bit quét toàn bộ + rr100 | 1.56 | 1.63 | 0.858 |
+| joint 2 bit quét toàn bộ + rr100 | 2.90 | 3.40 | 0.989 |
+| IVF1024 + joint 2 bit, nprobe 32 + rr100 | 0.28 | 0.35 | 0.95 |
+
+- **Z01, IVF1024 + joint 1 bit residual.** r10_rerank100 đạt 0.94 ở nprobe 32 và 0.969 khi quét đủ. Bit/item tính cả 10 bit list id (106 bit) và id (138 bit).
+- **Z18, hai mã.** Quét 1 bit rồi lọc bằng 4 bit (L=1000 chọn trên val) cho r10 0.877, so với 0.656 của một mã 2 bit (+0.22). Nhưng hai mã chiếm 480 bit/item so với 192 bit/item, tức **không cùng bộ nhớ**; chỉ cùng byte quét RAM.
+- **Z07, cascade.** joint 1 bit → 4 bit → float cho r10 0.93–0.99, so với 0.72–0.92 của quét 1 bit + float ở cùng byte/query. Bộ nhớ lưu trữ cũng không cùng (480 so với 96 bit).
+- **Z20, đề xuất theo ngân sách.**
+  - Theo r10: joint+ đứng đầu ở mọi ngân sách. So với baseline tốt nhất: 1 bit +0.0082 [−0.012, +0.030] so với iso (ns); 2 bit +0.0776 so với PQ; 4 bit +0.0456 so với PQ.
+  - Theo rr100: baseline thắng (PQ 2 bit 0.9938; iso 4 bit 0.9998).
+  - **Hai cảnh báo:**
+    - tập baseline của Z20 **không có AVQ-PQ/OPQ**;
+    - joint+ ở đây vẫn có +4 bit (bits_item 100/196/388 so với 96/192/384), vì là code trước sửa.
+
+  Vì vậy Z20 chưa dùng làm số bài được.
+
+#### 9.2.5 X trên deep 50k (sau sửa Q22)
+
+- **Chẩn đoán (X12).** Sq ≈ Sxu: Frobenius cosine 0.9995, cosine giữa hai mean 0.9998. Subspace joint trùng PCA (overlap top-12 là 0.979, so với 0.125 ngẫu nhiên). Điều này giải thích vì sao joint ≈ PCA trên deep.
+- **Kết luận X20.**
+  - 2 bit **đạt** tiêu chí: lỗ xấu nhất 0.0037 so với iso; retention ≥ 0.77.
+  - 1 bit **không đạt**. In-distribution, joint đã thua iso −0.0318 (shrink chỉ kéo về −0.021). Trên cụm chưa thấy (split random), joint thua iso 0.117 [0.083, 0.153]. Ở split far thua 0.014 (ns).
+- **X02, split far, B=2, recall trên query của cụm chưa thấy.** joint_seen 0.613 < pca_qaware_seen 0.669 ≈ oracle full-log 0.660; iso 0.540. Drift làm joint giảm nhưng vẫn hơn iso.
+
+#### 9.2.6 V trên synth (không có deep/msm)
+
+Synth d=200, một phân phối query Gauss bất đẳng hướng. joint vượt mọi baseline rất xa (V14, r10):
+- 1 bit: joint 0.862, OPQ 0.554, RaBitQ 0.434, PQ 0.418, AVQ 0.417;
+- 2 bit: joint 0.915, ext-RaBitQ 0.664, OPQ 0.657, AVQ 0.627.
+
+Khoảng cách này là do cách dựng synth, **không đại diện cho dữ liệu thật**; nó chỉ cho thấy code chạy và đúng chiều.
+
+Các quan sát đáng giữ:
+- V03/V13: AVQ đặt **trong** cơ sở joint thua AVQ trong cơ sở xoay ngẫu nhiên (0.309 so với 0.426 ở 1 bit). Kết hợp "query-aware + score-aware" theo cách này **không cộng dồn**. Điều này đi ngược ý tưởng "AVQ trong cơ sở joint" ở 7.9; cần kiểm trên dữ liệu thật trước khi đầu tư.
+- V12: thêm LS hoặc aniso level vào joint chỉ được +0.001…+0.003.
+- V14: ở 4 bit, LVQ 0.879 ≈ faiss SQ 0.866, so với joint 0.968.
+
+### 9.3 Nội dung chỉ có trong transcript `[TR]`
+
+#### 9.3.1 Số Level-1 chưa có ở §2.1 (một phần có trong `research_plan/src/`)
+
+- **Dữ liệu E1b T2I của repo cũ, ở 1 bit** [TR 14:50]:
+  - pca_qaware có MSE thấp hơn rand 30% (1.11e-3 so với 1.58e-3), nhưng recall thấp hơn 26% (0.130 so với 0.175);
+  - joint_qaware có MSE thấp nhất (7.6e-4) nhưng recall chỉ 0.202, dưới iso_geomean (0.257);
+  - tỉ lệ mse_top/mse dao động 1.7–16.9×.
+- **T3, phỏng đoán Jensen (bị bác bỏ)** [TR 14:50]:
+  - false positive giảm từ 11186 (đồng phương sai) xuống 5329 (lognormal sd = 2), tức phương sai không đồng nhất lại *giảm* FP;
+  - tính lồi chỉ đúng khi gap > √3σ với mọi item;
+  - sim3: σ = 0.15 cho homo 0.743, phương sai tăng theo s 0.492, giảm theo s 0.899; σ = 0.4 cho hetero 0.156 so với homo 0.429. Kết luận: coupling với điểm số mới là yếu tố chính.
+- **sim4** [TR 14:50]:
+  - T1: cận nuclear² = f(geomean) = 77.594; nhiễu loạn quanh đó có min 81.05; identity cho 119.89; whitening cho 137.78;
+  - T2: tỉ số của cơ sở joint = 1.000000, và cả 2000 ma trận A ngẫu nhiên đều cho ≥ 1.
+- **sim5 (còn norm dị biệt, trung bình 2 bit)** [TR 14:50]:
+  - uniform 0.363; tách 1/3 bit tại 50% cho 0.447; 1/4 tại 33% cho 0.511; 1/6 tại 20% cho 0.585–0.594; phân bổ ngẫu nhiên 0.27–0.32;
+  - ở 3 bit: uniform 0.448, 2/6 tại 25% cho ~0.593;
+  - ba propensity (giải tích, thực nghiệm, theo norm) gần như trùng nhau, nên phải làm sim5b;
+  - sim5b (chuẩn 1, 2 bit): theo norm chỉ 0.232, thực nghiệm 0.824, giải tích 0.759 [TR 15:13].
+- **sim1b** [TR 15:13]:
+  - σ∂ có MAE 0.068 với bias −0.067;
+  - dither không có tác dụng ở B ≥ 2.
+
+#### 9.3.2 Danh mục prior art đã tra (mọi ID đã đối chiếu qua arXiv API ở phiên đầu; chi tiết ở `research_plan/src/`) [TR 14:50, 15:13]
+
+**Phía vector search:**
+- ScaNN 1908.10396 đặt loss theo điểm số nhưng giả định query đẳng hướng; QAQ (AAAI 2023) làm nó biết phân phối query. Vì vậy ý "loss theo điểm số, biết phân phối query" **không mới**.
+- "MSE ≠ recall" đã được nêu ở 2609.09854 (Rotation paradox), 2609.00364 (Synthetic Twins), 2605.19972 (Block-Sphere) và 2610.23931 (STLQ). Distill-VQ và JPQ đã huấn luyện PQ theo hạng.
+- Preconditioner geomean gần như đã có:
+  - Matrix 2611.40712 (C_x⁻¹#C_q tường minh);
+  - WUSH 2512.00956 (ICML 2026) và WUSH-KV 2609.38121 (ngầm định);
+  - công thức fidelity là kết quả kinh điển của Alberti.
+- Các bài liên quan khác:
+  - RSLM 2608.30384 dùng EVT để đặt scale;
+  - DASHQuant dùng Hadamard + dither, không chệch có chứng minh;
+  - 2607.18745 là contraction-gauge preconditioning;
+  - 2410.22347 có tên thật là "GleanVec".
+- Gần BTQ-item nhất là IVF-TQ 2605.17415 (App. M). 2607.01478 chỉ trùng tên. 2606.11780 (Okajima & Yoshida) ít trùng.
+- **Chưa thấy ai làm:**
+  - phân bổ bit joint Σ_q/Σ_x cho RaBitQ/TurboQuant với query OOD;
+  - phân tích EVT cho lỗi lượng tử hoá trong NN search;
+  - mã hoá database kiểu GPTQ/Babai dưới Σ_q;
+  - khung Bures/fidelity trong lượng tử hoá.
+
+**Phía LLM** (cho hướng mở rộng):
+- PTQ nhận biết margin/flip đã có: VSRAQ 2606.05688, DREAM-MoE, DAR, "A First-Order Theory of Decision Flips", Vulnerability Window 2611.27155 (flip rate ~Φ(−|m|/σ); GPTQ có lỗi tầng thấp hơn RTN 3–5× nhưng đổi quyết định nhiều hơn), DPQ 2608.21019, FidelityQ 2610.14934, OnPTQ 2609.36828.
+- Chưa thấy: khung thống nhất "selection operations"; lý thuyết khi nào GPTQ kém RTN; phân rã c_Q ba phần.
+- 2606.24033 thực ra là Block-GTQ.
+- Hạn NeurIPS 2027 chưa công bố. Một bên thứ ba dự đoán khoảng 14–21/5/2027 (chưa xác minh).
+
+**Dự phòng của master plan chưa nêu ở §6:**
+- B2: bài phân tích phân rã c_Q;
+- B3: lý thuyết đảo chiều GPTQ < RTN;
+- B4: mã hoá database kiểu GPTQ dưới Σ_q;
+- BC8: lượng tử hoá có nhận biết hubness.
+
+#### 9.3.3 Tín hiệu smoke dữ liệu thật trước wave 1 (500–2000 query, một phần dữ liệu) [TR 15:42]
+
+- **T2I, κ=2 làm hại.** rand 3 bit giảm từ 0.620 xuống 0.452. Đây là lần đầu dữ liệu thật đi ngược synth.
+- **BTQ 2 bit.** Propensity thực nghiệm cho 0.566 so với uniform 0.507. Propensity giải tích cho 0.451, thấp hơn uniform. Giả định Gauss cho query không hợp với T2I; wave đầy đủ xác nhận điều này ([PF]: an_pi 0.452).
+- **Ở B=1, κ không có tác dụng.** Lượng tử hoá dấu bất biến theo scale [TR 16:50].
+
+#### 9.3.4 Smoke vòng 1 và 2 (50k item; vòng 2 chạy code trước khi đổi sang calibration chọn trên val, `b928e4e`)
+
+**Vòng 1** [TR 17:47, 18:31]:
+- A01: σ∂ dự đoán recall trung bình gần đúng (0.564 so với 0.568), nhưng dự đoán theo từng query yếu (Spearman 0.4–0.6).
+- J08: regret khi chọn κ lên tới 0.0065.
+- Chọn cấu hình bằng σ∂ trên tập nhỏ, so với chọn bằng Q_val [TR 19:08]:
+  - t2i: regret 0 (2 bit) và 0.005 (3 bit), so với 0.0003 và 0;
+  - dbp: 0 và 0.0001, so với 0.005 và 0.0001.
+- C01 thiết kế lại sang cơ sở PCA: trên synth, γ=3 cho r10 0.595 so với 0.521 ở γ=1 [EF Q13].
+
+**Vòng 2** (helper tóm tắt smoke) [TR 20:33]:
+- **Kết quả dương tốt nhất (t2i, 3 bit).** Tier có sàn 2 bit, (2,4,.5) + hệ số, cho **0.829**, so với uniform 3 bit + hệ số 0.810 (+0.019), và rerank không mất (rr100 0.9988 so với 0.9996).
+  - Gợi ý cho vòng 4: tier có sàn ≥ 2 bit là dạng tier duy nhất chưa thấy hại rerank. Cần kiểm ở 1M.
+- **dbp.** Tier tốt nhất 2 bit đạt 0.926, so với joint uniform 0.948. Khoảng thua tăng từ 5k lên 50k item (U01).
+- **Calibration đổi dấu theo dataset.** `item_unbiased` làm hại tier iso trên t2i và msm (0.465 → 0.354), nhưng giúp trên dbp.
+- **Công bằng theo cụm.** Cụm bị giữ lại thua 0.07 (dbp) và 0.14 (t2i); 11/16 cụm t2i âm có ý nghĩa.
+- **Bất thường:**
+  - Q04 t2i ở 2 nhóm: 0.346, so với 0.405 (1 nhóm) và 0.410 (4 nhóm);
+  - T08 t2i: log dựng từ mã 1 bit có calibration lại thắng log chính xác (0.576 so với 0.490);
+  - P10 "oracle" thấp hơn log học trên t2i, tức không phải cận trên.
+- **Baseline.** AVQ-PQ trung thực trên synth tăng recall theo η (0.084 → 0.140), đúng như bài gốc dự đoán [TR 20:56].
+
+#### 9.3.5 Quyết định và lý do (bổ sung §5)
+
+- **Wave 1 đẩy dữ liệu thật trước khi smoke xong**, theo yêu cầu người dùng [TR 15:37]. Smoke sau đó không lộ lỗi.
+- **Gộp hai master plan** [TR 15:04]:
+  - không chọn trước giữa "selection-aware" và "hình học Σ_q/Σ_x"; thay vào đó đặt cổng chung (G0 kiểm toán → G1 baseline ∥ G★1 cơ chế rẻ);
+  - protocol lấy theo V1.0 vì chặt hơn: tách cal/val/test, 5 seed khi xác nhận, ngưỡng thắng ≥ 2 điểm %;
+  - thêm thẻ X7.1 để giải thích pilot âm của V1.0: dồn bit theo chiều cho vùng gần ngưỡng không thắng, còn clip và bit theo item thì có thắng trong mô phỏng.
+- **Sửa một nhận định cũ:** iso_geomean ở 1 bit không phải "thắng ở cùng ngân sách", vì nó tốn thêm 0.16 bit/chiều [TR 15:04].
+- **Đánh giá cơ hội theo kênh nộp** [TR 01:23]:
+  - NeurIPS main với câu chuyện hiện tại: ~10–20%;
+  - với câu chuyện "query-aware scalar quantization có lý thuyết, thắng baseline trung thực trên ≥ 4 dataset": ~25–35%;
+  - NeurIPS Datasets & Benchmarks hoặc workshop: ~40–60%;
+  - SIGMOD/VLDB phù hợp hơn với kiểu đóng góp này, nếu có QPS thật bằng SIMD.
+  - Đây là ước lượng chủ quan, không phải số đo.
+
+### 9.4 Hệ quả cho §7 (ưu tiên vòng 4) rút từ 9.1–9.3
+
+1. **Hướng 7.1.** Trên Deep, ở cùng bộ nhớ, joint+ chỉ hoà AVQ-PQ ở 2 và 4 bit và thua ở 1 bit (9.2.1). Bài cần định vị theo **độ lệch query–item**: msm/t2i thắng lớn, deep hoà hoặc thua. Không nên viết theo kiểu "thắng mọi nơi".
+2. **Clip chọn trên val là thành phần lớn nhất của joint+ trên msm** (9.2.2). Nên báo cáo nó như một kết quả riêng ("bảng clip Gauss sai cho phân phối thật"), có ablation cùng bộ nhớ.
+3. **Định luật σ∂ (7.2).** Viết dưới dạng "xếp hạng + hiệu chỉnh LOFO". Phải chuẩn hoá theo gap khi gộp dataset (Y18). Báo cáo trung thực rằng họ PQ không đạt MAE < 0.02 trên deep.
+4. **Hệ thống (7.3).** Proxy numpy chưa cho thấy mã nén nhanh hơn float khi chạy batch. Bắt buộc phải có kernel thật mới có câu chuyện QPS.
+5. **"AVQ trong cơ sở joint" (7.9) có tín hiệu âm trên synth** (9.2.6). Chỉ làm nếu dữ liệu thật nói khác.

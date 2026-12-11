@@ -315,3 +315,68 @@ Chi tiết ở `experience_faults/experiences_agent_workflow.md`, `experiences_c
 
 ### 10.5 Trạng thái smoke vòng 3 trong repo
 - `r3smoke.json` có 160/200 job. 40 job thiếu ứng với 8 phiên đang chạy lúc chuyển giao: V01–V05 và V11–V20 (cả t2i và dbp), Y01–Y05 dbp, Z01–Z05 dbp. Sau khi orchestrator collect, chạy lại `aggregate_dirs.py --fams VWXYZ` để có đủ 200. Tóm tắt số theo họ: `HANDOFF_RESEARCH.md` §4.4.
+
+---
+
+## 11. Bổ sung audit lần 3: rút từ transcript phiên coordinator và smoke cục bộ vòng 3
+
+Nguồn: `[TR hh:mm]` = bản ghi hội thoại phiên coordinator (giờ UTC, 10–11/12/2026; đã lọc bỏ token và email). `[R3L]` = `research_plan/results_data/r3_local_smoke/`.
+
+### 11.1 Trạng thái code họ W khác với §6 mục 2
+
+- Commit `d4e7dca` ghi "W memory-equality fixes pending". Nhưng `dirs_w.py` ở commit đó **đã có** các bản sửa theo review:
+  - joint+ dùng code `T − 4` bit, nên `bits_total = T` (dòng ~251, `code_bits=float(T - 4)`);
+  - có nhánh `"joint (kappa on Q_val)"` (dòng ~745, ~818);
+  - AVQ có `avq_T` chọn trên val (dòng ~796–801);
+  - có nhánh W17 `"centre only (W, bits, clip of the default joint)"` (dòng ~711);
+  - `rsample` hoán vị trước khi lấy mẫu (dòng ~42).
+- Số chạy bằng bản này nằm ở `[R3L] w_out_*c.json` (deep 50k: joint+ code_bits 92, bits_total 96 ở B=1).
+- Helper W dừng ở bước "Lint is clean. Re-smoking …" do chạm giới hạn 5 giờ [TR 00:22], nên **chưa có review lại**.
+- Vì vậy §6 mục 2 nên đọc là: **review lại bản sửa và smoke lại**, không phải viết lại từ đầu. Vẫn phải kiểm các mục LOW/NIT (hàng oracle W02, docstring W13, bits_total ở các hàng ghi chú W19).
+- `[R3L] w_out_msm50k.json` và `w_out_deep50k.json` (không có hậu tố `c`) là code trước sửa: joint+ có +4 bit.
+
+### 11.2 `[R3L]` cần commit
+
+- Thư mục `research_plan/results_data/r3_local_smoke/` đang untracked lúc audit lần 3. HANDOFF_RESEARCH §9 trích nó.
+- Commit bằng `git add research_plan/results_data/r3_local_smoke/`, sau khi đã `grep -rn KGAT_`.
+
+### 11.3 Chi phí đã đo (dùng khi lập plan; nguồn [TR])
+
+| Việc | Thời gian | RAM đỉnh | Nguồn |
+|---|---|---|---|
+| Smoke thật: core t2i / core dbp 200k / BTQ t2i 200k / R_hom | 8.9 / 5.4 / 15.3 / 6.7 phút | 5.65 / 8.4 / 2.4 / 2.9 GB | [TR 15:42] |
+| w1r core dbp (1 job, 4 luồng) | ~36 phút (ước lượng trước đó 153 phút) | 15.4 GB | [TR 16:26] |
+| Smoke vòng 1 (t2i 50k, mỗi hướng) | 0.3–17 phút (B03 17, H02 11) | 0.5–1.8 GB | [TR 18:31] |
+| Smoke vòng 2 (50k, chậm nhất) | M07 dbp 23.4; L07 dbp 20.0; K07 dbp 18.7; P07 dbp 15.8; M01 msm 9.8 phút | ≤ 6.86 GB | [TR 19:59] |
+| Mã hoá HotpotQA (bge-small) | ~2.6 giờ mỗi shard 200k | n/a | §9.4 |
+
+**Công thức ước lượng đã dùng:**
+- Vòng 1: t2i_full = 0.5 + 20 × (smoke_wall − 0.3) phút; dbp = 1.5 × t2i; RAM t2i 6 GB, dbp 10 GB [TR 18:31].
+- Vòng 2: `kaggle_ops.plan` cho 287 phiên, makespan ước 297 phút, tổng ước 29 888 phút-phiên [TR 21:23]. Thực tế, vòng 2 đang chạy lúc 20:25 và đã đủ 300/300 job khi helper tổng hợp báo cáo lúc 23:58, tức khoảng 3,5 giờ hoặc ít hơn [TR 20:25, 23:58].
+
+**Ước lượng RAM của review W** (số học, chưa đo):
+- joint_plus giữ 5–6 bản n×d float32: ~11 GB ở dbp 300k×1536, ~9 GB ở msm;
+- W20 là hướng nặng nhất, ~2–3 giờ ở msm/t2i;
+- OPQ bị bỏ khi nb > 384, AVQ khi nb > 64, nên dbp B ≥ 3 không có so sánh với PQ [TR 23:56].
+
+**Ước lượng của review X:** RAM đỉnh ở dbp ~6 GB cho mã, cộng ~2.5 GB cho bước top-k tạm thời; X01 dbp ~1.7 giờ một luồng [TR 23:02].
+
+### 11.4 Lỗi vận hành bổ sung (chưa có ở §7 và §10)
+
+- **Monitor bỏ sót lỗi.** Bộ lọc `rc=[1-9]` không khớp dòng báo lỗi thật. Bộ lọc dùng sau đó:
+
+  ```
+  tail -n 0 -F $SP/w1/orch.log | grep -E --line-buffered "rc != 0|FAILED|ORCH_EXIT|Traceback|OOM|collect failed|error" | grep -v --line-buffered "Maximum batch\|429 Client Error"
+  ```
+
+  Mỗi Monitor hết hạn sau 30 phút; phải re-arm [TR 21:23].
+- **`git grep KGAT_` thoát mã 1 khi không tìm thấy gì.** Nếu nối bằng `&&` với `git commit`, commit sẽ bị bỏ qua. Coordinator từng tưởng commit bị mất, nhưng thực ra commit vẫn có trên nhánh [TR 01:20]. Dùng `! git grep -q KGAT_ && git commit …`.
+- **Tải output thiếu file do rate limit.** `cpu_manifest.json` bị thiếu khi tải `w1r-021` giữa lúc bị giới hạn tốc độ. Orchestrator tự tải lại. Lỗi này khớp với mục "tải output có thể thiếu file mà không báo" ở §10 [TR 16:27].
+- **Container khởi động lại 2 lần, và orchestrator chết theo** (không phải lỗi code). Chạy lại bằng lệnh `setsid nohup …` ở §2; orchestrator tiếp tục từ state, không đẩy trùng [TR 01:16].
+- **Kernel cũ không truy cập được.** Hai kernel `qvs-msm-enc-corpus-0` và `qvs-e2-dbp-b1` của nhatlong1103 trả "Permission kernels.get denied" khi chưa có token của nhatlong1103. Shard 0 msm đã được mã hoá lại thành `huyenco/qvs-msm-enc-corpus-0b` [TR 15:13].
+- **Test hỏng sẵn.** `experiments/vector_search/tests/test_core.py` không import được `qvs`. Lỗi này có từ trước và không liên quan. Test cần chạy là `sa_runs/tests/test_sa.py` (8 test) và `kaggle_ops/tests/test_sched.py` [TR 21:23].
+- **Kiểm GT MSMARCO.** Đã đối chiếu brute force, đúng 100/100 trên các query 0, 17 và 9999 [TR 18:31].
+
+### 11.5 Bảo mật
+
+Người dùng đã dán token Kaggle và HF trực tiếp vào chat (nhiều lần, kể cả các acc thêm sau). Coordinator đã khuyên **đổi các token này khi xong việc** [TR 16:01, 17:10]. Phiên mới nên nhắc lại khuyến nghị này khi xin token.

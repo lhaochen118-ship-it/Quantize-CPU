@@ -21,3 +21,7 @@ _Nguồn: HMM-Develop nhánh `hmm-core-localization` (27/11–08/12/2026); mã `
 |---|---|---|
 | A74 | Orchestrator chạy mà **không export `SP`** → `kag.sh` fail mọi lệnh; parser coi mọi output không chứa "error" là push thành công → 68 phiên ghi "pushed" nhưng không tồn tại, mất ~50 phút | Orchestrator từ chối chạy khi thiếu `SP`; push chỉ được tính khi CLI in đúng dòng `successfully pushed` (kèm `version N`) |
 | R7 | Timeout 120 s cắt upload/tải lớn | `KAG_TIMEOUT` ≥ 1800 s cho lệnh dài |
+
+## Phiên kẹt QUEUED nhiều giờ trên tài khoản sắp nhả (2026-12-11)
+- Lỗi: hai tài khoản seeksnap, vhonghoavin có 10 phiên ở trạng thái QUEUED ~4 giờ; lệnh chờ nhả tài khoản chỉ đợi "hết phiên chạy" nên chờ mãi tới khi hết thời gian.
+- Cách tránh: khi chờ nhả tài khoản, kiểm tra trạng thái thật trên Kaggle; phiên QUEUED > 30 phút thì đưa job về `planned` (quy trình G3) để đẩy sang tài khoản khác, rồi nhả tài khoản ngay.

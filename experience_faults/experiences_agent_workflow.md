@@ -54,3 +54,7 @@ _Nguồn: HMM-Develop nhánh `hmm-2nd-idea` + `hmm-navigation-5` (28/10–11/11/
   - 4 lỗi code chưa ghi, trong đó 2 lỗi là tái phạm.
 
   Nguyên tắc: kiểm tra phải liệt kê **mọi nguồn** rồi đối chiếu từng mục, chạy `kaggle_ops/audit_knowledge.py` (xem TONG_HOP G4). Không trả lời "đã đủ" khi script còn in MISSING.
+- **Smoke cục bộ song song bị ghi đè và tranh CPU (11/12/2026, review vòng 3):**
+  - `directions.py` ghi `dir_<D>_<dataset>_s<seed>.json` mà tên không chứa tham số synth, nên hai smoke synth chạy song song đè file của nhau. Cách tránh: mỗi run dùng một `JOB_OUT` riêng.
+  - 6 job song song với BLAS mặc định đẩy load lên 26 trên máy 4 lõi. Cách tránh: đặt `OMP/OPENBLAS/MKL_NUM_THREADS=1` cho smoke cục bộ chạy song song.
+  - `pkill -f sa_runs.directions` của một reviewer có thể giết smoke của reviewer khác. Cách tránh: chỉ kill theo PID của mình.

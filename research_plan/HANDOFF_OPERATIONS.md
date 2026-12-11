@@ -435,3 +435,10 @@ Người dùng đã dán token Kaggle và HF trực tiếp vào chat (nhiều l�
   - Sửa quan trọng (aa8b0c6, đã kiểm): iso trước đây không tính 32 bit chuẩn (norm) cho mỗi item, và chỉ được dùng κ=1. **Mọi số V iso/joint cũ không so sánh được với wave mới.** Kết quả smoke V01 t2i trong positive findings là code trước khi sửa; chờ số mới.
   - Hàng iso trùng rabitq ở V06 là đúng theo thiết kế: ở B=1, mã dấu với hệ số unbiased chính là RaBitQ.
 - Đã chèn **wave full V**: 100 job, note `d3v`, script `scripts/ins_v.py`.
+- **Họ W review lại xong: READY.**
+  - Kiểm chứng sửa HIGH: joint+ giờ cùng `bits_total` với các arm khác (W19 B=1: 196+4 = 200 bit).
+  - Kiểm chứng các sửa nhỏ: W02 đã gắn nhãn oracle, lấy mẫu ngẫu nhiên, W09/W10 có assert, W17 giữ scale bằng nhau.
+  - Sửa mới: thêm cột `verdict` và `r10_ratio_a_over_b`, assert không NaN trong `contrast_rows`.
+  - Smoke: d=200 và d=96 chạy được 20/20.
+  - Lưu ý: dbp ở B cao vượt trần số sub-space của OPQ/AVQ, nên B đó không có hàng so sánh baseline. W20 chạy chậm.
+- Đã chèn **wave full W**: 100 job, note `d3w`, script `scripts/ins_w.py`. **Vòng 3 đã vào hàng đợi đủ cả 5 họ.**

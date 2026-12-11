@@ -263,7 +263,12 @@ def contrast_rows(C, B, pairs, rng):
     for nm, a, b in pairs:
         assert abs(a[2] - b[2]) < 1e-9, (nm, a[2], b[2])
         md, lo, hi = paired_ci(a[1], b[1], rng)
-        C.row(B=B, contrast=nm, bits_total_a=a[2], bits_total_b=b[2], mean_delta=md, ci_lo=lo, ci_hi=hi, significant=bool(lo > 0 or hi < 0))
+        assert np.isfinite([md, lo, hi, a[0]["r10"], b[0]["r10"]]).all(), (nm, md, lo, hi)   # review 3: no silent NaN
+        # review 3: explicit sign verdict + ratio of test r10 (a / b), so tables need no re-derivation
+        verdict = "a>b" if lo > 0 else ("a<b" if hi < 0 else "tie")
+        C.row(B=B, contrast=nm, bits_total_a=a[2], bits_total_b=b[2], r10_a=a[0]["r10"], r10_b=b[0]["r10"],
+              r10_ratio_a_over_b=float(a[0]["r10"] / max(b[0]["r10"], 1e-12)), mean_delta=md, ci_lo=lo, ci_hi=hi,
+              significant=bool(lo > 0 or hi < 0), verdict=verdict)
 
 
 # ---------------------------------------------------------------- W01-W20

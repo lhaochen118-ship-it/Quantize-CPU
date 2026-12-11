@@ -41,7 +41,7 @@ SYNTH_ONLY = {"G04", "G05", "G06"}          # build their own synthetic problems
 TINY = "synth:d=32,n=20000,mtest=500"
 
 
-ROUNDS = {1: "ABCDEFGHIJ", 2: "KLMNPQRSTU", 3: "VWXYZ"}
+ROUNDS = {1: set("ABCDEFGHIJ"), 2: set("KLMNPQRSTU"), 3: set("VWXYZ"), 4: {"AA", "AB", "AC", "AD", "AE"}}   # sets: "AB" must not match round 1
 
 
 def direction_ids(rnd=1):

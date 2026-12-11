@@ -111,7 +111,11 @@ def directions_wave3(est=None, datasets=R3_DATA):
 
 
 if __name__ == "__main__":
-    for j in {"w1": wave1, "d1smoke": directions_smoke, "d1": directions_wave, "d2smoke": directions_smoke2,
-              "d2": directions_wave2,
-              "d3smoke": directions_smoke3, "d3": directions_wave3}[sys.argv[1]]():
+    import argparse
+    W = {"w1": wave1, "d1smoke": directions_smoke, "d1": directions_wave, "d2smoke": directions_smoke2,
+         "d2": directions_wave2, "d3smoke": directions_smoke3}
+    ap = argparse.ArgumentParser(description="Print the job list of one wave as JSON lines. Round-3 full waves "
+                                 "(directions_wave3(est, datasets)) need cost estimates: call them from Python.")
+    ap.add_argument("wave", choices=sorted(W))
+    for j in W[ap.parse_args().wave]():
         print(json.dumps(j))

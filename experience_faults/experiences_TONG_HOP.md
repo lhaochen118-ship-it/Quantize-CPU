@@ -260,3 +260,17 @@ Trước mỗi wave, mỗi lần viết hoặc review code hướng mới, và m
 
 **G3. Watchdog và sửa state bằng tay có thể đụng nhau.** Nếu watchdog đang chạy, nó sẽ khởi động lại orchestrator giữa lúc đang sửa state.
 - Nguyên tắc: `pkill -f kaggle_ops/watchdog.sh` trước, rồi dừng orchestrator, sửa state, rồi khởi động lại cả hai.
+
+**G4. Kiểm tra đầy đủ bằng trí nhớ luôn sót; phải đối chiếu máy móc theo nguồn.** Người dùng hỏi "còn sót không" 4 lần, và lần nào cũng lòi ra mục mới. Nguyên nhân: tôi rà những gì mình nhớ, không rà những gì thực sự tồn tại.
+- Nguyên tắc: liệt kê nguồn rồi đối chiếu từng mục với repo. Các nguồn gồm:
+  - (1) mọi thư mục và file trong scratchpad;
+  - (2) mọi tài liệu ngoài đã tải (arXiv id);
+  - (3) mọi kết quả đã collect so với mọi chỗ ghi MISSING/chưa về/đang chạy trong tài liệu;
+  - (4) mọi dòng lỗi trong transcript so với experience_faults;
+  - (5) mọi tin nhắn người dùng so với các quy tắc;
+  - (6) mọi câu "chưa/đang/sẽ" trong handoff so với trạng thái thật (câu cũ thành sai).
+
+  Công cụ: `python3 kaggle_ops/audit_knowledge.py --sp $SP --transcript <jsonl>` làm (1)–(4). Phải chạy đến khi không còn MISSING rồi mới trả lời. Nếu còn mục chưa xử lý được, liệt kê rõ.
+
+**G5. Ghi quy tắc nhưng không áp dụng ngược cho code có sẵn thì sẽ tái phạm.** Ví dụ Q26 (argparse) và Q27 (đoán schema, tái phạm ngay trong lần kiểm tra).
+- Nguyên tắc: khi ghi một quy tắc, grep ngay mọi chỗ đang vi phạm và sửa luôn.

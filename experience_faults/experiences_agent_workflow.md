@@ -47,3 +47,10 @@ _Nguồn: HMM-Develop nhánh `hmm-2nd-idea` + `hmm-navigation-5` (28/10–11/11/
 - **Helper bị dừng ở giới hạn 5 giờ của API (11/12/2026, 00:22 UTC):** helper W dừng ở bước "Re-smoking", bản sửa theo review đã có trong `dirs_w.py` nhưng commit `d4e7dca` lại ghi "fixes pending". Kiểm `git diff` và nội dung file, không tin commit message (D4, F2).
 - **Helper gửi lại cùng một báo cáo (10/12/2026, 22:44, họ X):** chỉ xác nhận đã xử lý, không làm lại (F2).
 - **Stop hook "uncommitted changes / untracked files" lặp lại hơn 10 lần trong phiên (15:27–01:19):** commit theo từng mốc nhỏ; `research_plan/results_data/r3_local_smoke/` vẫn untracked lúc audit lần 3 (F3, D2).
+- **Kiểm tra "còn sót gì không" dựa vào trí nhớ (11/12/2026, lần thứ 4 người dùng hỏi):** mỗi lần kiểm tra lại lòi ra thứ mới, và người dùng mất niềm tin. Lần 4 làm đối chiếu máy móc thì tìm thêm được:
+  - 21 bài arXiv đã khảo sát nhưng chưa ghi, trong đó có prior art trực tiếp 2110.08919;
+  - B03, H05 dbp và J09 t2i đã về nhưng `RESULTS_R1` vẫn ghi MISSING;
+  - kết quả local (X sau sửa, cost counts, W review checks, smoke vòng 1–2) chưa lưu;
+  - 4 lỗi code chưa ghi, trong đó 2 lỗi là tái phạm.
+
+  Nguyên tắc: kiểm tra phải liệt kê **mọi nguồn** rồi đối chiếu từng mục, chạy `kaggle_ops/audit_knowledge.py` (xem TONG_HOP G4). Không trả lời "đã đủ" khi script còn in MISSING.

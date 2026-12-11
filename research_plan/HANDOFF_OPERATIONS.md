@@ -13,11 +13,11 @@ Mọi đường dẫn trong file này là tương đối với gốc repo, trừ
 | Hạng mục | Trạng thái |
 |---|---|
 | Wave 1 (core_sweep / btq / rhom: kiểm định giả thuyết lõi) | Xong. Tổng hợp ở `research_plan/results_data/wave1_aggregate.json` |
-| Vòng 1: 100 hướng A–J × {t2i, dbp 300k} | 159/160 job xong. Còn **B02 dbp** đang chạy (sid 303, acc quynhle07). Báo cáo: `research_plan/RESULTS_R1.md` |
+| Vòng 1: 100 hướng A–J × {t2i, dbp 300k} | **Xong 160/160** (B02 dbp về 11/12). Báo cáo: `research_plan/RESULTS_R1.md`. Mọi mục MISSING đã có addendum (B03, H05 dbp, J09 t2i được viết bổ sung 11/12) |
 | Vòng 2: 100 hướng K–U × {t2i, dbp 300k, msm} | **Xong 300/300.** Báo cáo: `research_plan/RESULTS_R2.md` (có mục giải quyết điểm đáng ngờ) |
 | Vòng 3: 100 hướng V–Z (code) | Đủ 5 file `experiments/vector_search/sa_runs/dirs_{v,w,x,y,z}.py`. X đã review và sửa. W đã review, **chưa sửa xong**. V, Y, Z **chưa review**, smoke cục bộ chưa hoàn tất |
-| Vòng 3: smoke Kaggle (t2i, dbp, 50k item; 200 job / 40 phiên, note `d3smoke`, sid 756–795) | 32/40 phiên xong, tất cả rc=0. 8 phiên đang chạy. Tổng hợp tạm: `research_plan/results_data/r3smoke.{json,md}` |
-| Vòng 3: wave đầy đủ (t2i, dbp, msm, deep, hpq) | **Chưa chèn.** Builder đã có: `make_jobs.py d3` |
+| Vòng 3: smoke Kaggle (t2i, dbp, 50k item; 200 job / 40 phiên, note `d3smoke`, sid 756–795) | 35/40 phiên collected (11/12 ~03:20), 5 đang chạy, chưa có rc≠0. Tổng hợp tạm (175 job): `research_plan/results_data/r3smoke.{json,md}` |
+| Vòng 3: wave đầy đủ (t2i, dbp, msm, deep, hpq) | Họ **X đã chèn** (100 job, note `d3x`, sid 796–895; lúc 03:20 có 48 running, 30 pushed, 22 planned). V/W/Y/Z chờ review rồi chèn (§12). Builder: `directions_wave3(est, datasets)` gọi từ Python (script `ins_x.py`) |
 | Vòng 4 | Chưa thiết kế. Ưu tiên ở `HANDOFF_RESEARCH.md` §7 |
 | Dataset mới | `nhatlong1103/deep1m-ip-gt` và `nhatlong1103/hotpotqa-bge-1m`: cả hai PUBLIC, đã đăng ký trong `data.py` (`deep`, `hpq`) |
 
@@ -143,7 +143,7 @@ Yêu cầu thường trực của người dùng (giữ nguyên):
 - `research_plan/results_data/r3smoke.json`, `r3smoke.md`: smoke vòng 3 trên Kaggle đến lúc chuyển giao (160 job). V/W/Y/Z ở đây chạy bằng code **trước** khi review hoặc sửa.
 - `research_plan/results_data/wave1_aggregate.json`: wave 1.
 - Output thô (1,7 GB) chỉ nằm ở `$SP/w1/k/cpu` của phiên cũ. Có thể tải lại từ kernel Kaggle (`kaggle kernels output <acc>/qsa-cpu-w1r-<sid>`) khi cần file `.npz` theo từng query.
-- Smoke cục bộ của các helper vòng 3 (`$SP/r3smoke_{v,w,x,y,z}/`) không được chuyển; chạy lại nếu cần.
+- Smoke cục bộ của các helper vòng 3 đã chuyển vào `research_plan/results_data/r3_local_smoke/`. Gồm cả `x_fix_deep50k/` (X sau khi sửa review), `x_cost_counts/` (đếm chi phí X) và `w_review_checks/`. Smoke cục bộ vòng 1–2 ở `results_data/local_smoke_r1r2/`.
 
 ---
 
@@ -190,7 +190,7 @@ Yêu cầu thường trực của người dùng (giữ nguyên):
    - viết `research_plan/DIRECTIONS_R4.md` (≥100 hướng chọn lọc). Ưu tiên ở `HANDOFF_RESEARCH.md` §7: joint+ so với baseline trung thực ở cùng byte trên 5 dataset; lý thuyết σ∂ được kiểm chứng ngoài mẫu; kernel SIMD + đường recall–QPS với IVF; shrinkage khi query lệch; ước lượng propensity; kênh exact có calibration; nhiều seed;
    - code, smoke, chạy, báo cáo;
    - **sau đó TẠM DỪNG** và báo cáo tổng cho người dùng (theo yêu cầu "4 vòng rồi tạm dừng").
-8. **Còn lại từ vòng 1:** khi B02 dbp xong, bổ sung vào `RESULTS_R1.md`. B03, H05 dbp và J09 t2i đã collected (theo state lúc chuyển giao); kết quả có trong `results_data/r1.json` nhưng chưa được viết vào `RESULTS_R1.md`.
+8. ~~Còn lại từ vòng 1~~: **đã xong 11/12.** B02, B03, H05 dbp và J09 t2i đã có addendum trong `RESULTS_R1.md`. Việc mở: J09 t2i cần một run so khớp cấu hình (xem addendum).
 9. **Tuỳ chọn:** publish thư mục output thô thành dataset Kaggle public, để lưu bền và không phụ thuộc scratchpad.
 
 ---
@@ -392,3 +392,14 @@ Người dùng đã dán token Kaggle và HF trực tiếp vào chat (nhiều l�
 - Smoke vòng 3: 175 job đã về (`results_data/r3smoke.*`). Kết quả mới đáng chú ý là V01 t2i, ở `positive_findings/findings_research.md`.
 - Bản chụp state trong `kaggle_ops/state/handoff_w1r/` đã làm mới, có cả các phiên `d3x`.
 - **Khi khung chat mới tiếp quản:** dừng watchdog VÀ orchestrator ở phiên cũ trước (nếu phiên cũ còn sống), rồi mới chạy ở phiên mới. Chỉ được một orchestrator trên cùng một state.
+
+## 13. Kiểm tra đối chiếu máy móc (11/12/2026 ~03:30 UTC)
+- Công cụ mới: `python3 kaggle_ops/audit_knowledge.py --sp $SP --transcript <jsonl>`. Nó đối chiếu tài liệu đã tải, các mục MISSING, kết quả trong scratchpad và các dòng lỗi trong transcript với repo. **Chạy trước khi trả lời "không còn sót"**.
+- Lần chạy này tìm ra và đã xử lý:
+  - 21 bài arXiv chưa ghi: nay ở `research_plan/LITERATURE_SCAN.md`. **2110.08919 là prior art trực tiếp, phải đọc toàn văn.**
+  - B03, H05 dbp, J09 t2i: addendum `RESULTS_R1.md` và findings.
+  - Kết quả local chưa lưu: `r3_local_smoke/x_fix_deep50k`, `x_cost_counts`, `w_review_checks`, `local_smoke_r1r2/`.
+  - Bảng trạng thái §0 bị cũ: đã sửa.
+  - Lỗi chưa ghi: Q25–Q28, TONG_HOP G4–G5.
+  - CLI dùng `sys.argv` (vi phạm quy tắc argparse): `aggregate_dirs.py`, `aggregate.py`, `make_jobs.py` đã sửa. Còn `experiments/direction_c/launch.py` và các script chạy trong kernel (`kaggle/assemble_*.py`, `build.py`; được gọi tự động, không phải CLI cho người).
+- Sau khi xử lý, lần chạy lại script không còn MISSING nào ở các mục (1)–(3).

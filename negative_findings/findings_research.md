@@ -69,3 +69,11 @@ Chưa có. Ghi hướng đã thử mà không hiệu quả (kèm số) vào đâ
 
 ### Vòng 1, B02 dbp (về muộn, 11/12/2026; dbp 300k, seed 0; nguồn `research_plan/results_data/r1.json`, khoá `B02|dbp_n300000|0`)
 - Chọn κ riêng theo từng mức bit (trên Q_val) so với một κ chung: joint 2 bit 0,9491 so với 0,94765 (+0,0015, nằm trong nhiễu dbp ±0,004); 3 bit 0,9705 so với 0,97195 (−0,0015). pca_qaware tương tự. Kết luận: knob vô dụng trên dbp. Trên t2i, κ* = 1 trong 18/20 trường hợp, xem RESULTS_R1.
+
+### Vòng 1: B03, H05 dbp, J09 t2i (đã về từ lâu nhưng chưa từng được ghi; phát hiện ở lần đối chiếu máy móc 11/12/2026)
+Nguồn: `research_plan/results_data/r1.json`, khoá `B03|t2i|0`, `B03|dbp_n300000|0`, `H05|dbp_n300000|0` và `J09|t2i|0`. Chi tiết trong addendum của `RESULTS_R1.md`.
+- **B03** (κ riêng cho 8 nhóm chiều, 2 bit):
+  - t2i: joint 0,5087 → 0,5084; rand −0,0048.
+  - dbp: joint +0,0037, pca +0,0053, rand −0,0058.
+  - Chênh lệch nằm trong nhiễu và trái dấu nhau. Phần dương trên dbp chỉ bằng lợi ích của một κ chung (J03). Kết luận: knob vô dụng. Như vậy cả ba cách tinh chỉnh κ (B01 lưới mịn, B02 theo mức bit, B03 theo nhóm chiều) đều âm.
+- **H05 dbp** (anisotropic PQ): r10 giảm đều khi η tăng. Ở 2 bit: 0,8982 (η=0) → 0,8505 (η=9); 1 bit tương tự. Kết quả âm trên cả hai dataset, nhưng nghi lỗi cài đặt vì trái với ScaNN. Baseline AVQ chuẩn là `baselines.py` (V01).

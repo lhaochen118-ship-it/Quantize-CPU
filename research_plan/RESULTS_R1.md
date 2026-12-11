@@ -30,8 +30,8 @@ Reference points (no rerank, κ=1):
 ## B. Clipping for recall
 
 - **B01** (fine κ grid for iso at B ≥ 2). κ chosen on val gains at most +0.0026 on test (dbp iso 2b). The other five cases are 0 or negative (down to −0.0046). **NEGATIVE** (both): κ = 1 is right for isotropic codes.
-- **B02** (per-bit-level κ_b): **MISSING**. Only the n50000 smoke run exists for t2i and dbp.
-- **B03** (per-dimension-group κ): **MISSING**. Only the smoke run exists (t2i est. 338 min, dbp 507 min).
+- **B02** (per-bit-level κ_b): **MISSING at snapshot → see addenda**. Only the n50000 smoke run exists for t2i and dbp.
+- **B03** (per-dimension-group κ): **MISSING at snapshot → see addenda**. Only the smoke run exists (t2i est. 338 min, dbp 507 min).
 - **B04** (clip from coordinate quantiles of boundary vs all items). Every quantile clip is ≤ the Gaussian table. dbp joint 3b: 0.9674 (best boundary) vs 0.9700 (table). t2i joint 2b: 0.4896 vs 0.5087. Boundary ≈ all items (Δ ≤ 0.006). **NEGATIVE** (both).
 - **B05** (Lloyd-Max levels). Slightly worse than uniform levels almost everywhere. dbp joint 2b 0.9367 vs 0.9422; t2i pca 2b 0.4064 vs 0.4127. The only exception is t2i rand (+0.002, noise). **NEGATIVE** (both).
 - **B06** (selection-weighted Lloyd). λ ∈ {0, 1, 10} moves r10 by ≤ 0.003 on dbp and ≤ 0.004 on t2i. **NEGATIVE** (λ is a near-dead knob).
@@ -68,27 +68,27 @@ Reference points (no rerank, κ=1):
 
 ## E. Score estimators on the codes
 
-- **E01** (query precision, t2i). 8-bit queries ≈ float (|Δ| ≤ 0.0004). 4-bit queries lose 0.012–0.027. **DIAGNOSTIC / POSITIVE (8-bit is free)**. dbp **MISSING**.
+- **E01** (query precision, t2i). 8-bit queries ≈ float (|Δ| ≤ 0.0004). 4-bit queries lose 0.012–0.027. **DIAGNOSTIC / POSITIVE (8-bit is free)**. dbp **MISSING at snapshot → see addenda**.
 - **E02** (iso + one float per vector). Val-chosen correction: dbp iso 2b 0.8871 → 0.9003 (+0.013), 3b +0.008. t2i iso 2b 0.4223 → 0.4516 (norm, +0.029), 3b 0.6249 → 0.6617 (+0.037); iso_geomean 2b +0.042. At 1 bit it is ≤ 0 on both. The cost is 4 bytes per vector (0.16 bpd on t2i, 0.02 on dbp). **POSITIVE** (both, B ≥ 2).
 - **E03** (per-vector rescale for non-iso codes). t2i: joint 2b 0.5087 → 0.5473 (unbiased, val-chosen, +0.039); joint 1b +0.035; joint 3b +0.007; pca 2b +0.042. dbp: joint +0.001 (noise); pca LS +0.006 (2b) and +0.010 (1b); "unbiased" *hurts* pca (−0.011 at 1b); rand 2b +0.014. **MIXED**: large on t2i, ~0 for joint on dbp.
 - **E04** (candidates for a recall guarantee, 2b). At c=2 sd: dbp joint median 14 candidates (recall 0.997) vs rand 27; t2i joint 455 vs rand 1019 (0.999). **DIAGNOSTIC**: joint about halves the candidates needed.
-- **E05** (2× stochastic 1-bit vs deterministic 2-bit, t2i). 0.1883 vs 0.4139 (rand). **NEGATIVE**. dbp **MISSING**.
-- **E06** (two 1-bit codes under different rotations vs one 2-bit code, t2i). 0.2893 vs 0.4139 (rand); iso 0.3120 vs 0.4223. **NEGATIVE**. dbp **MISSING**.
+- **E05** (2× stochastic 1-bit vs deterministic 2-bit, t2i). 0.1883 vs 0.4139 (rand). **NEGATIVE**. dbp **MISSING at snapshot → see addenda**.
+- **E06** (two 1-bit codes under different rotations vs one 2-bit code, t2i). 0.2893 vs 0.4139 (rand); iso 0.3120 vs 0.4223. **NEGATIVE**. dbp **MISSING at snapshot → see addenda**.
 - **E07** (centring). The data mean is best or tied. t2i zero-centring −0.014 (2b); boundary mean ±0.001. dbp: all within 0.004. **NEGATIVE** (boundary-mean centring adds nothing).
-- **E08** (median threshold at 1 bit, t2i). rand: no change. pca: conditional-mean levels give +0.021 to +0.023 (0.1517 vs 0.1283), but the zero threshold is ≥ the median threshold, and pca 1b stays below rand 1b (0.1791). **NEGATIVE** (median threshold). dbp **MISSING**.
+- **E08** (median threshold at 1 bit, t2i). rand: no change. pca: conditional-mean levels give +0.021 to +0.023 (0.1517 vs 0.1283), but the zero threshold is ≥ the median threshold, and pca 1b stays below rand 1b (0.1791). **NEGATIVE** (median threshold). dbp **MISSING at snapshot → see addenda**.
 - **E09** (learned per-dimension gains, ridge). Ridge 1e-3 is chosen on val in all 2b cases. dbp: joint 0.9513 vs 0.9422 (+0.009); pca +0.009; rand ±0. t2i: joint 0.5213 vs 0.5087 (+0.013); pca +0.016; rand +0.0055. **POSITIVE** (both). Caveats: the best ridge sits at the grid edge, and ridge=10 collapses (t2i 0.07); see Suspicious #10.
-- **E10** (norm-decile score correction, t2i). joint +0.0075 (val +0.0044), rand +0.008, iso 0. **weak POSITIVE / within noise**. dbp **MISSING**.
+- **E10** (norm-decile score correction, t2i). joint +0.0075 (val +0.0044), rand +0.008, iso 0. **weak POSITIVE / within noise**. dbp **MISSING at snapshot → see addenda**.
 
 ## F. Rerank and budget curves
 
 - **F01** (rerank depth). dbp is saturated: every method reaches ≥ 0.996 at L=20 (2b) and 1.0 at L=50. t2i: joint 2b reaches 0.9525 at L=100 vs rand 0.8690 and iso 0.8782, and joint at L=50 (0.8803) ≈ rand at L=100 (0.8690), about 2× fewer candidates. **POSITIVE on t2i; dbp DIAGNOSTIC (rerank removes all differences)**.
 - **F02** (adaptive per-query depth at the same mean L). It loses at L=20 (t2i −0.016 to −0.024; dbp −0.003) and gains slightly at L=100 on t2i (rand 2b +0.012, iso 2b +0.010). **NEGATIVE / MIXED by L**.
-- **F03** (1-bit filter + 3-bit refine, t2i). joint L=400: 0.6499 vs single 3b 0.7016 and single 4b 0.8237 at the same 4 bits of memory, although it scans one third of the bytes. **NEGATIVE** at matched memory. dbp **MISSING**.
-- **F04** (residual bit-planes, t2i). joint 1+1: 0.3785 vs 2b 0.5087; pca 0.3038 vs 0.4127. **NEGATIVE**. dbp **MISSING**.
+- **F03** (1-bit filter + 3-bit refine, t2i). joint L=400: 0.6499 vs single 3b 0.7016 and single 4b 0.8237 at the same 4 bits of memory, although it scans one third of the bytes. **NEGATIVE** at matched memory. dbp **MISSING at snapshot → see addenda**.
+- **F04** (residual bit-planes, t2i). joint 1+1: 0.3785 vs 2b 0.5087; pca 0.3038 vs 0.4127. **NEGATIVE**. dbp **MISSING at snapshot → see addenda**.
 - **F05** (κ chosen by r100 vs r10). The choices are identical or differ in rr100 by ≤ 0.0007 (dbp rr100 = 1.0 everywhere). **NEGATIVE / no effect**.
-- **F06** (4-bit rerank instead of float, t2i). joint 2b: 0.8099 vs float 0.9525 (no rerank 0.5087). **NEGATIVE** vs float, though still +0.30 over no rerank. dbp **MISSING**.
+- **F06** (4-bit rerank instead of float, t2i). joint 2b: 0.8099 vs float 0.9525 (no rerank 0.5087). **NEGATIVE** vs float, though still +0.30 over no rerank. dbp **MISSING at snapshot → see addenda**.
 - **F07** (bytes vs r10 Pareto). t2i: joint_qaware is on the frontier at every byte level from 1b/L=10 to 4b. dbp: 1-bit + L=50–100 rerank already reaches 0.9995–1.0 at ~58 MB, so higher B is dominated. **DIAGNOSTIC**. The pareto flags are buggy (Suspicious #2).
-- **F08** (skip rerank when "confident", t2i). Skipping 10% of queries: joint 2b 0.9525 → 0.9135. The skipped queries only reach 0.58 recall, so the confidence signal is poor. **NEGATIVE**. dbp **MISSING**.
+- **F08** (skip rerank when "confident", t2i). Skipping 10% of queries: joint 2b 0.9525 → 0.9135. The skipped queries only reach 0.58 recall, so the confidence signal is poor. **NEGATIVE**. dbp **MISSING at snapshot → see addenda**.
 - **F09** (multi-k under rerank). t2i 2b after rerank of 400: r1 joint 0.9995 vs rand 0.9860; r100 joint 0.9402 vs rand 0.8623. dbp saturated. **POSITIVE (t2i) / DIAGNOSTIC (dbp)**.
 - **F10** (rerank with the leading PCA dimensions only). t2i iso 2b at 50% of dims: 0.3115 vs full 0.8782. dbp: 0.9458 at 50% vs 1.0. **NEGATIVE** (both). On dbp the three methods give near-identical numbers (0.9458 ×3), which is expected once all candidate sets contain the true top-10.
 
@@ -102,21 +102,21 @@ Reference points (no rerank, κ=1):
 - **G06** (BTQ synthetic sweep, 3 seeds). Tiers (1,6,0.2) give 0.94–0.97 vs uniform 0.50–0.72 in every overlap/anisotropy cell. Analytic ≈ empirical: identical to 4 decimals for (1,3,0.5), by construction (Suspicious #8). **POSITIVE (synthetic only)**. It contradicts dbp (D01).
 - **G07** (replication grid). Wave 1 is reproduced. dbp: val picks κ=1.25 for pca/joint (+0.004 / +0.0054 at 2b; joint 1b +0.009). t2i: val picks κ=1.25 for joint 2b, which gives −0.0003 on test; κ>1 helps only at 1 bit (joint +0.017 to +0.020). rand 1-bit rows are identical across κ (expected for sign codes). **DIAGNOSTIC**.
 - **G08** (κ* by k; uses test labels). dbp: κ* = 1.25 for r1, r10 and r100 in most cells. t2i: κ* = 1.0 for B ≥ 2 at every k, and 1.25–1.5 at B=1. **DIAGNOSTIC**: κ* hardly depends on k.
-- **G09** (calibration queries from another file, t2i). 2b: 0.5029 vs learn 0.5009; 1b: 0.1951 vs 0.2018. **DIAGNOSTIC**: no difference. dbp **MISSING** (planned).
+- **G09** (calibration queries from another file, t2i). 2b: 0.5029 vs learn 0.5009; 1b: 0.1951 vs 0.2018. **DIAGNOSTIC**: no difference. dbp **MISSING at snapshot → see addenda** (planned).
 - **G10** (5 rotation seeds). SD of r10 is 0.0007–0.0028 (2b) and up to 0.0042 (t2i pca 1b κ=1.5). **DIAGNOSTIC**.
 
 ## H. Baselines at equal bits
 
-- **H01** (PQ vs scalar SA, t2i). 2b: PQ 0.4468 vs joint 0.5087 (iso 0.4223). 1b: PQ 0.1910 vs joint 0.2032. **POSITIVE for SA (joint)**. dbp **MISSING**.
-- **H02** (OPQ-lite, t2i). 2b: 0.4550 < joint 0.5087. **1b: 0.2255 > joint 0.2032 (+0.022, val +0.029)**, so OPQ beats joint at 1 bit. **MIXED**. dbp **MISSING**.
+- **H01** (PQ vs scalar SA, t2i). 2b: PQ 0.4468 vs joint 0.5087 (iso 0.4223). 1b: PQ 0.1910 vs joint 0.2032. **POSITIVE for SA (joint)**. dbp **MISSING at snapshot → see addenda**.
+- **H02** (OPQ-lite, t2i). 2b: 0.4550 < joint 0.5087. **1b: 0.2255 > joint 0.2032 (+0.022, val +0.029)**, so OPQ beats joint at 1 bit. **MIXED**. dbp **MISSING at snapshot → see addenda**.
 - **H03** (propensity-weighted PQ). t2i 2b +0.010 at floor 0.1 (val +0.0045), 1b +0.004; dbp ±0.001. **NEGATIVE / noise**.
 - **H04** (query-metric PQ). dbp: 1b 0.5663 vs pq_rand 0.8068; 2b 0.7782 vs 0.8992. t2i: −0.01. **NEGATIVE** (strong on dbp).
-- **H05** (ScaNN-like anisotropic PQ, t2i). Monotonically worse as η grows. 2b: 0.4465 (η=0) → 0.4340 → 0.3770 → 0.2756 (η=9). **NEGATIVE**, possibly an implementation issue (Suspicious #13). dbp **MISSING**.
+- **H05** (ScaNN-like anisotropic PQ, t2i). Monotonically worse as η grows. 2b: 0.4465 (η=0) → 0.4340 → 0.3770 → 0.2756 (η=9). **NEGATIVE**, possibly an implementation issue (Suspicious #13). dbp **MISSING at snapshot → see addenda**.
 - **H06** (LVQ). Far below the SA codes. dbp lvq_rot 2b 0.8014 vs iso 0.8871 / joint 0.9422; t2i lvq 2b 0.2823 vs iso 0.4223. **POSITIVE for SA**, though the LVQ implementation looks weak (worse than plain iso at 2b).
 - **H07** (extended-RaBitQ-like). Beats iso with a fixed clip: dbp 2b +0.012, 3b +0.009; t2i 2b +0.023, 3b +0.027. It is ≈ iso + norm rescale (E02: dbp 0.9002, t2i 0.4516) and below joint (and joint + rescale, t2i 0.5473). **DIAGNOSTIC**: the baseline does not beat joint.
 - **H08** (IVF residual coding, exhaustive scoring). t2i: large gain for every method. joint 2b 0.5804 vs 0.5087 (+0.072, val +0.072); iso 2b +0.093; joint 1b +0.103. dbp: joint +0.0015 (2b) / +0.003 (1b), iso 2b 0; rand 1b −0.067 and iso 1b −0.060. **MIXED** (strong on t2i). The cost of a centroid id per vector is not stated.
 - **H09** (IVF nprobe × tiers). t2i: tiers +0.094 to +0.125 r10 at nprobe 8/32/128, but rr100 is lower (0.769 vs 0.833 at nprobe 32). dbp: tiers −0.18 to −0.21 at every nprobe. **MIXED** (same as D01).
-- **H10** (SimHash, t2i). 1b: 0.0463 vs iso 0.1951; 2b: 0.1132. **POSITIVE for SA** (SimHash is a weak baseline). dbp **MISSING**.
+- **H10** (SimHash, t2i). 1b: 0.0463 vs iso 0.1951; 2b: 0.1132. **POSITIVE for SA** (SimHash is a weak baseline). dbp **MISSING at snapshot → see addenda**.
 
 ## I. Stacking and ablation
 
@@ -136,12 +136,12 @@ Reference points (no rerank, κ=1):
 - **J01** (item bootstrap, 5×50%). joint − rand: dbp 0.053–0.057; t2i 0.090–0.099 (stable). pca κ1.25 − κ1: dbp +0.0015 to +0.0044 (all >0); t2i −0.0035 to −0.0099 (all <0). **DIAGNOSTIC**: the dataset-dependent sign of the clip effect is robust.
 - **J02** (per-query routing joint vs iso from features). dbp routes 100% to joint (0.9422 = joint); t2i 0.5085 vs joint 0.5087. Oracle (labels): 0.9529 / 0.5486. **NEGATIVE**.
 - **J03** (κ* stability over 5 rotation seeds). dbp 2b: κ* = 1.25 in 8/10 cases; test gain +0.0026 to +0.0060 (all positive, mean ≈ +0.004). dbp 3b: −0.0008 to +0.0019. t2i: κ* = 1.0 in 18/20 cases; gain 0, or −0.0003 / −0.0044 when κ*≠1. **DIAGNOSTIC**: the dbp clip gain is real but small (~0.004); t2i has none.
-- **J04** (statistical power, t2i). Per-query paired SD is 0.14–0.19. Detecting 0.005 at 80% power needs 6k–11k queries. The CI95 full width at 2000 queries is 0.012–0.017. **DIAGNOSTIC**. dbp **MISSING**.
+- **J04** (statistical power, t2i). Per-query paired SD is 0.14–0.19. Detecting 0.005 at 80% power needs 6k–11k queries. The CI95 full width at 2000 queries is 0.012–0.017. **DIAGNOSTIC**. dbp **MISSING at snapshot → see addenda**.
 - **J05** (cold start: moments from a fraction of items). 10% of items ≈ full: dbp joint 0.9419 vs 0.9422; t2i 0.5064 vs 0.5087. 1% of items: dbp −0.012 (joint) / −0.019 (pca); t2i −0.008. **POSITIVE (robustness)**, both.
 - **J06** (new items in tiers). The analytic tier for new items is the best non-oracle policy: dbp 0.6530 vs oracle 0.6773; t2i 0.5238 vs 0.5482. "new_hi" is worst. **DIAGNOSTIC**.
-- **J07** (tail, t2i). CVaR10: joint 0.2180 vs rand 0.0955 / iso 0.1035 (2b); 3b 0.4465 vs 0.3060. Hard-gap decile: 0.475 vs 0.363. **POSITIVE** (joint improves the tail more than the mean). dbp **MISSING**.
+- **J07** (tail, t2i). CVaR10: joint 0.2180 vs rand 0.0955 / iso 0.1035 (2b); 3b 0.4465 vs 0.3060. Hard-gap decile: 0.475 vs 0.363. **POSITIVE** (joint improves the tail more than the mean). dbp **MISSING at snapshot → see addenda**.
 - **J08** (tiny validation sets; regret is labelled). Mean regret ≤ 0.0023 even with 50 queries; p90 up to 0.017 (t2i rand, 50 queries); ≤ 0.0004 at ≥ 200 queries (except pca dbp ~0.001). **DIAGNOSTIC**: 100–200 val queries suffice to pick κ.
-- **J09** (kp × calibration size, dbp). More calibration queries are monotonically better; kp=30–100 is best at 90k (0.6740 / 0.6766). Every setting is far below uniform 0.887. **DIAGNOSTIC**. t2i **MISSING**.
+- **J09** (kp × calibration size, dbp). More calibration queries are monotonically better; kp=30–100 is best at 90k (0.6740 / 0.6766). Every setting is far below uniform 0.887. **DIAGNOSTIC**. t2i **MISSING at snapshot → see addenda**.
 - **J10** (GT integrity). agree10 = agree100 = 1.0 on both; tie at rank 10 for 0.05% of t2i queries. **DIAGNOSTIC (pass)**.
 
 Extra key outside A–J: **M02|msm** (score shrinkage per tier). At κ=1, 1-bit estimates are shrunk (iso slope 0.88, bias −0.04; rand slope 0.87). joint has slope > 1 that grows with bits (1.07 → 1.18). At κ=2, slopes are ≈ 1.0–1.09. **DIAGNOSTIC**: it is consistent with tier mixing needing per-tier score calibration (see I04).
@@ -225,3 +225,20 @@ No NaN or inf values, and no recall > 1 or < 0 anywhere in the full-data rows (a
   - joint 2 b: 0.9491 per-level vs 0.94765 global; 3 b: 0.9705 vs 0.97195.
   - pca_qaware: 0.9461 vs 0.943 at 2 b; 0.97095 vs 0.972 at 3 b.
   - All differences are within dbp noise (±0.004), so this is a dead knob. Round 1 now has all 160 jobs collected.
+
+
+## Addendum (11/12/2026, audit): B03, H05 dbp, J09 t2i — collected long ago but never written up
+Found by a mechanical cross-check of every "MISSING" marker against `results_data/r1.json`. Every "MISSING" marker in this file is now covered by one of the addenda.
+- **B03** (per-dimension-group κ, 8 groups by variance rank, coordinate search on val), 2 b:
+  - t2i (1M): joint 0.5087 → 0.5084; pca 0.4127 → 0.4153; rand 0.4139 → 0.4091.
+  - dbp (300k): joint 0.9422 → 0.9459 (+0.0037); pca 0.9404 → 0.9457 (+0.0053); rand 0.8860 → 0.8802 (−0.0058).
+  - All within or at the edge of noise (t2i ±0.007, dbp ±0.004), mixed in sign. **NEGATIVE / dead knob**, the same as B01 and B02.
+  - The dbp joint/pca +0.004–0.005 equals the global-κ gain that J03 already found on dbp (κ = 1.25). Per-group κ adds nothing beyond one global κ.
+- **H05 dbp** (anisotropic PQ, uncentred, η sweep): r10 falls monotonically with η, the same as on t2i.
+  - 1 b: 0.8101 (η=0) → 0.8103 → 0.8017 → 0.7872 (η=9).
+  - 2 b: 0.8982 → 0.8971 → 0.8815 → 0.8505.
+  - **NEGATIVE on both datasets.** The contradiction with ScaNN still stands (Suspicious #13): the implementation is still under suspicion. It should not be presented as evidence against anisotropic PQ. The faithful AVQ-PQ baseline (`baselines.py`, V01) is the reference.
+- **J09 t2i** (kp × calibration size): the same pattern as dbp. More calibration queries are better, and kp = 30–100 is best: 90k/kp30 r10 0.5521 vs 10k/kp10 0.4478. frac_zero falls from 0.91 to 0.005 as calibration grows. **DIAGNOSTIC**: empirical propensities need ≥ 90k calibration queries.
+  - On dbp every setting is far below uniform 0.887.
+  - On t2i, J09 does not report a matched baseline, i.e. analytic-propensity tiers in the same `Tiers(levels=(1,3))` / `tier_assign(p, n, (1,3,0.5))` setting. J06 (analytic tier 0.5238, oracle 0.5482) uses a different setting, so the two cannot be compared directly.
+  - **Open question:** the best J09 t2i result (0.5521) is not below the J06 numbers. A matched run (analytic vs empirical p in the same config) is needed before concluding anything.

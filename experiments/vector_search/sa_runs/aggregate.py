@@ -4,7 +4,10 @@ python experiments/vector_search/sa_runs/aggregate.py <root> <out_dir>"""
 import os, sys, glob, json, numpy as np, collections
 from scipy.stats import spearmanr
 
-root, out = sys.argv[1], sys.argv[2]; os.makedirs(out, exist_ok=True)
+import argparse
+_ap = argparse.ArgumentParser(description="Aggregate core_sweep / btq / rhom outputs with bootstrap CIs")
+_ap.add_argument("root"); _ap.add_argument("out"); _a = _ap.parse_args()
+root, out = _a.root, _a.out; os.makedirs(out, exist_ok=True)
 rows = []
 for p in glob.glob(os.path.join(root, "**", "*.json"), recursive=True):
     try:

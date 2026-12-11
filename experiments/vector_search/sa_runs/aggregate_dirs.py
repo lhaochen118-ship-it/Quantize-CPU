@@ -43,8 +43,10 @@ def table(rows):
 
 
 def main():
-    root, out = sys.argv[1], sys.argv[2]
-    fams = sys.argv[sys.argv.index("--fams") + 1] if "--fams" in sys.argv else None
+    import argparse
+    ap = argparse.ArgumentParser(description="Aggregate dir_*.json direction results into markdown (+ json)")
+    ap.add_argument("root"); ap.add_argument("out"); ap.add_argument("--json"); ap.add_argument("--fams")
+    a = ap.parse_args(); root, out, fams = a.root, a.out, a.fams
     res = load(root, fams); titles = {}
     try:
         from experiments.vector_search.sa_runs import directions as dmod
@@ -56,8 +58,8 @@ def main():
     for (did, data, seed), rows in res.items():
         md += [f"## {did} {data} s{seed}: {titles.get(did, '')}", "", table(rows), ""]
     open(out, "w").write("\n".join(md))
-    if "--json" in sys.argv:
-        json.dump({f"{a}|{b}|{c}": r for (a, b, c), r in res.items()}, open(sys.argv[sys.argv.index("--json") + 1], "w"))
+    if a.json:
+        json.dump({f"{d}|{b}|{c}": r for (d, b, c), r in res.items()}, open(a.json, "w"))
     print(f"{len(res)} jobs -> {out}")
 
 

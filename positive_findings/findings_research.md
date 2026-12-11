@@ -72,3 +72,7 @@ Chưa có. Ghi kết quả dương tính (cấu hình quantize giữ chính xác
 - Ở 2 bit/chiều (400 bit/item, codebook tính riêng vào `bits_total`): joint 0,6479 và joint+ 0,6634 (hệ số 8 bit lấy từ ngân sách mã) so với AVQ-PQ 0,6229. Chênh lệch +0,025 và +0,040.
 - Ở 1 bit: joint+ 0,3963 so với AVQ-PQ 0,3825 (+0,014). joint thường 0,3755 thua AVQ 0,007, nằm trong nhiễu.
 - Đây là lần đầu có so sánh cùng bộ nhớ, có tune baseline, trên t2i. Mới là smoke 50k; chờ số full 1M và các dataset khác (V01 dbp chưa về).
+
+### Câu hỏi mở từ vòng 1: J09 t2i (11/12/2026; nguồn `r1.json`, khoá `J09|t2i|0`)
+- Tier dùng propensity thực nghiệm: càng nhiều query hiệu chuẩn càng tốt. Tốt nhất ở 90k query, kp=30: r10 0,5521, so với 0,4478 ở 10k query, kp=10.
+- J09 không có baseline khớp cấu hình (propensity giải tích trong cùng `Tiers(levels=(1,3))`). J06 (giải tích 0,5238, oracle 0,5482) dùng cấu hình khác, nên chưa thể kết luận là dương. Cần một run so sánh khớp cấu hình. Trên dbp, J09 thua xa uniform.

@@ -76,3 +76,10 @@ Chưa có. Ghi kết quả dương tính (cấu hình quantize giữ chính xác
 ### Câu hỏi mở từ vòng 1: J09 t2i (11/12/2026; nguồn `r1.json`, khoá `J09|t2i|0`)
 - Tier dùng propensity thực nghiệm: càng nhiều query hiệu chuẩn càng tốt. Tốt nhất ở 90k query, kp=30: r10 0,5521, so với 0,4478 ở 10k query, kp=10.
 - J09 không có baseline khớp cấu hình (propensity giải tích trong cùng `Tiers(levels=(1,3))`). J06 (giải tích 0,5238, oracle 0,5482) dùng cấu hình khác, nên chưa thể kết luận là dương. Cần một run so sánh khớp cấu hình. Trên dbp, J09 thua xa uniform.
+
+### Vòng 3 đầy đủ (11/12/2026; nguồn `results_data/r3.json`, báo cáo `RESULTS_R3.md`)
+- joint+@eq thắng baseline tốt nhất chọn trên Q_val ở cùng `bits_item` trên 4/5 dataset (V20): t2i 2 bit +.041/+.037 (2 seed), msm 1 bit +.083 [CI .073, .092]. Lặp lại dưới IVF residual (Z01/Z02).
+- joint+@eq thắng RaBitQ 1 bit trên cả 5 dataset (V06, msm .5893 vs .3219); thắng ext-RaBitQ, LVQ/SQ 4 bit, PQ 16 centroid (V07–V10).
+- σ∂ xếp hạng recall qua mọi họ mã (Y01, Spearman ≥ .989 trên 5 dataset); LOFO MAE < .02 trên 5 dataset (Y02). MSE sai thứ tự AVQ vs PQ 10/10 (Y03).
+- Shrinkage chọn trên val cứu log nhỏ (X01/X11): t2i 2 bit, 100 query .462 vs .199.
+- joint mã hoá nhanh hơn AVQ 50–100×, học .03 s vs 58–101 s (Z04).

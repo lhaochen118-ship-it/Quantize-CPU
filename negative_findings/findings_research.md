@@ -77,3 +77,11 @@ Nguồn: `research_plan/results_data/r1.json`, khoá `B03|t2i|0`, `B03|dbp_n3000
   - dbp: joint +0,0037, pca +0,0053, rand −0,0058.
   - Chênh lệch nằm trong nhiễu và trái dấu nhau. Phần dương trên dbp chỉ bằng lợi ích của một κ chung (J03). Kết luận: knob vô dụng. Như vậy cả ba cách tinh chỉnh κ (B01 lưới mịn, B02 theo mức bit, B03 theo nhóm chiều) đều âm.
 - **H05 dbp** (anisotropic PQ): r10 giảm đều khi η tăng. Ở 2 bit: 0,8982 (η=0) → 0,8505 (η=9); 1 bit tương tự. Kết quả âm trên cả hai dataset, nhưng nghi lỗi cài đặt vì trái với ScaNN. Baseline AVQ chuẩn là `baselines.py` (V01).
+
+### Vòng 3 đầy đủ (11/12/2026; nguồn `results_data/r3.json`, báo cáo `RESULTS_R3.md`)
+- Deep thua AVQ ở cùng byte: V20 2 bit −.018/−.012, 3 bit −.022/−.017; Z01 1 bit −.05. Mức anisotropic (V11) thu hẹp phần lớn khoảng cách (+.055/+.058).
+- Luật σ∂ dạng đóng không tham số lệch +.09 đến +.23 (Y02); lỗi do công thức đóng, không do phi Gauss (Y19 mô phỏng Gauss lệch ≤ .047). Độ phủ khoảng dự báo .16–.76 (Y16).
+- Stress và cơ sở cũ thất bại trên t2i, deep (X05, X07); deep 1 bit mất tới .236.
+- joint dễ vỡ khi lượng tử LUT fast-scan (Z08): LUT 8 bit mất tới .036 (dbp 2 bit), 4 bit sụp; rand bền.
+- Trong proxy numpy, quét mã nén chậm hơn GEMV float 2–3× (Z03, Z11); LUT byte không tăng theo luồng (Z15).
+- Cảnh báo: so sánh dbp với AVQ ở vòng 3 không cùng bộ nhớ (2292 vs 1662 bit); lưới T của AVQ ở V20 thiếu 0.1. Sửa trong vòng 4 (AA).

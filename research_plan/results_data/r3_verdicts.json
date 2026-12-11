@@ -1,0 +1,1002 @@
+{
+ "V01": {
+  "verdict": "KEEP",
+  "datasets": {
+   "t2i": "B1 +.009/+.004, B2 +.041/+.037 vs AVQ",
+   "dbp": "+.067 B1 vs AVQ; unequal bits_total (2292 vs 1662), n=100k ntrain 25k",
+   "msm": "B1 +.053/+.065 vs AVQ (n=300k)",
+   "deep": "LOSS B1 −.004, B2 −.018/−.012 vs AVQ",
+   "hpq": "B1 +.083/+.087 vs AVQ (n=300k)"
+  }
+ },
+ "V02": {
+  "verdict": "NEGATIVE",
+  "datasets": {
+   "t2i": "centred AVQ .214 < uncentred .2282",
+   "dbp": ".7614 < .7743",
+   "msm": "B1 .3262 < .4747",
+   "deep": ".2588 < .2691",
+   "hpq": ".4543 < .485"
+  }
+ },
+ "V03": {
+  "verdict": "NEGATIVE",
+  "datasets": {
+   "t2i": ".1872 vs rand .2117",
+   "dbp": ".4854 vs .7811 (n=100k)",
+   "msm": "B1 .3032/.2684 vs .3301/.3458",
+   "deep": ".1326 vs .2591",
+   "hpq": ".2188 vs .4499"
+  }
+ },
+ "V04": {
+  "verdict": "DIAG",
+  "datasets": {
+   "t2i": "joint highest MSE (.4737) lowest score-MSE (.2017)",
+   "dbp": "MISSING",
+   "msm": "OPQ-rand B1 .4577 vs PQ .2728",
+   "deep": "OPQ-PCA lowest MSE but r10 .3639 < PQ .4356",
+   "hpq": "same pattern as deep"
+  }
+ },
+ "V05": {
+  "verdict": "KEEP",
+  "datasets": {
+   "t2i": "fixes collapse, below joint",
+   "dbp": ".5638 -> .812, below joint",
+   "msm": "B2 .7222 < joint@eq .7836",
+   "deep": "lam=1, below joint",
+   "hpq": "lam=1, below joint"
+  }
+ },
+ "V06": {
+  "verdict": "KEEP",
+  "datasets": {
+   "t2i": ".2953 vs RaBitQ .1872",
+   "dbp": ".8802 vs .8094",
+   "msm": ".5893 vs .3219 (factor hurts: .5382<.5553)",
+   "deep": ".3805 vs .2417",
+   "hpq": ".601 vs .4265"
+  }
+ },
+ "V07": {
+  "verdict": "KEEP",
+  "datasets": {
+   "t2i": "wins B2-4",
+   "dbp": "B4 .9843 vs .9676",
+   "msm": "B4 .9195 vs .8618",
+   "deep": "B2 .6251 vs .5356",
+   "hpq": "wins B2-4"
+  }
+ },
+ "V08": {
+  "verdict": "MIXED",
+  "datasets": {
+   "t2i": "4b .8643 vs LVQ .7843; 8b loses",
+   "dbp": "8b .9918 vs .9973",
+   "msm": "8b .9603 vs .9871",
+   "deep": "4b .8808 vs .7892",
+   "hpq": "4b wins, 8b loses; B8 joint capped 1600 vs 1664 bits"
+  }
+ },
+ "V09": {
+  "verdict": "MIXED",
+  "datasets": {
+   "t2i": "4b wins; 8b .9738 vs .9723",
+   "dbp": "8b .9965 vs .9918",
+   "msm": "4b .9082 vs .8389",
+   "deep": "8b .9704 vs .9608",
+   "hpq": "8b .9869 vs .9803"
+  }
+ },
+ "V10": {
+  "verdict": "KEEP",
+  "datasets": {
+   "t2i": "beats AVQ-16",
+   "dbp": "beats; bits 1788 vs 1538.6 unequal",
+   "msm": "beats",
+   "deep": "B2 tie .5517 vs .5518",
+   "hpq": "beats"
+  }
+ },
+ "V11": {
+  "verdict": "MIXED",
+  "datasets": {
+   "t2i": "+.010/+.028",
+   "dbp": "−.007/−.003 (s0 only)",
+   "msm": "−.048/−.004",
+   "deep": "+.055/+.058 (closes AVQ gap)",
+   "hpq": "+.014/+.006"
+  }
+ },
+ "V12": {
+  "verdict": "NULL",
+  "datasets": {
+   "t2i": "aniso factor ≈ unbiased; code bits .2781 > float factor .247",
+   "dbp": "≤ +.003",
+   "msm": "LS factor .4498 << .5553",
+   "deep": "code bits .3096 > .2795",
+   "hpq": "tie"
+  }
+ },
+ "V13": {
+  "verdict": "NEGATIVE",
+  "datasets": {
+   "t2i": "joint@eq best",
+   "dbp": "joint@eq best",
+   "msm": "joint@eq best",
+   "deep": "joint@eq best",
+   "hpq": "factor adds ≤ .005 to AVQ"
+  }
+ },
+ "V14": {
+  "verdict": "KEEP",
+  "datasets": {
+   "t2i": "joint on front B1-4",
+   "dbp": "on front (n=300k)",
+   "msm": "rr B3/B4 below B2 (clip floor)",
+   "deep": "AVQ dominates joint at 96 bits",
+   "hpq": "on front"
+  }
+ },
+ "V15": {
+  "verdict": "MIXED",
+  "datasets": {
+   "t2i": "L*.95 B2 79 vs AVQ 140",
+   "dbp": "joint+ smallest (s0)",
+   "msm": ".95: joint+ best; .99: AVQ 73 vs 241",
+   "deep": "AVQ better (.99 B1 joint+ never reaches)",
+   "hpq": "joint+ smallest at .95"
+  }
+ },
+ "V16": {
+  "verdict": "KEEP",
+  "datasets": {
+   "t2i": "8b query ≤ .0014, ranking unchanged",
+   "dbp": "4b loses up to .093 (s0)",
+   "msm": "ranking unchanged",
+   "deep": "ranking unchanged (float: AVQ first)",
+   "hpq": "ranking unchanged"
+  }
+ },
+ "V17": {
+  "verdict": "NULL",
+  "datasets": {
+   "t2i": "AVQ ≤ .01 over 10k-200k",
+   "dbp": "MISSING",
+   "msm": "OPQ B1 under-trained .3325/.4331/.4869",
+   "deep": "AVQ stable",
+   "hpq": "OPQ .4585 -> .5089"
+  }
+ },
+ "V18": {
+  "verdict": "NULL",
+  "datasets": {
+   "t2i": "8-bit best except PQ 6-bit B1",
+   "dbp": "8-bit best",
+   "msm": "8-bit best",
+   "deep": "AVQ 6-bit B2 .5685",
+   "hpq": "8-bit best"
+  }
+ },
+ "V19": {
+  "verdict": "NULL",
+  "datasets": {
+   "t2i": "ITQ ≤ ±.008",
+   "dbp": "≤ ±.008",
+   "msm": "≤ ±.008",
+   "deep": "≤ ±.008",
+   "hpq": "≤ ±.008"
+  }
+ },
+ "V20": {
+  "verdict": "KEEP",
+  "datasets": {
+   "t2i": "B1 +.009 [.001,.018]/+.004 ns; B2 +.041/+.037; B3 +.043",
+   "dbp": "s0 n=100k: B1 +.038 vs OPQ, B2 +.046 vs PQ, B3 +.032",
+   "msm": "s0: +.083/+.048/+.016 vs AVQ (T grid lacks .1)",
+   "deep": "LOSS: B1 −.004/−.005 ns; B2 −.018/−.012; B3 −.022/−.017",
+   "hpq": "s0: +.072 vs OPQ, +.042/+.029 vs AVQ"
+  }
+ },
+ "W01": {
+  "verdict": "DIAG",
+  "datasets": {
+   "t2i": "-",
+   "dbp": "-",
+   "msm": "B4 clip share .7576 sel vs .4441 all; top-5 coords .6887",
+   "deep": "kurtosis max 13.7, clip share .31",
+   "hpq": "-"
+  }
+ },
+ "W02": {
+  "verdict": "MIXED",
+  "datasets": {
+   "t2i": "≤ +.02",
+   "dbp": "≤ +.02",
+   "msm": "kappa* 1.1-1.4; B1 +.034; B4 .9062 vs .9102",
+   "deep": "kappa* 1-1.1",
+   "hpq": "≤ +.02"
+  }
+ },
+ "W03": {
+  "verdict": "MIXED",
+  "datasets": {
+   "t2i": "≈ Gaussian kappa",
+   "dbp": "≈",
+   "msm": "KEEP: B4 .9248 vs .9082, rr .9999 vs .9729",
+   "deep": "≈",
+   "hpq": "≈"
+  }
+ },
+ "W04": {
+  "verdict": "NEGATIVE",
+  "datasets": {
+   "t2i": "−.01 to −.08",
+   "dbp": "negative",
+   "msm": "B1 .4769 vs .5553",
+   "deep": "negative",
+   "hpq": "negative"
+  }
+ },
+ "W05": {
+  "verdict": "MIXED",
+  "datasets": {
+   "t2i": "B4 +.009",
+   "dbp": "≈",
+   "msm": "B4 .9229 vs .9062; B1 −.10",
+   "deep": "≈",
+   "hpq": "≈"
+  }
+ },
+ "W06": {
+  "verdict": "MIXED",
+  "datasets": {
+   "t2i": "±.005",
+   "dbp": "±.005",
+   "msm": "B4 +.019",
+   "deep": "±.005",
+   "hpq": "±.005"
+  }
+ },
+ "W07": {
+  "verdict": "NEGATIVE",
+  "datasets": {
+   "t2i": "code > exact",
+   "dbp": "code > exact",
+   "msm": "exact wins B4 only; B1/B2 exact below joint (suspicious)",
+   "deep": "code > exact",
+   "hpq": "code > exact"
+  }
+ },
+ "W08": {
+  "verdict": "NULL",
+  "datasets": {
+   "t2i": "≤ ±.007",
+   "dbp": "≤ ±.007",
+   "msm": "≤ ±.007",
+   "deep": "≤ ±.007",
+   "hpq": "≤ ±.007"
+  }
+ },
+ "W09": {
+  "verdict": "NULL",
+  "datasets": {
+   "t2i": "≤ ±.007",
+   "dbp": "≤ ±.007",
+   "msm": "≤ ±.007",
+   "deep": "≤ ±.007",
+   "hpq": "≤ ±.007"
+  }
+ },
+ "W10": {
+  "verdict": "NULL",
+  "datasets": {
+   "t2i": "≤ ±.007",
+   "dbp": "≤ ±.007",
+   "msm": "≤ ±.007",
+   "deep": "≤ ±.007",
+   "hpq": "≤ ±.007"
+  }
+ },
+ "W14": {
+  "verdict": "NULL",
+  "datasets": {
+   "t2i": "≤ ±.007",
+   "dbp": "≤ ±.007",
+   "msm": "≤ ±.007",
+   "deep": "≤ ±.007",
+   "hpq": "≤ ±.007"
+  }
+ },
+ "W15": {
+  "verdict": "NULL",
+  "datasets": {
+   "t2i": "≤ ±.007",
+   "dbp": "≤ ±.007",
+   "msm": "≤ ±.007",
+   "deep": "≤ ±.007",
+   "hpq": "≤ ±.007"
+  }
+ },
+ "W11": {
+  "verdict": "KEEP",
+  "datasets": {
+   "t2i": "B1 +.031/+.038, B2 +.013/+.010 (ridge at edge .01)",
+   "dbp": "B1 +.021, B2 +.009",
+   "msm": "0 (val picks none)",
+   "deep": "B1 +.024/+.028 (edge)",
+   "hpq": "B1 +.039 (edge), B2 +.016"
+  }
+ },
+ "W12": {
+  "verdict": "NULL",
+  "datasets": {
+   "t2i": "+.002 to +.009",
+   "dbp": "+.002 to +.009",
+   "msm": "+.002 to +.009",
+   "deep": "+.002 to +.009",
+   "hpq": "+.002 to +.009"
+  }
+ },
+ "W13": {
+  "verdict": "NEGATIVE",
+  "datasets": {
+   "t2i": "−.004 to −.046",
+   "dbp": "negative",
+   "msm": "negative",
+   "deep": "negative",
+   "hpq": "negative"
+  }
+ },
+ "W16": {
+  "verdict": "NEGATIVE",
+  "datasets": {
+   "t2i": "norm .2049 vs raw+32 code bits .2564",
+   "dbp": "norm_cv=0, identical by construction",
+   "msm": "identical by construction",
+   "deep": "identical by construction",
+   "hpq": "identical by construction"
+  }
+ },
+ "W17": {
+  "verdict": "NULL",
+  "datasets": {
+   "t2i": "≈ mean ±.005",
+   "dbp": "≈",
+   "msm": "zero centre B4 .6894 (NEGATIVE)",
+   "deep": "≈",
+   "hpq": "≈"
+  }
+ },
+ "W18": {
+  "verdict": "DIAG",
+  "datasets": {
+   "t2i": "no floor",
+   "dbp": "-",
+   "msm": "kappa1 clip share .32->.95; rr stuck .966-.977; kappa2 rr .9999",
+   "deep": "no floor",
+   "hpq": "B≥6 iso ≥ joint"
+  }
+ },
+ "W19": {
+  "verdict": "KEEP",
+  "datasets": {
+   "t2i": "+.020/+.015 B1, +.022/+.039 B2",
+   "dbp": "+.012 B1, +.004 B2",
+   "msm": "≈0 B1, +.014 B2, +.017 B4; rr B4 .9999 vs .9663",
+   "deep": "+.015 B1, +.066 B2, +.030 B4",
+   "hpq": "+.027 B1, +.009 B2, +.005 B4"
+  }
+ },
+ "W20": {
+  "verdict": "KEEP",
+  "datasets": {
+   "t2i": "a>b all B (B1 +.020/+.009)",
+   "dbp": "a>b all B (AVQ skipped)",
+   "msm": "a>b all B",
+   "deep": "B1 −.051/−.049, B2 −.014/−.004, B4 −.015/−.008; B1.5/B3 wins on padded PQ",
+   "hpq": "a>b; B4 tie on s1"
+  }
+ },
+ "X01": {
+  "verdict": "KEEP",
+  "datasets": {
+   "t2i": "log100 B2 none .199 vs val_safe .462 (full .509)",
+   "dbp": "log100 none collapses .0001; val_safe .857",
+   "msm": "log100 B1 none .185 vs .518",
+   "deep": "log100 B2 .392 vs .463",
+   "hpq": "log100 B2 .292 vs .758; LW too weak everywhere"
+  }
+ },
+ "X02": {
+  "verdict": "MIXED",
+  "datasets": {
+   "t2i": "B1 unseen −.050/−.015/−.002 (random), −.001/−.028/−.035 (far); B2 +.04 to +.06",
+   "dbp": "+.05 to +.08",
+   "msm": "+.11 to +.25",
+   "deep": "B1 −.05 to −.14; B2 random −.008/+.068/+.020 (sign flip)",
+   "hpq": "+.08 to +.13"
+  }
+ },
+ "X03": {
+  "verdict": "MIXED",
+  "datasets": {
+   "t2i": "drift B2 pass 111, B1 001",
+   "dbp": "pass",
+   "msm": "pass",
+   "deep": "B1 fail, B2 pass",
+   "hpq": "pass; Sx target never better than I"
+  }
+ },
+ "X04": {
+  "verdict": "MIXED",
+  "datasets": {
+   "t2i": "B1 fail (.012), B2 pass (proxy split)",
+   "dbp": "pass",
+   "msm": "pass",
+   "deep": "B1 fail (.10), B2 pass",
+   "hpq": "pass"
+  }
+ },
+ "X05": {
+  "verdict": "NEGATIVE",
+  "datasets": {
+   "t2i": "fail B1 .04-.06, B2 .07-.08",
+   "dbp": "pass",
+   "msm": "B2 fail .017-.051",
+   "deep": "fail B1 .05, B2 .018-.031",
+   "hpq": "pass"
+  }
+ },
+ "X06": {
+  "verdict": "MIXED",
+  "datasets": {
+   "t2i": "B1 fail (items .087-.108); B2 101",
+   "dbp": "pass",
+   "msm": "pass",
+   "deep": "B1 fail, B2 pass",
+   "hpq": "pass"
+  }
+ },
+ "X07": {
+  "verdict": "MIXED",
+  "datasets": {
+   "t2i": "fail B1 .085-.109, B2 .025-.063",
+   "dbp": "pass",
+   "msm": "pass",
+   "deep": "fail B1 .195-.236, B2 .117-.142",
+   "hpq": "pass"
+  }
+ },
+ "X08": {
+  "verdict": "KEEP",
+  "datasets": {
+   "t2i": "pass",
+   "dbp": "pass",
+   "msm": "pass",
+   "deep": "B1 fail (.053-.059), B2 pass",
+   "hpq": "pass"
+  }
+ },
+ "X09": {
+  "verdict": "NULL",
+  "datasets": {
+   "t2i": "rank 16-64 ≤ −.012",
+   "dbp": "rank16 within .001",
+   "msm": "full best",
+   "deep": "full best",
+   "hpq": "full best"
+  }
+ },
+ "X10": {
+  "verdict": "MIXED",
+  "datasets": {
+   "t2i": "−.03 to −.10 vs joint",
+   "dbp": "−.005 to +.001",
+   "msm": "−.003 to −.03",
+   "deep": "B2 Sx floor +.000 to +.003",
+   "hpq": "−.006 to −.016"
+  }
+ },
+ "X11": {
+  "verdict": "KEEP",
+  "datasets": {
+   "t2i": "val_safe_I −.006/−.014 vs full; LW −.024",
+   "dbp": "val_safe +.002/−.003",
+   "msm": "val_safe 0/−.007; LW −.037",
+   "deep": "≈0",
+   "hpq": "val_safe +.003/−.004; LW −.027"
+  }
+ },
+ "X12": {
+  "verdict": "DIAG",
+  "datasets": {
+   "t2i": "cos(mq,mx) .886; item-moment joint −.057/−.10",
+   "dbp": "cos .9999; joint≈pca_qaware",
+   "msm": "cos .985; pca_qaware B1 −.25",
+   "deep": "cos .9999; joint≈pca_qaware; joint−iso B1 −.06",
+   "hpq": "-"
+  }
+ },
+ "X13": {
+  "verdict": "MIXED",
+  "datasets": {
+   "t2i": "within-B Spearman .6-1",
+   "dbp": "am_gm 62.9",
+   "msm": "am_gm 6.7",
+   "deep": "am_gm 4.72 but B1 gain negative",
+   "hpq": "am_gm 7.6"
+  }
+ },
+ "X14": {
+  "verdict": "DIAG",
+  "datasets": {
+   "t2i": "B1 gain vs iso +.006 -> −.065 as t->.75",
+   "dbp": "-",
+   "msm": "+.14 to +.20 (B2 t=.5 +.008)",
+   "deep": "-",
+   "hpq": "-"
+  }
+ },
+ "X15": {
+  "verdict": "MIXED",
+  "datasets": {
+   "t2i": "clusters CI<0 vs iso B1 6/4/5, B2 1/0/0",
+   "dbp": "0",
+   "msm": "0",
+   "deep": "B1 12/13/14, B2 3/2/3",
+   "hpq": "0"
+  }
+ },
+ "X16": {
+  "verdict": "NEGATIVE",
+  "datasets": {
+   "t2i": "routed −.22 to −.27 vs iso@2B",
+   "dbp": "−.02 to −.03",
+   "msm": "−.08 to −.11",
+   "deep": "−.16 to −.24",
+   "hpq": "−.12 to −.14; AUROC .56-.80"
+  }
+ },
+ "X17": {
+  "verdict": "NULL",
+  "datasets": {
+   "t2i": "±.004",
+   "dbp": "≤ +.007",
+   "msm": "±.01",
+   "deep": "±.01",
+   "hpq": "≤ +.012"
+  }
+ },
+ "X18": {
+  "verdict": "KEEP",
+  "datasets": {
+   "t2i": "≤.011 to 2-bit; 1-bit B2 −.020",
+   "dbp": "≤ .004",
+   "msm": "≤ .005",
+   "deep": "≤ .007",
+   "hpq": "≤ .005"
+  }
+ },
+ "X19": {
+  "verdict": "DIAG",
+  "datasets": {
+   "t2i": "top16 overlap .84 (1k) -> .99 (45k)",
+   "dbp": "-",
+   "msm": ".82 -> .995",
+   "deep": ".90 -> .998",
+   "hpq": "-"
+  }
+ },
+ "X20": {
+  "verdict": "MIXED",
+  "datasets": {
+   "t2i": "B1 fail 000; B2 argmax 100 / safe 101",
+   "dbp": "pass all",
+   "msm": "pass all",
+   "deep": "B1 fail 000 (loss .09-.13, iso +33% bits); B2 pass",
+   "hpq": "pass all"
+  }
+ },
+ "Y01": {
+  "verdict": "KEEP",
+  "datasets": {
+   "t2i": "rho sigma .9925; MSE .917",
+   "dbp": ".9946; MSE .872",
+   "msm": ".9887; MSE .797 (PQ-like .086)",
+   "deep": ".9975; MSE .852",
+   "hpq": ".9956; MSE .889 (PQ-like .143)"
+  }
+ },
+ "Y02": {
+  "verdict": "KEEP",
+  "datasets": {
+   "t2i": "LOFO MAE .0114; zero-param .233",
+   "dbp": ".0026; .014",
+   "msm": ".0154; .145",
+   "deep": ".0095; .222",
+   "hpq": ".012; .095 (no cross-dataset run)"
+  }
+ },
+ "Y03": {
+  "verdict": "KEEP",
+  "datasets": {
+   "t2i": "sigma sign right; MSE wrong on AVQ-PQ",
+   "dbp": "sign right (B2 AVQ tie)",
+   "msm": "law under-predicts magnitude (B1 joint−PQ +.067 vs +.229)",
+   "deep": "sign right",
+   "hpq": "sign right"
+  }
+ },
+ "Y04": {
+  "verdict": "DIAG",
+  "datasets": {
+   "t2i": "common-mode PQ .85, RaBitQ .065",
+   "dbp": "PQ .96, RaBitQ .03",
+   "msm": "PQ .79, RaBitQ .05",
+   "deep": "PQ .87, RaBitQ .10",
+   "hpq": "PQ .89, RaBitQ .03"
+  }
+ },
+ "Y05": {
+  "verdict": "NEGATIVE",
+  "datasets": {
+   "t2i": "MAE .177 (B34 .041)",
+   "dbp": ".013",
+   "msm": ".128 (B34 .020)",
+   "deep": ".172 (B34 .056)",
+   "hpq": ".081 (B34 .011)"
+  }
+ },
+ "Y06": {
+  "verdict": "DIAG",
+  "datasets": {
+   "t2i": "int greedy .28/.50 b from Shannon at B1/B2",
+   "dbp": ".22/.43",
+   "msm": ".26/.48",
+   "deep": ".25/.46",
+   "hpq": ".25/.47; mixed radix ≈.01 b"
+  }
+ },
+ "Y07": {
+  "verdict": "NEGATIVE",
+  "datasets": {
+   "t2i": "raw MAE .311, LOFO .018",
+   "dbp": ".019/.014",
+   "msm": ".206/.052",
+   "deep": ".280/.034",
+   "hpq": ".134/.030"
+  }
+ },
+ "Y08": {
+  "verdict": "NEGATIVE",
+  "datasets": {
+   "t2i": "L10 MAE .27 -> L200 .065",
+   "dbp": "≤ .013",
+   "msm": ".16 -> .033",
+   "deep": ".27 -> .042",
+   "hpq": ".11 -> .006"
+  }
+ },
+ "Y09": {
+  "verdict": "NULL",
+  "datasets": {
+   "t2i": "mean gain +.0045",
+   "dbp": "−.0035 (min −.021)",
+   "msm": "+.0083",
+   "deep": "+.0034",
+   "hpq": "+.0026"
+  }
+ },
+ "Y10": {
+  "verdict": "MIXED",
+  "datasets": {
+   "t2i": "all selectors regret ≤.02",
+   "dbp": "law_val regret ≤.002",
+   "msm": "law_val ≤.009",
+   "deep": "GT-free regret .036-.071 (picks joint/pca, val picks iso_unbiased)",
+   "hpq": "≤.008"
+  }
+ },
+ "Y11": {
+  "verdict": "KEEP",
+  "datasets": {
+   "t2i": "k1/10/100 MAE .011/.011/.009",
+   "dbp": ".006/.003/.003",
+   "msm": ".018/.021/.029",
+   "deep": ".014/.010/.013",
+   "hpq": ".016/.013/.021"
+  }
+ },
+ "Y12": {
+  "verdict": "MIXED",
+  "datasets": {
+   "t2i": "curve_f0 MAE .017",
+   "dbp": ".005",
+   "msm": ".078",
+   "deep": ".012",
+   "hpq": ".012"
+  }
+ },
+ "Y13": {
+  "verdict": "KEEP",
+  "datasets": {
+   "t2i": "LODO .014; zero-param .343",
+   "dbp": ".028; .188",
+   "msm": ".023; .254",
+   "deep": ".016; .363",
+   "hpq": ".021; .236"
+  }
+ },
+ "Y14": {
+  "verdict": "NEGATIVE",
+  "datasets": {
+   "t2i": "law over-predicts .07-.35",
+   "dbp": "-",
+   "msm": "joint B2 −.005..+.013, B1 +.09..+.16",
+   "deep": "+.07..+.33",
+   "hpq": "-"
+  }
+ },
+ "Y15": {
+  "verdict": "MIXED",
+  "datasets": {
+   "t2i": "LOFO MAE .009, sign .86",
+   "dbp": ".001, 1.0",
+   "msm": ".017 (max .117)",
+   "deep": ".024, .79",
+   "hpq": ".005, .86"
+  }
+ },
+ "Y16": {
+  "verdict": "NEGATIVE",
+  "datasets": {
+   "t2i": "LOFO MAE .014 [.013,.018]; coverage .48",
+   "dbp": ".003; .76",
+   "msm": ".015; .52",
+   "deep": ".018; .16",
+   "hpq": ".013; .40"
+  }
+ },
+ "Y17": {
+  "verdict": "KEEP",
+  "datasets": {
+   "t2i": "float curve MAE .010; additive = zero-param .257",
+   "dbp": ".004",
+   "msm": ".014",
+   "deep": ".007",
+   "hpq": ".011"
+  }
+ },
+ "Y18": {
+  "verdict": "MIXED",
+  "datasets": {
+   "t2i": "sigma_val rho .998; proxy .994",
+   "dbp": ".998; .984",
+   "msm": ".994; proxy .715",
+   "deep": ".997; .984",
+   "hpq": ".997; .993 (no pooled row)"
+  }
+ },
+ "Y19": {
+  "verdict": "DIAG",
+  "datasets": {
+   "t2i": "closed-form err .38, Gaussian sim .015-.033",
+   "dbp": "≤.02",
+   "msm": "closed .14-.40, sim ≤.047",
+   "deep": "closed .21-.39, sim ≤.029",
+   "hpq": "closed .07-.24, sim ≤.039"
+  }
+ },
+ "Y20": {
+  "verdict": "KEEP",
+  "datasets": {
+   "t2i": "LOFO OK except scalar_pca .022; zero-param .233",
+   "dbp": "all OK (.0003-.005)",
+   "msm": "AVQ .038, scalar_rand .021 fail",
+   "deep": "RaBitQ .033 fail",
+   "hpq": "all OK; cross-dataset untested"
+  }
+ },
+ "Z01": {
+  "verdict": "KEEP",
+  "datasets": {
+   "t2i": "joint+ .326 vs AVQ .288 (B1)",
+   "dbp": "joint+ .872 vs PQ .762",
+   "msm": "joint+ .532 vs AVQ .426",
+   "deep": "LOSS: AVQ .403 vs .352 (B1), .677 vs .621 (B2)",
+   "hpq": "joint+ .582 vs PQ .501"
+  }
+ },
+ "Z02": {
+  "verdict": "KEEP",
+  "datasets": {
+   "t2i": "joint+ .369 vs AVQ .308",
+   "dbp": ".873 vs PQ .757",
+   "msm": ".547 vs AVQ .415",
+   "deep": "LOSS: AVQ .431 vs .384, .697 vs .641",
+   "hpq": ".586 vs PQ .515"
+  }
+ },
+ "Z03": {
+  "verdict": "DIAG",
+  "datasets": {
+   "t2i": "bytelut 132 ns vs float GEMV 56 ns; joint 27 B vs rand 25 B",
+   "dbp": "-",
+   "msm": "-",
+   "deep": "70 ns vs 41 ns; 14 B vs 12 B",
+   "hpq": "-"
+  }
+ },
+ "Z04": {
+  "verdict": "KEEP",
+  "datasets": {
+   "t2i": "joint 1.7e5 items/s, train .036 s vs AVQ 2.8e3/s, 58 s",
+   "dbp": "-",
+   "msm": "-",
+   "deep": "-",
+   "hpq": "-"
+  }
+ },
+ "Z05": {
+  "verdict": "MIXED",
+  "datasets": {
+   "t2i": "joint+ .322 vs AVQ .285 (B1)",
+   "dbp": "joint .845 vs OPQ .812; PQ bytes 223 vs joint 250",
+   "msm": "-",
+   "deep": "AVQ .395 vs joint+ .345 (B1), .668 vs .614 (B2)",
+   "hpq": "-"
+  }
+ },
+ "Z06": {
+  "verdict": "MIXED",
+  "datasets": {
+   "t2i": "-",
+   "dbp": "-",
+   "msm": "-",
+   "deep": "B2 joint+ rr .957 vs PQ .911; B1 iso .706 > joint+ .673",
+   "hpq": "-"
+  }
+ },
+ "Z07": {
+  "verdict": "SUSPICIOUS",
+  "datasets": {
+   "t2i": "main comparison skipped (L −30525)",
+   "dbp": "-",
+   "msm": "skipped",
+   "deep": "skipped",
+   "hpq": "skipped"
+  }
+ },
+ "Z08": {
+  "verdict": "NEGATIVE",
+  "datasets": {
+   "t2i": "joint 8b LUT −.009 B2, 6b −.08, 4b collapse; rand robust",
+   "dbp": "8b −.036 B2, 4b .467",
+   "msm": "8b −.024 B2",
+   "deep": "8b −.007; 4b .17",
+   "hpq": "8b −.021; 4b .22"
+  }
+ },
+ "Z09": {
+  "verdict": "KEEP",
+  "datasets": {
+   "t2i": "B2 L*.95 joint+ 100 vs PQ 300",
+   "dbp": "≈ equal",
+   "msm": "joint+ 30 vs PQ 100",
+   "deep": "joint+ 100 vs PQ 200",
+   "hpq": "joint+ 30 vs PQ 50"
+  }
+ },
+ "Z10": {
+  "verdict": "MIXED",
+  "datasets": {
+   "t2i": "joint chosen at all budgets (.924 vs rand .855)",
+   "dbp": "-",
+   "msm": "-",
+   "deep": "rand chosen at 16/32 MB (.965 vs .924)",
+   "hpq": "-"
+  }
+ },
+ "Z11": {
+  "verdict": "NEGATIVE",
+  "datasets": {
+   "t2i": "float GEMM 126 qps vs decode+GEMM 102 at batch 256",
+   "dbp": "-",
+   "msm": "-",
+   "deep": "95 vs 82",
+   "hpq": "-"
+  }
+ },
+ "Z12": {
+  "verdict": "DIAG",
+  "datasets": {
+   "t2i": "basis .03 s at d=200; 3.6 s at d=1536",
+   "dbp": "-",
+   "msm": "-",
+   "deep": "-",
+   "hpq": "-"
+  }
+ },
+ "Z13": {
+  "verdict": "MIXED",
+  "datasets": {
+   "t2i": "PC1-shift new items rr .480 old vs .538 rebuilt; stale IVF .731 vs .824",
+   "dbp": "-",
+   "msm": "small effects",
+   "deep": "random adds: no change",
+   "hpq": "-"
+  }
+ },
+ "Z14": {
+  "verdict": "NULL",
+  "datasets": {
+   "t2i": "stale vs rebuilt ±.005",
+   "dbp": "-",
+   "msm": "±.005",
+   "deep": "±.003",
+   "hpq": "-"
+  }
+ },
+ "Z15": {
+  "verdict": "DIAG",
+  "datasets": {
+   "t2i": "byte-LUT does not scale with threads (171-178 ns)",
+   "dbp": "-",
+   "msm": "-",
+   "deep": "-",
+   "hpq": "-"
+  }
+ },
+ "Z16": {
+  "verdict": "KEEP",
+  "datasets": {
+   "t2i": "4-bit coef +.023 (B1)",
+   "dbp": "-",
+   "msm": "+.002 B1, +.012 B2; float coef worse (.491)",
+   "deep": "+.016/+.021",
+   "hpq": "-"
+  }
+ },
+ "Z17": {
+  "verdict": "MIXED",
+  "datasets": {
+   "t2i": "-",
+   "dbp": "-",
+   "msm": "-",
+   "deep": "8-bit rerank −.025 (B2), 4-bit −.15",
+   "hpq": "-"
+  }
+ },
+ "Z18": {
+  "verdict": "NEGATIVE",
+  "datasets": {
+   "t2i": "joint rr −.028 vs 2-bit at 2.5x memory",
+   "dbp": "-",
+   "msm": "−.014",
+   "deep": "joint −.011; rand +.082 (unequal memory)",
+   "hpq": "-"
+  }
+ },
+ "Z19": {
+  "verdict": "MIXED",
+  "datasets": {
+   "t2i": "IVF joint2 13.6 ms vs float 45 ms; fullscan 255 ms",
+   "dbp": "-",
+   "msm": "IVF 122 ms vs float 79 ms",
+   "deep": "IVF 6.2 ms vs float 28 ms",
+   "hpq": "-"
+  }
+ },
+ "Z20": {
+  "verdict": "KEEP",
+  "datasets": {
+   "t2i": "joint+ +.033 B1, +.087 B2 vs PQ (no AVQ/OPQ in set)",
+   "dbp": "+.061 vs iso B1",
+   "msm": "+.217 vs iso B1; B4 rr −.029",
+   "deep": "B1 −.015 vs iso; B2 +.109 vs PQ (contradicts V20/Z01)",
+   "hpq": "+.087 vs PQ"
+  }
+ }
+}

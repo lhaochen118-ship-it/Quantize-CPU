@@ -9,3 +9,4 @@
 | 11/2026 | Upload dataset ~18 MB/s (4.4 GB ≈ 6 phút với `-r zip -q`) | CLI | nhánh cũ |
 | 11/2026 | Kernel có internet: 16 kết nối HTTP Range tới S3 ≈ 138 MB/s (1 kết nối ≈ 15 MB/s); một phiên 114 GB giảm từ ~2.5 h xuống 20–25 phút | kernel T4/CPU có internet | nhánh cũ |
 | 12/2026 | Kernel PUBLIC: phiên CPU của mọi tài khoản mount trực tiếp output qua `kernel_sources` (không cần tải + đăng lại) | D16 | HMM core |
+| 10/12/2026 | Phiên CPU chạy được với `internet: True` khi cần tải model (mã hoá HotpotQA bằng bge-small, sid 750–754, ~2.6 giờ/shard 200k) dù quy tắc mặc định coi CPU không internet | `build_cpu.py --internet` | HANDOFF_OPERATIONS §9.4, §10.1 |

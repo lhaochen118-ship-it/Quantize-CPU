@@ -14,3 +14,8 @@
 | 12/2026 | Script > ~1 MiB (1 095 372 B) → HTTP 400 | CLI | HMM core A31 |
 | 11/2026 | 32 kết nối song song tới S3 chậm hơn 16 (60 vs 138 MB/s); `curl \| tar` có thể treo vô hạn | kernel có internet | nhánh cũ |
 | 11/2026 | Ghi token vào `~/.bashrc` bị sandbox từ chối | container | nhánh cũ |
+| 10/12/2026 | "Maximum batch CPU session count of 5 reached" xảy ra cả khi wave chưa dùng hết slot: kernel ngoài wave (smoke, `cq-*`, `qlab-*`) chiếm slot của tài khoản; là trạng thái tạm thời | CLI push, 18 tài khoản | `experience_faults/experiences_parallel.md` (W1r); `kaggle_ops/config.json` `_cpu_priority_note` |
+| 10/12/2026 | `datasets create` 1.4 GB thành công nhưng CLI chỉ in thanh tiến trình, không có chữ "success/created" | CLI | `experience_faults/experiences_dataset_api.md` D11 |
+| 10/12/2026 | Username Kaggle có thể khác tên người dùng đưa (`bichthuy93`); push vẫn nhận (kernel tạo dưới username thật) nhưng `kernels status` với tên sai bị "Permission 'kernels.get' was denied" | CLI | `experience_faults/experiences_accounts.md` A93 |
+| 10/12/2026 | Kernel cũ của tài khoản chưa có token trả "Permission kernels.get denied" (không đọc được output dù cùng người dùng) → phải mã hoá lại shard 0 msm | CLI | HANDOFF_OPERATIONS §11.4 [TR 15:13] |
+| 10/12/2026 | Poll 2–5 phút cho ~70 phiên (cộng push + collect) → rate limit 2 lần trong 20 phút; một lần tải output thiếu `cpu_manifest.json` | CLI, w1r | `experience_faults/experiences_parallel.md` (W1r) |

@@ -159,3 +159,90 @@ Trước mỗi wave, mỗi lần viết hoặc review code hướng mới, và m
 **D4. Tuyên bố trong commit message hoặc báo cáo phải khớp với trạng thái thật.**
 - Lỗi đã mắc: commit ghi "fixes pending" trong khi đã sửa; báo cáo tiến độ trích số trước khi sửa lỗi bộ nhớ.
 - Nguyên tắc: kiểm tra trước khi viết.
+
+## E. Lập kế hoạch, tài khoản và nền tảng (lỗi đầu phiên: wave 1, vòng 1; bổ sung audit cuối 11/12/2026)
+
+**E1. Lập plan từ số đo, không từ ước đoán; mọi thay đổi tải API phải tính trước.**
+- Lỗi đã mắc:
+  - W1r: đẩy wave thật khi chưa có số smoke (người dùng bảo "không cần chờ smoke", nhưng ước lượng vẫn phải dựa trên số đo) → job T2I ước 30 phút (thật ~13) ≥ `LONG_MIN` → 170 phiên cho 75 slot, 108 phiên chờ slot trong khi có thể gói 4 job/phiên (`experiences_parallel.md`).
+  - w1r core dbp ước 153 phút, thật ~36 phút (HANDOFF_OPERATIONS §11.3).
+  - Hạ chu kỳ poll xuống 2–5 phút cho ~70 phiên → rate limit 2 lần trong 20 phút.
+- Nguyên tắc:
+  - Không có số đo thì chạy smoke **trong cùng wave** (gói nhiều job/phiên), rồi sửa `est_min`/`mem_gb` của các phiên `planned` và resume.
+  - Job có thể > 2 h thì tách theo trục độc lập (ví dụ BTQ theo ngân sách bit).
+  - Ngân sách API = poll + push + collect ≤ ~20 lệnh/phút; đổi chu kỳ poll là đổi tải API.
+
+**E2. Lỗi tạm thời không được xử lý như lỗi vĩnh viễn (và ngược lại).**
+- Lỗi đã mắc: "Maximum batch CPU session count" (tài khoản bị kernel ngoài wave chiếm slot, ví dụ smoke trên yuan1103) bị đưa vào `avoid` vĩnh viễn → hàng trăm push hỏng liên tiếp → rate limit, slot giải phóng sau đó bị bỏ phí.
+- Nguyên tắc: phân loại mọi thông điệp lỗi của API thành tạm thời (hết slot, 429 → nghỉ có hạn, `full_until`) hoặc vĩnh viễn (quyền, thiếu dữ liệu → tránh). Có test giả lập cho từng loại.
+
+**E3. Dữ liệu cấu hình nạp vào phải được kiểm lại ngay sau khi nạp.**
+- Lỗi đã mắc:
+  - A91: regex trên dòng JSON chưa giải mã → tên tài khoản dính chữ `n` của `\n`.
+  - A93: tên người dùng đưa (`BichThuy`) khác username Kaggle thật (`bichthuy93`) → poll bị từ chối mãi.
+  - A92: tài khoản thêm giữa wave không được dùng vì danh sách lưu trong state lúc khởi tạo.
+- Nguyên tắc: giải mã trước khi regex; sau khi nạp, in **tên + độ dài** (không in token) để soát; kiểm một lệnh thật cho mỗi tài khoản mới; thêm tài khoản giữa wave thì sửa cả `state["accounts"]`.
+
+**E4. "Thành công" phải xác nhận bằng trạng thái thật, không suy từ output của CLI.**
+- Lỗi đã mắc:
+  - D11: `datasets create` 1.4 GB thành công nhưng CLI không in "success" → upload lại sang owner thứ hai → 2 bản trùng.
+  - A74 (nhánh cũ): mọi output không chứa "error" bị coi là push thành công → 68 phiên ma.
+  - D10: hai gate API ở hai đường dẫn khác nhau → "gate dùng chung" không còn dùng chung.
+  - C6: kernel COMPLETE nhưng job rc ≠ 0; tải output thiếu `cpu_manifest.json` khi bị 429.
+- Nguyên tắc: sau mỗi thao tác có tác dụng phụ (push, create, upload), hỏi lại trạng thái (`datasets status`, `kernels status`, đếm file) trước khi thử lại. Tài nguyên dùng chung (gate, lock) phải có **một** đường dẫn duy nhất lấy từ config.
+
+**E5. Tác vụ nền của agent có trần thời gian; tiến trình dài phải tách khỏi phiên agent.**
+- Lỗi/ràng buộc đã gặp: tác vụ nền của agent bị giới hạn ~2 giờ; helper bị dừng ở giới hạn 5 giờ của API (W dừng ở bước re-smoke); container/worker restart 2 lần giết orchestrator.
+- Nguyên tắc: orchestrator chạy bằng `setsid nohup …` (resume từ state); monitor re-arm mỗi 30 phút; xem thêm C3.
+
+**E6. Smoke phải đại diện cho dữ liệu thật về kích thước và cách chạy.**
+- Lỗi đã mắc:
+  - Q12: smoke cục bộ `synth:d=32` (chia hết mọi thứ) rc=0 cả 100 hướng, nhưng Kaggle (T2I d=200) lỗi 2 hướng (PQ cần d chia hết cho 16; top-100 trên tier < 100 item).
+  - Q11: chạy `python -m …directions` nạp module hai lần → registry rỗng.
+  - Q6: test chỉ gọi hàm, không gọi CLI → `--help` hỏng.
+- Nguyên tắc: smoke bằng **đúng lệnh** sẽ chạy trên Kaggle (`python -m …`, CLI thật), với d thật lớn nhất (xem B2) và một d không chia hết.
+
+## F. Điều phối helper (subagent) và người dùng
+
+**F1. Helper dùng chung 4 lõi của container: số đo thời gian của helper bị méo.**
+- Lỗi đã mắc: 5 helper smoke cùng lúc trên 4 lõi (load ~10) → thời gian smoke không dùng được để ước lượng chi phí.
+- Nguyên tắc: helper smoke với `OMP_NUM_THREADS=2`, lần lượt; ước lượng chi phí bằng đếm phép tính × đơn giá (xem `experience_good/experiences_agent_workflow.md`).
+
+**F2. Báo cáo của helper là tuyên bố, không phải sự thật.**
+- Lỗi đã mắc: số "Deep −0,026", "+0,019" chỉ có trong báo cáo helper; báo cáo W trích số trước khi sửa lỗi bộ nhớ; helper gửi lại cùng một báo cáo (X) hai lần.
+- Nguyên tắc: đối chiếu mỗi số với file JSON và commit (D1, D4); báo cáo trùng thì chỉ xác nhận, không xử lý lại; trạng thái mỗi helper ghi vào file chuyển giao (D3).
+
+**F3. Hook "uncommitted changes" lặp lại nhiều lần trong phiên.**
+- Lỗi đã mắc: stop hook báo thay đổi chưa commit/untracked hơn 10 lần (15:27–01:19), trong đó có `r3_local_smoke/` untracked lúc audit.
+- Nguyên tắc: commit theo từng mốc nhỏ (code + bài học + kết quả), `git status --short` trước khi trả lời người dùng (D2).
+
+## Bảng ánh xạ lỗi cụ thể → nguyên tắc (audit cuối 11/12/2026)
+
+| Lỗi cụ thể (file chi tiết) | Nguyên tắc |
+|---|---|
+| Q1, Q3, Q10, Q17 (`experiences_code.md`): sửa file bằng cắt chuỗi / heredoc / sed | B3 |
+| Q2, Q7, Q8: guard chỉ kiểm số lượng, sổ ghi không dùng, đếm slot thiếu | E4 |
+| Q4: assert in cả dict job | B3 (thông điệp ngắn) |
+| Q5: `break` chặn cả pool khác | B1 |
+| Q6, Q11, Q12: CLI chưa chạy thật, `-m` nạp hai lần, smoke d=32 | E6, B2 |
+| Q9: test ghi cứng danh sách tài khoản | E3 |
+| Q13: núm vặn chết (C01) | A7 |
+| Q14, Q15, Q16 | B2 |
+| Q18 | A4 |
+| Q19 | A3 |
+| Q20 | A1 |
+| Q21 | B1 |
+| Q22 | A2 |
+| Q23 | A5 |
+| Q24 | B5 |
+| W1r "Maximum batch" → `avoid` vĩnh viễn (`experiences_parallel.md`) | E2 |
+| W1r plan bằng ước đoán, `LONG_MIN`, 108 phiên chờ | E1, C1 |
+| W1r poll 2–5 phút → rate limit | E1, C6 |
+| A91, A92, A93 (`experiences_accounts.md`) | E3 |
+| D10, D11 (`experiences_dataset_api.md`) | E4 |
+| Monitor regex, `tail -f`, state thiếu `acc` (`experiences_agent_workflow.md`) | C2, C4 |
+| Container restart giết orchestrator; giới hạn 2 h / 5 h | C3, E5 |
+| `git grep KGAT_ && git commit` | C5 |
+| 5 helper smoke trên 4 lõi | F1 |
+| Số chỉ có trong báo cáo helper; commit "fixes pending" sai | D1, D4, F2 |
+| Vòng 2 xong khi code vòng 3 chưa sẵn | C1 |

@@ -381,7 +381,7 @@ def run_pq(C, B, nb=None, kind="rand", centred=True, ntrain=NTRAIN, keep=False, 
     m, I = ev(C, bs, Yh); ac = acct(C, nsub * nb, global_floats=bs.gf + (2 ** nb) * dp)
     meth = method or f"pq{2 ** nb}_{kind}" + ("" if centred else "_uncentred")
     ex = diag_metrics(C, bs, Yh) if diag else {}
-    C.row(method=meth, B=B, nbits=nb, ds=ds, nsub=nsub, ntrain=nt, centred=int(centred), basis=kind, secs=round(secs, 1),
+    C.row(method=meth, B=B, nbits=nb, ds=ds, nsub=nsub, ntrain=nt, centred=int(centred), basis=kind, lam=lam, secs=round(secs, 1),  # review fix: lam was missing from V05 rows
           **kw, **ex, **ac, **m)
     if name: store(C, name, I)
     R = dict(method=meth, B=B, m=m, acct=ac, cfg=dict(nbits=nb, basis=kind, centred=centred, lam=lam), I=I)
@@ -504,17 +504,24 @@ def joint_arm(C, code_bits, B, fac=None, fb=FB, meth="joint_qaware", label=None,
     """Joint (or iso) code with exactly code_bits bits per item (fractional allocation; capped at 8 bits / dim), kappa on
     Q_val, optional per-vector factor (fb = 0: float32, else fb-bit log grid)."""
     code = int(min(round(code_bits), 8 * C.d)); Bc = code / C.d; t = tic()
-    if meth.startswith("iso"):
+    iso = meth.startswith("iso")
+    if iso:
         if not float(Bc).is_integer(): raise ValueError("iso needs integer bits")
-        Bc = int(Bc); ks = (1.0,)
-    else: ks = KS
+        Bc = int(Bc)
+    # review fix (Q20 / A1): iso used kappa = 1 only while the joint arm it is compared with (V08, V09, V12, V14) chose
+    # kappa on Q_val; both now get the same candidate set KS.
+    ks = KS
     R = best_enc(C, lambda k: C.enc(meth, Bc, k), fac, fb, eta, ks)
+    code = int(np.asarray(R["e"].bits).sum())        # review fix: account the bits actually allocated (cap at 8 / dim)
     fbits = 0 if not fac else (fb if fb else 32)
+    # review fix (memory accounting): the isotropic encoder decodes Z * ||y|| -> one stored float32 norm per item that
+    # was not counted. A float32 factor folds into that float (one scalar per item); a quantised factor is stored extra.
+    ibits = (32 + (fb if fac and fb else 0)) if iso else fbits
     gf = C.d * C.d + 2 * C.d + (2 if fac and fb else 0)
-    ac = acct(C, code, item_bits=fbits, global_floats=gf)
+    ac = acct(C, code, item_bits=ibits, global_floats=gf)
     lab = label or (("joint" if meth == "joint_qaware" else meth) + ("" if not fac else f"+{fac}{fbits}"))
     ex = diag_metrics(C, R["e"], R["Yh"]) if diag else {}
-    C.row(method=lab, B=B, code_B=round(Bc, 4), kappa=R["kappa"], factor=fac or "none", factor_bits=fbits,
+    C.row(method=lab, B=B, code_B=round(Bc, 4), kappa=R["kappa"], factor=fac or "none", factor_bits=fbits, norm_bits=32 if iso else 0,
           secs=round(tic() - t, 1), **kw, **ex, **ac, **R["m"])
     if name: store(C, name, R["I"])
     out = dict(method=lab, B=B, m=R["m"], acct=ac, cfg=dict(kappa=R["kappa"], fac=fac, fbits=fbits, code_B=Bc), I=R["I"])
@@ -647,7 +654,10 @@ def v05(C):
 @D("V06", "RaBitQ 1 bit as published (sign of rotated normalised residual + unbiased estimator) vs joint 1 bit, joint + factor, joint at equal bytes")
 def v06(C):
     r = run_rabitq(C, 1)
-    run_rabitq(C, 1, mode="iso")                                     # = iso_identity + unbiased: must match RaBitQ
+    # At B = 1 the fixed-clip grid has 2 levels, i.e. the sign code: this row equals the RaBitQ row BY CONSTRUCTION
+    # (review: the identical rows in the Kaggle smoke are this check passing, not a bug). Labelled so it is not read as
+    # an independent arm.
+    run_rabitq(C, 1, mode="iso", sanity_check="equals_rabitq_by_construction_B1")
     joint_arm(C, C.d, 1)
     joint_arm(C, C.d, 1, fac="unbiased", fb=0)
     joint_arm(C, C.d, 1, fac="unbiased", fb=FB)
@@ -728,10 +738,13 @@ def v11(C):
 def v12(C):
     for meth in ("joint_qaware", "iso_identity"):
         for B in (1, 2):
-            ks = (1.0,) if meth.startswith("iso") else KS
+            # review fix: iso gets the same kappa grid as joint (equal calibration freedom); iso stores its per-item norm
+            # (one float32, counted; a float factor folds into it, so iso+factor is still one float per item).
+            iso = meth.startswith("iso"); ks = KS
             R = best_enc(C, lambda k: C.enc(meth, B, k), ks=ks); e, Yh = R["e"], R["Yh"]
             gf = C.d * C.d + 2 * C.d; st = enc_stats(e, C.X, Yh)
-            C.row(method=meth, B=B, kappa=R["kappa"], factor="none", **acct(C, B * C.d, global_floats=gf), **R["m"])
+            C.row(method=meth, B=B, kappa=R["kappa"], factor="none",
+                  **acct(C, B * C.d, item_floats=1 if iso else 0, global_floats=gf), **R["m"])
             rs, base2 = [], []
             for kind, T in [("ls", None), ("unbiased", None)] + [("aniso", T) for T in TS]:
                 eta = 1.0 if T is None else float(eta_of(T, C.d))
@@ -856,8 +869,11 @@ def v16(C):
             if len(mm) < 2: continue
             a = np.array([tab[(x, "float")]["r10"] for x in mm]); b = np.array([tab[(x, p)]["r10"] for x in mm])
             av = np.array([tab[(x, "float")]["r10_val"] for x in mm]); bv = np.array([tab[(x, p)]["r10_val"] for x in mm])
-            C.row(summary="rank", B=B, qprec=p, methods=",".join(mm), spearman_test=float(spearmanr(a, b)[0]),
-                  spearman_val=float(spearmanr(av, bv)[0]), same_best_test=int(np.argmax(a) == np.argmax(b)),
+            # review fix (A2): spearman of a constant vector is NaN (silent); flag it instead of reporting NaN as a value
+            ok = int(min(np.ptp(a), np.ptp(b), np.ptp(av), np.ptp(bv)) > 0)
+            C.row(summary="rank", B=B, qprec=p, methods=",".join(mm), rank_evaluable=ok,
+                  spearman_test=float(spearmanr(a, b)[0]) if ok else -2.0,
+                  spearman_val=float(spearmanr(av, bv)[0]) if ok else -2.0, same_best_test=int(np.argmax(a) == np.argmax(b)),
                   max_drop=float((a - b).max()))
         C.row(summary="float_order", B=B, order=",".join(np.array(meths)[np.argsort(-f0)]))
 
@@ -885,8 +901,11 @@ def v18(C):
         for nb in (4, 6, 8):
             pq.append(run_pq(C, B, nb=nb, ntrain=nt))
             avq.append(run_avq(C, B, TS2, nb=nb, ntrain=nt)[1])
-        summ(C, B, "pq_rand_nbits", pick(pq)); summ(C, B, "avq_raw_nbits", pick(avq))
-        matched(C, B * C.d, B)
+        bp, ba = pick(pq), pick(avq)
+        summ(C, B, "pq_rand_nbits", bp); summ(C, B, "avq_raw_nbits", ba)
+        # review fix: when d is not a multiple of the sub-space width (t2i d=200, nbits 6) the PQ layout is zero-padded
+        # and uses dp * B > d * B bits; match the joint arms to the bits of the Q_val-chosen layouts, not to B * d.
+        for bits in sorted({B * C.d, bp["acct"]["bits_item"], ba["acct"]["bits_item"]}): matched(C, bits, B)
 
 
 # ============================================================== V19: ITQ inside the joint equal-bit blocks
@@ -957,7 +976,11 @@ def v20(C):
         overall = pick(list(bestf.values()))
         for f, r in list(bestf.items()) + [("overall_val_best", overall)]:
             j = jp[r["acct"]["bits_item"]]; mu_, lo, hi = boot(rt_of(C, j["I"]), rt_of(C, r["I"]), seed=C.seed)
+            # review fix (A1): CI rows carry both sides' memory; equal_bits_item must be 1 for the row to enter a verdict
+            # (bits_total differs by the amortised global floats: rotation / codebooks, reported, not equalised).
             C.row(summary="ci", B=B, family=f, baseline=r["method"], baseline_cfg=str(r["cfg"]), bits_item=r["acct"]["bits_item"],
+                  joint_plus_bits_item=j["acct"]["bits_item"], equal_bits_item=int(j["acct"]["bits_item"] == r["acct"]["bits_item"]),
+                  joint_plus_bits_total=j["acct"]["bits_total"], baseline_bits_total=r["acct"]["bits_total"],
                   joint_plus_r10=j["m"]["r10"], baseline_r10=r["m"]["r10"], diff=mu_, ci_lo=lo, ci_hi=hi,
                   joint_plus_r10_val=j["m"]["r10_val"], baseline_r10_val=r["m"]["r10_val"])
             if r["acct"]["bits_item"] >= jo["acct"]["bits_item"]:

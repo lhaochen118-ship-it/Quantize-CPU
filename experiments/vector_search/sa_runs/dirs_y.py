@@ -102,7 +102,10 @@ def fit_curve(x, y, kind="logit"):
     x, y = np.asarray(x, float), np.asarray(y, float); ok = np.isfinite(x) & np.isfinite(y); x, y = x[ok], y[ok]
     if len(x) < 3 or np.ptp(x) == 0: return None
     if kind == "iso":
-        f = iso_dec(x, y); return lambda z: np.asarray(f(np.asarray(z, float)), float)
+        # review fix: iso_dec is DECREASING; for an increasing predictor (pred0_v, free_v) it gave a flat, wrong fit
+        # (Y02 t2i pred0_v_iso MAE 0.149 vs logit 0.017). Direction from the training points' own Spearman sign.
+        sg = -1.0 if rho(x, y) > 0 else 1.0
+        f = iso_dec(sg * x, y); return lambda z: np.asarray(f(sg * np.asarray(z, float)), float)
     if kind == "lin":
         c = np.polyfit(x, y, 1); return lambda z: np.clip(np.polyval(c, np.asarray(z, float)), 0, 1)
     yc = np.clip(y, 1e-3, 1 - 1e-3); c0 = np.polyfit(x, np.log((1 - yc) / yc), 1)[::-1]
@@ -146,14 +149,15 @@ def build_code(C, fam, meth, B, kap=1.0):
     d = C.d; rng = np.random.default_rng(C.seed)
     if fam in SCALAR:
         e = C.enc(meth, B, kap); Yh = e.encode(C.X)
-        return e, Yh, dict(bits_total=int(np.sum(e.bits)) + (32 if e.isotropic else 0), side_fixed_bits=0)
+        # review fix: side_fixed_bits was 0 for scalar / iso codes but d*d*32 for PQ; record the d x d map + mu + scales
+        return e, Yh, dict(bits_total=int(np.sum(e.bits)) + (32 if e.isotropic else 0), side_fixed_bits=d * d * 32 + 2 * d * 32)
     if meth == "iso_unbiased":                     # RaBitQ-style: one float per item (norm x unbiased factor)
         e = C.enc("iso_identity", B); Yh, _ = corrected(e, C.X, e.encode(C.X), "unbiased")
-        return e, Yh, dict(bits_total=int(B * d) + 32, side_fixed_bits=0)
+        return e, Yh, dict(bits_total=int(B * d) + 32, side_fixed_bits=d * d * 32 + 2 * d * 32)
     if meth == "ext_rabitq":
         L = Lin(random_orthogonal(d, rng), C.mu); Yh = np.empty((C.n, d), F32)
         for s, t in chunks(C.n): Yh[s:t] = ext_rabitq(L.transform(C.X[s:t]), B)[0]
-        return L, Yh, dict(bits_total=int(B * d) + 32, side_fixed_bits=0)
+        return L, Yh, dict(bits_total=int(B * d) + 32, side_fixed_bits=d * d * 32 + d * 32)
     lay = pq_layout(d, B)
     if lay is None: raise ValueError(f"no PQ layout d={d} B={B}")
     nb, ds = lay; nsub = d // ds; idx = sample(C, NTRAIN, C.seed); cb = nsub * 2 ** nb * ds * 32
@@ -198,7 +202,9 @@ def measure(C, e, Yh, L=100, Qm=None, gtfree=True):
     Ev = gather_scores(Qm[:nv], Yh, Iv, off[:nv]) - Vv
     sb_t, beta_t, _ = boundary_sigma(Vex, Et); sb_v, beta_v, _ = boundary_sigma(Vv, Ev)
     Vt64, Vv64 = Vex.astype(np.float64), Vv.astype(np.float64)
-    gap_t = np.maximum(Vt64[:, 9] - Vt64[:, 19], 1e-12); gap_v = np.maximum(Vv64[:, 9] - Vv64[:, 19], 1e-12)
+    # review fix (A2): relative gap floor; duplicate items (s_10 == s_20) gave z ~ 1e10 and blew up the geometric mean lz_v_gm
+    gfl = 1e-6 * max(float(np.median(Vv64[:, 0] - Vv64[:, 99])), 1e-30)
+    gap_t = np.maximum(Vt64[:, 9] - Vt64[:, 19], gfl); gap_v = np.maximum(Vv64[:, 9] - Vv64[:, 19], gfl)
     act_t = recall_rows(I[nv:nv + na], Iex[:, :10], 10) / 10; act_v = recall_rows(I[:nv], Iv[:, :10], 10) / 10
     rt = recall_rows(I[nv:], C.gt, 10) / 10
     pr0_t, pr0_v = formula_recall(Vt64, sb_t), formula_recall(Vv64, sb_v)
@@ -207,7 +213,7 @@ def measure(C, e, Yh, L=100, Qm=None, gtfree=True):
     dc, _, _ = decomp(Et, Vex)
     zt, zv = sb_t / gap_t, sb_v / gap_v
     sc = dict(m, sb_med_t=np.median(sb_t), sb_med_v=np.median(sb_v), beta_med_t=np.median(beta_t), beta_med_v=np.median(beta_v),
-              z_t=np.median(zt), z_v=np.median(zv), lz_v=np.log(max(np.median(zv), 1e-300)), lz_v_gm=np.mean(np.log(np.maximum(zv, 1e-300))),
+              z_t=np.median(zt), z_v=np.median(zv), lz_v=np.log(max(np.median(zv), 1e-300)), lz_v_gm=np.mean(np.log(np.maximum(zv, 1e-3 * np.median(zv) + 1e-300))),
               lsb_v=np.log(max(np.median(sb_v), 1e-300)), pred0_t=pr0_t.mean(), act_t=act_t.mean(), pred0_v=pr0_v.mean(),
               act_v=act_v.mean(), mse_rand=np.mean(Ea.astype(np.float64) ** 2), mse_top10_t=np.mean(Et[:, :10].astype(np.float64) ** 2),
               **{k: float(v) for k, v in dc.items()})
@@ -329,9 +335,17 @@ def y02(C):
     f = fit_curve([p["lz_v"] for p in pts], [p["r10_val"] for p in pts])
     insample = f([p["lz_v"] for p in pts]) - y if f is not None else np.full(len(y), np.nan)
     e0v = np.array([p["pred0_v"] for p in pts]) - y; e0t = np.array([p["pred0_t"] - p["act_t"] for p in pts])
-    best = min(res, key=lambda k: np.nanmean(np.abs(res[k])))
+    # review fix (rule 1): best x-axis / curve was picked by its Q_TEST MAE. Pick it on Q_val (LOFO prediction vs the
+    # held family's r10_val), report its test MAE; the test-picked one stays as an oracle column.
+    yv = np.array([p["r10_val"] for p in pts])
+    vmae = {k: (np.nanmean(np.abs(e + y - yv)) if np.isfinite(e).any() else np.inf) for k, e in res.items()}
+    tmae = {k: (np.nanmean(np.abs(e)) if np.isfinite(e).any() else np.inf) for k, e in res.items()}
+    best = min(res, key=lambda k: vmae[k]); best_o = min(res, key=lambda k: tmae[k])
+    k0 = np.abs(res[("lz_v", "logit")]); k0 = k0[np.isfinite(k0)]
     kw = dict(**summ(insample, "allfam_valfit_"), **summ(e0v, "zero_param_val_"), **summ(e0t, "zero_param_test_oracle_"),
-              best_lofo=f"{best[0]}/{best[1]}", **summ(res[best], "best_lofo_"), keep_lofo=bool(np.nanmean(np.abs(res[("lz_v", "logit")])) < 0.02))
+              best_lofo=f"{best[0]}/{best[1]}", best_lofo_sel="Q_val", **summ(res[best], "best_lofo_"),
+              best_lofo_testpicked_oracle=f"{best_o[0]}/{best_o[1]}", best_lofo_testpicked_oracle_mae=float(tmae[best_o]),
+              keep_lofo=bool(len(k0) > 0 and k0.mean() < 0.02), keep_evaluable=bool(len(k0) >= 3))
     pp = prior_points(C)
     if pp:
         for r in cross_dataset(pp + [dict(p, data=C.data) for p in pts], held=C.data):
@@ -355,7 +369,8 @@ def y03(C):
             if "pq" not in g or other not in g: continue
             a, b = g[other], g["pq"]; dr = a["r10"] - b["r10"]
             kw = {f"d_{k}": a[k] - b[k] for k in ("recon_mse", "mse_rand", "mse_top50", "sb_med_v", "z_v", "r10", "pred0_v", "cm_share", "resid_share", "beta_med_v")}
-            row(C, compare=f"{other}-pq", B=B, **kw, recall_better=bool(dr > 0), mse_says_better=bool(kw["d_mse_rand"] < 0),
+            row(C, compare=f"{other}-pq", B=B, **kw, bits_total=b["bits_total"], equal_bits=bool(a["bits_total"] == b["bits_total"]),  # A1 (review)
+                recall_better=bool(dr > 0), mse_says_better=bool(kw["d_mse_rand"] < 0),
                 recon_says_better=bool(kw["d_recon_mse"] < 0), sb_says_better=bool(kw["d_sb_med_v"] < 0),
                 law_pred_delta=kw["d_pred0_v"], law_delta_err=kw["d_pred0_v"] - dr)
 
@@ -568,7 +583,11 @@ def y09(C):
                 pred = np.stack([formula_recall(V[nv:], c * sg[nv:], 10, L) for L in Ls], 1); ct = cum[nv:]
                 for t in (0.9, 0.95, 0.98, 0.99):
                     Lq = Ls[np.argmax(np.c_[pred >= t, np.ones(len(pred), bool)], 1).clip(max=len(Ls) - 1)]
-                    act = ct[np.arange(len(ct)), Lq - 1] / 10; Lf = int(np.clip(round(Lq.mean()), 10, 400)); fix = ct[:, Lf - 1] / 10
+                    act = ct[np.arange(len(ct)), Lq - 1] / 10; Lf = int(np.clip(round(Lq.mean()), 10, 400))
+                    # review fix: round(mean L) can be up to 0.5 deeper / shallower than the adaptive mean while gains are
+                    # ~1e-3; compare with a fixed depth of EXACTLY the same mean (mix of floor / ceil, linear in recall)
+                    mL = float(np.clip(Lq.mean(), 10, 400)); l0 = int(np.floor(mL)); l1 = min(l0 + 1, 400); wt = mL - l0
+                    fix = ((1 - wt) * ct[:, l0 - 1] + wt * ct[:, l1 - 1]) / 10
                     row(C, method=meth, B=B, sigma=sk, cal=cal, c=c, target=t, mean_L=float(Lq.mean()), fixed_L=Lf, r10_adaptive=act.mean(),
                         r10_fixed_same_mean_L=fix.mean(), gain=act.mean() - fix.mean(), cvar10_adaptive=np.sort(act)[: max(1, len(act) // 10)].mean(),
                         cvar10_fixed=np.sort(fix)[: max(1, len(fix) // 10)].mean())
@@ -747,7 +766,8 @@ def y15(C):
         pr = dict(zero_val=p["pred0_v"] - b["pred0_v"], curve_lofo=p["pred_curve"] - b["pred_curve"], zero_test_oracle=p["pred0_t"] - b["pred0_t"])
         for k, v in pr.items():
             E[k].append(v - g); sgn[k].append(np.sign(v) == np.sign(g))
-        row(C, method=p["method"], B=p["B"], arm=p["arm"], gain_act=g, **{f"gain_pred_{k}": v for k, v in pr.items()})
+        row(C, method=p["method"], B=p["B"], arm=p["arm"], gain_act=g, extra_bits=p["bits_total"] - b["bits_total"],  # unequal memory by design
+            **{f"gain_pred_{k}": v for k, v in pr.items()})
     for k in E:
         row(C, summary=f"gain_{k}", sign_agree=float(np.mean(sgn[k])) if sgn[k] else np.nan, **summ(E[k]))
 
@@ -775,7 +795,9 @@ def y16(C):
 
 
 def qquant(Qm, qb):
-    sc = np.abs(Qm).max(1, keepdims=True) / (2 ** (qb - 1) - 0.5); return (np.round(Qm / sc) * sc).astype(F32), sc[:, 0].astype(np.float64)
+    # review fix: max/(2^(qb-1) - 0.5) rounds the extremes to +-2^(qb-1), i.e. 2^qb + 1 levels (3-bit had 9 levels);
+    # symmetric grid with 2^qb - 1 levels fits in qb bits
+    sc = np.maximum(np.abs(Qm).max(1, keepdims=True), 1e-30) / (2 ** (qb - 1) - 1); return (np.round(Qm / sc) * sc).astype(F32), sc[:, 0].astype(np.float64)
 
 
 @D("Y17", "law with quantised queries (8 / 4 / 3 bit): measured sigma_b, additive analytic sigma^2 = sigma_code^2 + step^2/12 |yhat_j - ybar|^2 (Q_val), and the float-query curve on quantised arms")
@@ -864,10 +886,13 @@ def y20(C):
                  gtfree=np.array([p["free_t"] for p in pts]) - y, gtfree_cov=np.array([p["freecov_t"] for p in pts]) - y,
                  lofo_logit=lofo(pts) - y, lofo_iso=lofo(pts, kind="iso") - y, gtfree_lofo_lin=lofo(pts, xfit="free_v", xpred="free_t", kind="lin") - y)
     if pp:
-        f = fit_curve([p["lz_v"] for p in pp], [p["r10_val"] for p in pp]); preds["prior_datasets_logit"] = f([p["lz_v"] for p in pts]) - y
+        f = fit_curve([p["lz_v"] for p in pp], [p["r10_val"] for p in pp])   # review fix: f is None for < 3 prior points
+        if f is not None: preds["prior_datasets_logit"] = f([p["lz_v"] for p in pts]) - y
     for g in sorted({p["fam"] for p in pts}) + ["ALL"]:
         sel = np.array([g == "ALL" or p["fam"] == g for p in pts]); kw = {}
         for k, e in preds.items():
             kw[f"mae_{k}"] = float(np.nanmean(np.abs(e[sel]))); kw[f"max_{k}"] = float(np.nanmax(np.abs(e[sel])))
-        key = "prior_datasets_logit" if pp else "lofo_logit"
-        row(C, family=g, n_cfg=int(sel.sum()), keep_predictor=key, keep=bool(kw[f"mae_{key}"] < 0.02), n_prior_points=len(pp), **kw)
+        key = "prior_datasets_logit" if "prior_datasets_logit" in preds else "lofo_logit"
+        ev = int(np.isfinite(preds[key][sel]).sum())                          # Q22: no 'keep' without a measurable MAE
+        row(C, family=g, n_cfg=int(sel.sum()), keep_predictor=key, keep=bool(ev > 0 and kw[f"mae_{key}"] < 0.02), keep_evaluable=bool(ev >= 3),
+            n_prior_points=len(pp), **kw)

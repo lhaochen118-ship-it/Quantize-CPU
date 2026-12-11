@@ -20848,7 +20848,7 @@
    "acc": "yuan1103",
    "slug": "qsa-cpu-w1r-756",
    "t_push": 1796946253.0976357,
-   "next_poll": 1796963588.7752795
+   "next_poll": 1796965353.0792663
   },
   {
    "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
@@ -20954,7 +20954,7 @@
    "acc": "yuan1103",
    "slug": "qsa-cpu-w1r-758",
    "t_push": 1796946253.0976357,
-   "next_poll": 1796963588.7752795
+   "next_poll": 1796965353.0792663
   },
   {
    "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
@@ -21006,7 +21006,7 @@
    "acc": "yuan1103",
    "slug": "qsa-cpu-w1r-759",
    "t_push": 1796946253.0976357,
-   "next_poll": 1796963638.4449818
+   "next_poll": 1796965414.5832286
   },
   {
    "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
@@ -21706,7 +21706,7 @@
    "acc": "hieuho669",
    "slug": "qsa-cpu-w1r-772",
    "t_push": 1796946253.0976357,
-   "next_poll": 1796963638.4449818
+   "next_poll": 1796965414.5832286
   },
   {
    "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
@@ -23019,12 +23019,14 @@
    "account": null,
    "acc": "anderson1202",
    "sid": 798,
-   "status": "running",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x",
    "slug": "qsa-cpu-w1r-798",
    "t_push": 1796958063.6031356,
-   "next_poll": 1796963597.400916
+   "next_poll": 1796964230.0042443,
+   "t_done": 1796964045.4712806,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/deep1m-ip-gt",
@@ -23069,12 +23071,14 @@
    "account": null,
    "acc": "anderson1202",
    "sid": 800,
-   "status": "running",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x",
    "slug": "qsa-cpu-w1r-800",
    "t_push": 1796958063.6031356,
-   "next_poll": 1796963597.400916
+   "next_poll": 1796963943.8339047,
+   "t_done": 1796963663.9108276,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
@@ -24289,12 +24293,14 @@
    "account": null,
    "acc": "yuan1103",
    "sid": 847,
-   "status": "running",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x",
    "slug": "qsa-cpu-w1r-847",
    "t_push": 1796958063.6031356,
-   "next_poll": 1796963622.0001762
+   "next_poll": 1796964148.9576223,
+   "t_done": 1796963728.9576223,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/msmarco-e5small-1m",
@@ -25566,7 +25572,7 @@
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-896",
    "t_push": 1796961845.4344954,
-   "next_poll": 1796963644.4832397
+   "next_poll": 1796965369.7260652
   },
   {
    "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
@@ -25590,7 +25596,7 @@
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-897",
    "t_push": 1796961845.4344954,
-   "next_poll": 1796963644.4832397
+   "next_poll": 1796965593.0792663
   },
   {
    "sources": "ds:nhatlong1103/msmarco-e5small-1m",
@@ -25614,7 +25620,7 @@
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-898",
    "t_push": 1796961845.4344954,
-   "next_poll": 1796963644.4832397
+   "next_poll": 1796965654.5832286
   },
   {
    "sources": "ds:nhatlong1103/deep1m-ip-gt",
@@ -25633,12 +25639,14 @@
    "account": null,
    "acc": "huuhien95",
    "sid": 899,
-   "status": "running",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-899",
    "t_push": 1796961845.4344954,
-   "next_poll": 1796963658.7312868
+   "next_poll": 1796965521.2960453,
+   "t_done": 1796965234.5832286,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/hotpotqa-bge-1m",
@@ -25662,7 +25670,7 @@
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-900",
    "t_push": 1796961845.4344954,
-   "next_poll": 1796963683.9596746
+   "next_poll": 1796965717.1994169
   },
   {
    "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
@@ -25681,12 +25689,14 @@
    "account": null,
    "acc": "phuongnehe",
    "sid": 901,
-   "status": "running",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-901",
    "t_push": 1796962780.8832452,
-   "next_poll": 1796963563.1026611
+   "next_poll": 1796964099.2779129,
+   "t_done": 1796963919.2779129,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
@@ -25705,12 +25715,14 @@
    "account": null,
    "acc": "quynhtran35",
    "sid": 902,
-   "status": "running",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-902",
    "t_push": 1796961845.4344954,
-   "next_poll": 1796963614.3283799
+   "next_poll": 1796963963.0768406,
+   "t_done": 1796963728.9576223,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/msmarco-e5small-1m",
@@ -25729,12 +25741,14 @@
    "account": null,
    "acc": "huyenco",
    "sid": 903,
-   "status": "running",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-903",
    "t_push": 1796961845.4344954,
-   "next_poll": 1796963652.851265
+   "next_poll": 1796963971.3246171,
+   "t_done": 1796963791.3246171,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/deep1m-ip-gt",
@@ -25753,12 +25767,14 @@
    "account": null,
    "acc": "dinhthinh",
    "sid": 904,
-   "status": "running",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-904",
    "t_push": 1796962905.7473836,
-   "next_poll": 1796963680.8512723
+   "next_poll": 1796963971.3246171,
+   "t_done": 1796963791.3246171,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/hotpotqa-bge-1m",
@@ -25803,12 +25819,14 @@
    "account": null,
    "acc": "synchan5704",
    "sid": 906,
-   "status": "running",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-906",
    "t_push": 1796961845.4344954,
-   "next_poll": 1796963594.8283799
+   "next_poll": 1796964725.1437926,
+   "t_done": 1796964545.1437926,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
@@ -25832,7 +25850,7 @@
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-907",
    "t_push": 1796961845.4344954,
-   "next_poll": 1796963683.9596746
+   "next_poll": 1796965717.1994169
   },
   {
    "sources": "ds:nhatlong1103/msmarco-e5small-1m",
@@ -25851,12 +25869,14 @@
    "account": null,
    "acc": "nguyenhoa99",
    "sid": 908,
-   "status": "running",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-908",
    "t_push": 1796961845.4344954,
-   "next_poll": 1796963706.1021655
+   "next_poll": 1796964766.6296256,
+   "t_done": 1796964358.3613358,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/deep1m-ip-gt",
@@ -25875,12 +25895,14 @@
    "account": null,
    "acc": "quynhtran35",
    "sid": 909,
-   "status": "running",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-909",
    "t_push": 1796961845.4344954,
-   "next_poll": 1796963643.773074
+   "next_poll": 1796963963.0768406,
+   "t_done": 1796963728.9576223,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/hotpotqa-bge-1m",
@@ -25904,7 +25926,7 @@
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-910",
    "t_push": 1796961845.4344954,
-   "next_poll": 1796963745.8424664
+   "next_poll": 1796965377.6680737
   },
   {
    "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
@@ -25923,12 +25945,14 @@
    "account": null,
    "acc": "nguyenhoa99",
    "sid": 911,
-   "status": "pushed",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-911",
    "t_push": 1796963472.851265,
-   "next_poll": 1796963892.851265
+   "next_poll": 1796964725.1437926,
+   "t_done": 1796964545.1437926,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
@@ -25947,12 +25971,14 @@
    "account": null,
    "acc": "bichthuy93",
    "sid": 912,
-   "status": "running",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-912",
    "t_push": 1796961845.4344954,
-   "next_poll": 1796963552.935248
+   "next_poll": 1796963843.9108276,
+   "t_done": 1796963663.9108276,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/msmarco-e5small-1m",
@@ -25997,12 +26023,14 @@
    "account": null,
    "acc": "phatle1578",
    "sid": 914,
-   "status": "pushed",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-914",
    "t_push": 1796963408.7752795,
-   "next_poll": 1796963828.7752795
+   "next_poll": 1796964414.1272743,
+   "t_done": 1796964234.1272743,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/hotpotqa-bge-1m",
@@ -26047,12 +26075,14 @@
    "account": null,
    "acc": "bichthuy93",
    "sid": 916,
-   "status": "running",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-916",
    "t_push": 1796961845.4344954,
-   "next_poll": 1796963552.935248
+   "next_poll": 1796964663.35398,
+   "t_done": 1796964483.35398,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
@@ -26071,12 +26101,14 @@
    "account": null,
    "acc": "huuhien95",
    "sid": 917,
-   "status": "running",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-917",
    "t_push": 1796961845.4344954,
-   "next_poll": 1796963745.8424664
+   "next_poll": 1796965221.809505,
+   "t_done": 1796964861.2678416,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/msmarco-e5small-1m",
@@ -26100,7 +26132,7 @@
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-918",
    "t_push": 1796961845.4344954,
-   "next_poll": 1796963767.9164257
+   "next_poll": 1796965477.1994169
   },
   {
    "sources": "ds:nhatlong1103/deep1m-ip-gt",
@@ -26119,12 +26151,14 @@
    "account": null,
    "acc": "synchan5704",
    "sid": 919,
-   "status": "running",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-919",
    "t_push": 1796961845.4344954,
-   "next_poll": 1796963657.7959433
+   "next_poll": 1796963990.3520868,
+   "t_done": 1796963791.3246171,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/hotpotqa-bge-1m",
@@ -26143,12 +26177,14 @@
    "account": null,
    "acc": "nguynduylm",
    "sid": 920,
-   "status": "running",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-920",
    "t_push": 1796961845.4344954,
-   "next_poll": 1796963767.9164257
+   "next_poll": 1796965228.3037076,
+   "t_done": 1796965048.3037076,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
@@ -26193,12 +26229,14 @@
    "account": null,
    "acc": "nguynduylm",
    "sid": 922,
-   "status": "running",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-922",
    "t_push": 1796961845.4344954,
-   "next_poll": 1796963767.9164257
+   "next_poll": 1796964252.1735783,
+   "t_done": 1796963854.419939,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/msmarco-e5small-1m",
@@ -26269,12 +26307,14 @@
    "account": null,
    "acc": "bichthuy93",
    "sid": 925,
-   "status": "running",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-925",
    "t_push": 1796961845.4344954,
-   "next_poll": 1796963651.8103535
+   "next_poll": 1796964225.4712806,
+   "t_done": 1796964045.4712806,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
@@ -26293,12 +26333,14 @@
    "account": null,
    "acc": "duylnng",
    "sid": 926,
-   "status": "running",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-926",
    "t_push": 1796963030.219411,
-   "next_poll": 1796963776.781418
+   "next_poll": 1796964288.611254,
+   "t_done": 1796964108.611254,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
@@ -26317,12 +26359,14 @@
    "account": null,
    "acc": "quynhtran35",
    "sid": 927,
-   "status": "running",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-927",
    "t_push": 1796961845.4344954,
-   "next_poll": 1796963722.9400835
+   "next_poll": 1796964009.8520868,
+   "t_done": 1796963791.3246171,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/msmarco-e5small-1m",
@@ -26419,12 +26463,14 @@
    "account": null,
    "acc": "huyenco",
    "sid": 931,
-   "status": "running",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-931",
    "t_push": 1796961845.4344954,
-   "next_poll": 1796963714.1352682
+   "next_poll": 1796964225.4712806,
+   "t_done": 1796964045.4712806,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
@@ -26469,12 +26515,14 @@
    "account": null,
    "acc": "quynhle07",
    "sid": 933,
-   "status": "running",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-933",
    "t_push": 1796961845.4344954,
-   "next_poll": 1796963818.6923602
+   "next_poll": 1796964725.1437926,
+   "t_done": 1796964545.1437926,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/deep1m-ip-gt",
@@ -26493,12 +26541,14 @@
    "account": null,
    "acc": "nhatlong1103",
    "sid": 934,
-   "status": "running",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-934",
    "t_push": 1796961845.4344954,
-   "next_poll": 1796963524.2404735
+   "next_poll": 1796963843.9108276,
+   "t_done": 1796963663.9108276,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/hotpotqa-bge-1m",
@@ -26517,12 +26567,14 @@
    "account": null,
    "acc": "quynhle07",
    "sid": 935,
-   "status": "running",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-935",
    "t_push": 1796961845.4344954,
-   "next_poll": 1796963818.6923602
+   "next_poll": 1796964475.7872567,
+   "t_done": 1796964295.7872567,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
@@ -26541,12 +26593,14 @@
    "account": null,
    "acc": "hieuho669",
    "sid": 936,
-   "status": "pushed",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-936",
    "t_push": 1796963430.6792507,
-   "next_poll": 1796963850.6792507
+   "next_poll": 1796964725.1437926,
+   "t_done": 1796964545.1437926,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
@@ -26565,12 +26619,14 @@
    "account": null,
    "acc": "nhatlong1103",
    "sid": 937,
-   "status": "running",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-937",
    "t_push": 1796961845.4344954,
-   "next_poll": 1796963599.6978824
+   "next_poll": 1796963908.9576223,
+   "t_done": 1796963728.9576223,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/msmarco-e5small-1m",
@@ -26615,12 +26671,14 @@
    "account": null,
    "acc": "yuan1103",
    "sid": 939,
-   "status": "pushed",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-939",
    "t_push": 1796963186.8472745,
-   "next_poll": 1796963606.8472745
+   "next_poll": 1796964225.4712806,
+   "t_done": 1796964045.4712806,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/hotpotqa-bge-1m",
@@ -26639,12 +26697,14 @@
    "account": null,
    "acc": "phatle1578",
    "sid": 940,
-   "status": "running",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-940",
    "t_push": 1796961845.4344954,
-   "next_poll": 1796963571.9356396
+   "next_poll": 1796963843.9108276,
+   "t_done": 1796963663.9108276,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
@@ -26663,12 +26723,14 @@
    "account": null,
    "acc": "nhatlong1103",
    "sid": 941,
-   "status": "pushed",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-941",
    "t_push": 1796963430.6792507,
-   "next_poll": 1796963850.6792507
+   "next_poll": 1796964725.1437926,
+   "t_done": 1796964545.1437926,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
@@ -26739,12 +26801,14 @@
    "account": null,
    "acc": "dinhthinh",
    "sid": 944,
-   "status": "pushed",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-944",
    "t_push": 1796963186.8472745,
-   "next_poll": 1796963606.8472745
+   "next_poll": 1796964225.4712806,
+   "t_done": 1796964045.4712806,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/hotpotqa-bge-1m",
@@ -26794,7 +26858,7 @@
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-946",
    "t_push": 1796961845.4344954,
-   "next_poll": 1796963806.037074
+   "next_poll": 1796965414.5832286
   },
   {
    "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
@@ -26818,7 +26882,7 @@
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-947",
    "t_push": 1796961845.4344954,
-   "next_poll": 1796963939.571267
+   "next_poll": 1796965405.2350624
   },
   {
    "sources": "ds:nhatlong1103/msmarco-e5small-1m",
@@ -26837,12 +26901,14 @@
    "account": null,
    "acc": "huuhien95",
    "sid": 948,
-   "status": "running",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-948",
    "t_push": 1796961845.4344954,
-   "next_poll": 1796963939.571267
+   "next_poll": 1796964965.1437926,
+   "t_done": 1796964545.1437926,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/deep1m-ip-gt",
@@ -26861,12 +26927,14 @@
    "account": null,
    "acc": "synchan5704",
    "sid": 949,
-   "status": "running",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-949",
    "t_push": 1796961845.4344954,
-   "next_poll": 1796963806.037074
+   "next_poll": 1796964351.6446407,
+   "t_done": 1796964171.6446407,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/hotpotqa-bge-1m",
@@ -26890,7 +26958,7 @@
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-950",
    "t_push": 1796961845.4344954,
-   "next_poll": 1796963954.1352682
+   "next_poll": 1796965373.2849207
   },
   {
    "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
@@ -26909,12 +26977,14 @@
    "account": null,
    "acc": "phatle1578",
    "sid": 951,
-   "status": "pushed",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-951",
    "t_push": 1796963450.9472904,
-   "next_poll": 1796963870.9472904
+   "next_poll": 1796964725.1437926,
+   "t_done": 1796964545.1437926,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
@@ -26985,12 +27055,14 @@
    "account": null,
    "acc": "duylnng",
    "sid": 954,
-   "status": "pushed",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-954",
    "t_push": 1796963216.8713548,
-   "next_poll": 1796963636.8713548
+   "next_poll": 1796964225.4712806,
+   "t_done": 1796964045.4712806,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/hotpotqa-bge-1m",
@@ -27035,12 +27107,14 @@
    "account": null,
    "acc": "huyenco",
    "sid": 956,
-   "status": "running",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-956",
    "t_push": 1796962990.2272375,
-   "next_poll": 1796963752.1582606
+   "next_poll": 1796964600.8775682,
+   "t_done": 1796964420.8775682,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
@@ -27059,12 +27133,14 @@
    "account": null,
    "acc": "synchan5704",
    "sid": 957,
-   "status": "running",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-957",
    "t_push": 1796961845.4344954,
-   "next_poll": 1796963797.4600751
+   "next_poll": 1796964099.2779129,
+   "t_done": 1796963919.2779129,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/msmarco-e5small-1m",
@@ -27109,12 +27185,14 @@
    "account": null,
    "acc": "nhatlong1103",
    "sid": 959,
-   "status": "running",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-959",
    "t_push": 1796962968.065496,
-   "next_poll": 1796963747.7281125
+   "next_poll": 1796964034.419939,
+   "t_done": 1796963854.419939,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/hotpotqa-bge-1m",
@@ -27159,12 +27237,14 @@
    "account": null,
    "acc": "mucnokieu",
    "sid": 961,
-   "status": "running",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-961",
    "t_push": 1796961845.4344954,
-   "next_poll": 1796963776.767268
+   "next_poll": 1796964034.419939,
+   "t_done": 1796963854.419939,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
@@ -27183,12 +27263,14 @@
    "account": null,
    "acc": "nguyenhoa99",
    "sid": 962,
-   "status": "running",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-962",
    "t_push": 1796961845.4344954,
-   "next_poll": 1796963991.8765757
+   "next_poll": 1796964917.01505,
+   "t_done": 1796964610.8752348,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/msmarco-e5small-1m",
@@ -27207,12 +27289,14 @@
    "account": null,
    "acc": "quynhle07",
    "sid": 963,
-   "status": "running",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-963",
    "t_push": 1796961845.4344954,
-   "next_poll": 1796963890.0851893
+   "next_poll": 1796964538.3613358,
+   "t_done": 1796964358.3613358,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/deep1m-ip-gt",
@@ -27257,12 +27341,14 @@
    "account": null,
    "acc": "quynhtran35",
    "sid": 965,
-   "status": "running",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-965",
    "t_push": 1796961845.4344954,
-   "next_poll": 1796963890.0851893
+   "next_poll": 1796964790.8752348,
+   "t_done": 1796964610.8752348,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
@@ -27281,12 +27367,14 @@
    "account": null,
    "acc": "phuongnehe",
    "sid": 966,
-   "status": "running",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-966",
    "t_push": 1796961845.4344954,
-   "next_poll": 1796963751.8765757
+   "next_poll": 1796964034.419939,
+   "t_done": 1796963854.419939,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
@@ -27310,7 +27398,7 @@
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-967",
    "t_push": 1796961845.4344954,
-   "next_poll": 1796963999.6354206
+   "next_poll": 1796965468.3037076
   },
   {
    "sources": "ds:nhatlong1103/msmarco-e5small-1m",
@@ -27329,12 +27417,14 @@
    "account": null,
    "acc": "nguynduylm",
    "sid": 968,
-   "status": "running",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-968",
    "t_push": 1796961845.4344954,
-   "next_poll": 1796963968.0851893
+   "next_poll": 1796964853.6608353,
+   "t_done": 1796964673.6608353,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/deep1m-ip-gt",
@@ -27379,12 +27469,14 @@
    "account": null,
    "acc": "nguynduylm",
    "sid": 970,
-   "status": "running",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-970",
    "t_push": 1796961845.4344954,
-   "next_poll": 1796963980.9340749
+   "next_poll": 1796965165.2350624,
+   "t_done": 1796964985.2350624,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
@@ -27403,12 +27495,14 @@
    "account": null,
    "acc": "hieuho669",
    "sid": 971,
-   "status": "pushed",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-971",
    "t_push": 1796963648.9872918,
-   "next_poll": 1796964068.9872918
+   "next_poll": 1796964351.6446407,
+   "t_done": 1796964171.6446407,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
@@ -27427,12 +27521,14 @@
    "account": null,
    "acc": "phuongnehe",
    "sid": 972,
-   "status": "pushed",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-972",
    "t_push": 1796963238.7312868,
-   "next_poll": 1796963658.7312868
+   "next_poll": 1796964288.611254,
+   "t_done": 1796964108.611254,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/msmarco-e5small-1m",
@@ -27451,12 +27547,14 @@
    "account": null,
    "acc": "huyenco",
    "sid": 973,
-   "status": "pushed",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-973",
    "t_push": 1796963496.9312358,
-   "next_poll": 1796963916.9312358
+   "next_poll": 1796964162.9211638,
+   "t_done": 1796963982.9211638,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/deep1m-ip-gt",
@@ -27475,12 +27573,14 @@
    "account": null,
    "acc": "phuongnehe",
    "sid": 974,
-   "status": "pushed",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-974",
    "t_push": 1796963648.9872918,
-   "next_poll": 1796964068.9872918
+   "next_poll": 1796964351.6446407,
+   "t_done": 1796964171.6446407,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/hotpotqa-bge-1m",
@@ -27499,12 +27599,14 @@
    "account": null,
    "acc": "phatle1578",
    "sid": 975,
-   "status": "pushed",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-975",
    "t_push": 1796963496.9312358,
-   "next_poll": 1796963916.9312358
+   "next_poll": 1796964475.7872567,
+   "t_done": 1796964295.7872567,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
@@ -27549,12 +27651,14 @@
    "account": null,
    "acc": "nguynduylm",
    "sid": 977,
-   "status": "running",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-977",
    "t_push": 1796961845.4344954,
-   "next_poll": 1796964016.767268
+   "next_poll": 1796964403.8170643,
+   "t_done": 1796964108.611254,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/msmarco-e5small-1m",
@@ -27573,12 +27677,14 @@
    "account": null,
    "acc": "bichthuy93",
    "sid": 978,
-   "status": "running",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-978",
    "t_push": 1796961845.4344954,
-   "next_poll": 1796963728.037074
+   "next_poll": 1796964288.611254,
+   "t_done": 1796964108.611254,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/deep1m-ip-gt",
@@ -27649,12 +27755,14 @@
    "account": null,
    "acc": "duylnng",
    "sid": 981,
-   "status": "pushed",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-981",
    "t_push": 1796963496.9312358,
-   "next_poll": 1796963916.9312358
+   "next_poll": 1796964475.7872567,
+   "t_done": 1796964295.7872567,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
@@ -27699,12 +27807,14 @@
    "account": null,
    "acc": "duylnng",
    "sid": 983,
-   "status": "pushed",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-983",
    "t_push": 1796963251.350977,
-   "next_poll": 1796963671.350977
+   "next_poll": 1796964288.611254,
+   "t_done": 1796964108.611254,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/deep1m-ip-gt",
@@ -27723,12 +27833,14 @@
    "account": null,
    "acc": "hieuho669",
    "sid": 984,
-   "status": "pushed",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-984",
    "t_push": 1796963519.571267,
-   "next_poll": 1796963939.571267
+   "next_poll": 1796964225.4712806,
+   "t_done": 1796964045.4712806,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/hotpotqa-bge-1m",
@@ -27747,12 +27859,14 @@
    "account": null,
    "acc": "synchan5704",
    "sid": 985,
-   "status": "pushed",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-985",
    "t_push": 1796963362.403265,
-   "next_poll": 1796963782.403265
+   "next_poll": 1796964663.35398,
+   "t_done": 1796964483.35398,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
@@ -27771,12 +27885,14 @@
    "account": null,
    "acc": "bichthuy93",
    "sid": 986,
-   "status": "pushed",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-986",
    "t_push": 1796963548.9793472,
-   "next_poll": 1796963968.9793472
+   "next_poll": 1796964538.3613358,
+   "t_done": 1796964358.3613358,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
@@ -27821,12 +27937,14 @@
    "account": null,
    "acc": "huyenco",
    "sid": 988,
-   "status": "pushed",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-988",
    "t_push": 1796963384.277882,
-   "next_poll": 1796963804.277882
+   "next_poll": 1796964663.35398,
+   "t_done": 1796964483.35398,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/deep1m-ip-gt",
@@ -27845,12 +27963,14 @@
    "account": null,
    "acc": "duylnng",
    "sid": 989,
-   "status": "pushed",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-989",
    "t_push": 1796963613.2993574,
-   "next_poll": 1796964033.2993574
+   "next_poll": 1796964288.611254,
+   "t_done": 1796964108.611254,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/hotpotqa-bge-1m",
@@ -27869,12 +27989,14 @@
    "account": null,
    "acc": "phatle1578",
    "sid": 990,
-   "status": "pushed",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-990",
    "t_push": 1796963408.7752795,
-   "next_poll": 1796963828.7752795
+   "next_poll": 1796964663.35398,
+   "t_done": 1796964483.35398,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
@@ -27924,7 +28046,7 @@
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-992",
    "t_push": 1796961845.4344954,
-   "next_poll": 1796964068.9872918
+   "next_poll": 1796965506.2260652
   },
   {
    "sources": "ds:nhatlong1103/msmarco-e5small-1m",
@@ -27943,12 +28065,14 @@
    "account": null,
    "acc": "quynhle07",
    "sid": 993,
-   "status": "running",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-993",
    "t_push": 1796961845.4344954,
-   "next_poll": 1796964000.5990927
+   "next_poll": 1796965103.1838286,
+   "t_done": 1796964923.1838286,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/deep1m-ip-gt",
@@ -27967,12 +28091,14 @@
    "account": null,
    "acc": "nhatlong1103",
    "sid": 994,
-   "status": "running",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-994",
    "t_push": 1796961845.4344954,
-   "next_poll": 1796963571.9356396
+   "next_poll": 1796963843.9108276,
+   "t_done": 1796963663.9108276,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/hotpotqa-bge-1m",
@@ -27991,12 +28117,14 @@
    "account": null,
    "acc": "quynhle07",
    "sid": 995,
-   "status": "running",
+   "status": "collected",
    "attempts": 0,
    "note": "d3x1",
    "slug": "qsa-cpu-w1r-995",
    "t_push": 1796961845.4344954,
-   "next_poll": 1796963532.0072682
+   "next_poll": 1796965103.1838286,
+   "t_done": 1796964923.1838286,
+   "merged": 1
   },
   {
    "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
@@ -28013,11 +28141,14 @@
    ],
    "est_min": 71.7,
    "account": null,
-   "acc": null,
+   "acc": "nhatlong1103",
    "sid": 996,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-996",
+   "t_push": 1796963760.5394094,
+   "next_poll": 1796965654.5832286
   },
   {
    "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
@@ -28036,12 +28167,12 @@
    "account": null,
    "acc": "loinguyentran",
    "sid": 997,
-   "status": "pushed",
+   "status": "running",
    "attempts": 0,
    "note": "d3x2",
    "slug": "qsa-cpu-w1r-997",
    "t_push": 1796963663.9108276,
-   "next_poll": 1796964083.9108276
+   "next_poll": 1796965530.4899216
   },
   {
    "sources": "ds:nhatlong1103/msmarco-e5small-1m",
@@ -28060,12 +28191,12 @@
    "account": null,
    "acc": "mucnokieu",
    "sid": 998,
-   "status": "pushed",
+   "status": "running",
    "attempts": 0,
    "note": "d3x2",
    "slug": "qsa-cpu-w1r-998",
    "t_push": 1796963663.9108276,
-   "next_poll": 1796964083.9108276
+   "next_poll": 1796965593.0792663
   },
   {
    "sources": "ds:nhatlong1103/deep1m-ip-gt",
@@ -28082,11 +28213,14 @@
    ],
    "est_min": 75.6,
    "account": null,
-   "acc": null,
+   "acc": "quynhtran35",
    "sid": 999,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-999",
+   "t_push": 1796963760.5394094,
+   "next_poll": 1796965717.1994169
   },
   {
    "sources": "ds:nhatlong1103/hotpotqa-bge-1m",
@@ -28103,11 +28237,14 @@
    ],
    "est_min": 112.0,
    "account": null,
-   "acc": null,
+   "acc": "bichthuy93",
    "sid": 1000,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1000",
+   "t_push": 1796963710.6152587,
+   "next_poll": 1796965654.5832286
   },
   {
    "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
@@ -28145,11 +28282,14 @@
    ],
    "est_min": 47.0,
    "account": null,
-   "acc": null,
+   "acc": "huyenco",
    "sid": 1002,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1002",
+   "t_push": 1796964084.6113782,
+   "next_poll": 1796965405.2350624
   },
   {
    "sources": "ds:nhatlong1103/msmarco-e5small-1m",
@@ -28166,11 +28306,14 @@
    ],
    "est_min": 35.3,
    "account": null,
-   "acc": null,
+   "acc": "synchan5704",
    "sid": 1003,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1003",
+   "t_push": 1796964515.1003678,
+   "next_poll": 1796965397.2013886
   },
   {
    "sources": "ds:nhatlong1103/deep1m-ip-gt",
@@ -28208,11 +28351,14 @@
    ],
    "est_min": 35.3,
    "account": null,
-   "acc": null,
+   "acc": "bichthuy93",
    "sid": 1005,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1005",
+   "t_push": 1796964515.1003678,
+   "next_poll": 1796965397.2013886
   },
   {
    "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
@@ -28229,11 +28375,14 @@
    ],
    "est_min": 45.7,
    "account": null,
-   "acc": null,
+   "acc": "duylnng",
    "sid": 1006,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1006",
+   "t_push": 1796964145.4593668,
+   "next_poll": 1796965468.3037076
   },
   {
    "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
@@ -28250,11 +28399,14 @@
    ],
    "est_min": 96.4,
    "account": null,
-   "acc": null,
+   "acc": "nhatlong1103",
    "sid": 1007,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1007",
+   "t_push": 1796963710.6152587,
+   "next_poll": 1796965654.5832286
   },
   {
    "sources": "ds:nhatlong1103/msmarco-e5small-1m",
@@ -28271,11 +28423,14 @@
    ],
    "est_min": 69.1,
    "account": null,
-   "acc": null,
+   "acc": "dinhthinh",
    "sid": 1008,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1008",
+   "t_push": 1796963823.4393606,
+   "next_poll": 1796965717.1994169
   },
   {
    "sources": "ds:nhatlong1103/deep1m-ip-gt",
@@ -28292,11 +28447,14 @@
    ],
    "est_min": 47.0,
    "account": null,
-   "acc": null,
+   "acc": "duylnng",
    "sid": 1009,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1009",
+   "t_push": 1796964084.6113782,
+   "next_poll": 1796965468.3037076
   },
   {
    "sources": "ds:nhatlong1103/hotpotqa-bge-1m",
@@ -28313,11 +28471,14 @@
    ],
    "est_min": 69.1,
    "account": null,
-   "acc": null,
+   "acc": "quynhtran35",
    "sid": 1010,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1010",
+   "t_push": 1796963823.4393606,
+   "next_poll": 1796965717.1994169
   },
   {
    "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
@@ -28355,11 +28516,14 @@
    ],
    "est_min": 41.8,
    "account": null,
-   "acc": null,
+   "acc": "phuongnehe",
    "sid": 1012,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1012",
+   "t_push": 1796964200.9626424,
+   "next_poll": 1796965557.0501103
   },
   {
    "sources": "ds:nhatlong1103/msmarco-e5small-1m",
@@ -28439,11 +28603,14 @@
    ],
    "est_min": 41.8,
    "account": null,
-   "acc": null,
+   "acc": "phatle1578",
    "sid": 1016,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1016",
+   "t_push": 1796964259.3792777,
+   "next_poll": 1796965664.7443821
   },
   {
    "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
@@ -28460,11 +28627,14 @@
    ],
    "est_min": 74.3,
    "account": null,
-   "acc": null,
+   "acc": "quynhtran35",
    "sid": 1017,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1017",
+   "t_push": 1796963760.5394094,
+   "next_poll": 1796965717.1994169
   },
   {
    "sources": "ds:nhatlong1103/msmarco-e5small-1m",
@@ -28481,11 +28651,14 @@
    ],
    "est_min": 61.3,
    "account": null,
-   "acc": null,
+   "acc": "nguynduylm",
    "sid": 1018,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1018",
+   "t_push": 1796963885.9552696,
+   "next_poll": 1796965343.1838286
   },
   {
    "sources": "ds:nhatlong1103/deep1m-ip-gt",
@@ -28502,11 +28675,14 @@
    ],
    "est_min": 45.7,
    "account": null,
-   "acc": null,
+   "acc": "duylnng",
    "sid": 1019,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1019",
+   "t_push": 1796964145.4593668,
+   "next_poll": 1796965530.4899216
   },
   {
    "sources": "ds:nhatlong1103/hotpotqa-bge-1m",
@@ -28523,11 +28699,14 @@
    ],
    "est_min": 61.3,
    "account": null,
-   "acc": null,
+   "acc": "nhatlong1103",
    "sid": 1020,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1020",
+   "t_push": 1796963885.9552696,
+   "next_poll": 1796965343.1838286
   },
   {
    "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
@@ -28544,11 +28723,14 @@
    ],
    "est_min": 30.1,
    "account": null,
-   "acc": null,
+   "acc": "phatle1578",
    "sid": 1021,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1021",
+   "t_push": 1796964584.1392448,
+   "next_poll": 1796965383.7625918
   },
   {
    "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
@@ -28565,11 +28747,14 @@
    ],
    "est_min": 60.0,
    "account": null,
-   "acc": null,
+   "acc": "phuongnehe",
    "sid": 1022,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1022",
+   "t_push": 1796963885.9552696,
+   "next_poll": 1796965343.1838286
   },
   {
    "sources": "ds:nhatlong1103/msmarco-e5small-1m",
@@ -28586,11 +28771,14 @@
    ],
    "est_min": 43.1,
    "account": null,
-   "acc": null,
+   "acc": "hieuho669",
    "sid": 1023,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1023",
+   "t_push": 1796964200.9626424,
+   "next_poll": 1796965576.5501103
   },
   {
    "sources": "ds:nhatlong1103/deep1m-ip-gt",
@@ -28607,11 +28795,14 @@
    ],
    "est_min": 30.1,
    "account": null,
-   "acc": null,
+   "acc": "nguynduylm",
    "sid": 1024,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1024",
+   "t_push": 1796964698.3497176,
+   "next_poll": 1796965505.8968792
   },
   {
    "sources": "ds:nhatlong1103/hotpotqa-bge-1m",
@@ -28628,11 +28819,14 @@
    ],
    "est_min": 43.1,
    "account": null,
-   "acc": null,
+   "acc": "synchan5704",
    "sid": 1025,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1025",
+   "t_push": 1796964200.9626424,
+   "next_poll": 1796965622.678082
   },
   {
    "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
@@ -28670,11 +28864,14 @@
    ],
    "est_min": 47.0,
    "account": null,
-   "acc": null,
+   "acc": "nguynduylm",
    "sid": 1027,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1027",
+   "t_push": 1796964145.4593668,
+   "next_poll": 1796965530.4899216
   },
   {
    "sources": "ds:nhatlong1103/msmarco-e5small-1m",
@@ -28691,11 +28888,14 @@
    ],
    "est_min": 32.7,
    "account": null,
-   "acc": null,
+   "acc": "synchan5704",
    "sid": 1028,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1028",
+   "t_push": 1796964584.1392448,
+   "next_poll": 1796965422.7625918
   },
   {
    "sources": "ds:nhatlong1103/deep1m-ip-gt",
@@ -28733,11 +28933,14 @@
    ],
    "est_min": 32.7,
    "account": null,
-   "acc": null,
+   "acc": "nhatlong1103",
    "sid": 1030,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1030",
+   "t_push": 1796964584.1392448,
+   "next_poll": 1796965422.7625918
   },
   {
    "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
@@ -28754,11 +28957,14 @@
    ],
    "est_min": 35.3,
    "account": null,
-   "acc": null,
+   "acc": "huyenco",
    "sid": 1031,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1031",
+   "t_push": 1796964515.1003678,
+   "next_poll": 1796965397.2013886
   },
   {
    "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
@@ -28775,11 +28981,14 @@
    ],
    "est_min": 63.9,
    "account": null,
-   "acc": null,
+   "acc": "huyenco",
    "sid": 1032,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1032",
+   "t_push": 1796963823.4393606,
+   "next_poll": 1796965717.1994169
   },
   {
    "sources": "ds:nhatlong1103/msmarco-e5small-1m",
@@ -28796,11 +29005,14 @@
    ],
    "est_min": 50.9,
    "account": null,
-   "acc": null,
+   "acc": "anderson1202",
    "sid": 1033,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1033",
+   "t_push": 1796964084.6113782,
+   "next_poll": 1796965530.4899216
   },
   {
    "sources": "ds:nhatlong1103/deep1m-ip-gt",
@@ -28817,11 +29029,14 @@
    ],
    "est_min": 37.9,
    "account": null,
-   "acc": null,
+   "acc": "bichthuy93",
    "sid": 1034,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1034",
+   "t_push": 1796964387.7633877,
+   "next_poll": 1796965281.2678416
   },
   {
    "sources": "ds:nhatlong1103/hotpotqa-bge-1m",
@@ -28838,11 +29053,14 @@
    ],
    "est_min": 50.9,
    "account": null,
-   "acc": null,
+   "acc": "dinhthinh",
    "sid": 1035,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1035",
+   "t_push": 1796964084.6113782,
+   "next_poll": 1796965530.4899216
   },
   {
    "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
@@ -28880,11 +29098,14 @@
    ],
    "est_min": 40.5,
    "account": null,
-   "acc": null,
+   "acc": "duylnng",
    "sid": 1037,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1037",
+   "t_push": 1796964324.9740179,
+   "next_poll": 1796965661.6430671
   },
   {
    "sources": "ds:nhatlong1103/msmarco-e5small-1m",
@@ -28901,11 +29122,14 @@
    ],
    "est_min": 30.1,
    "account": null,
-   "acc": null,
+   "acc": "huuhien95",
    "sid": 1038,
-   "status": "planned",
+   "status": "pushed",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1038",
+   "t_push": 1796964886.443233,
+   "next_poll": 1796965306.443233
   },
   {
    "sources": "ds:nhatlong1103/deep1m-ip-gt",
@@ -28943,11 +29167,14 @@
    ],
    "est_min": 30.1,
    "account": null,
-   "acc": null,
+   "acc": "quynhle07",
    "sid": 1040,
-   "status": "planned",
+   "status": "pushed",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1040",
+   "t_push": 1796964950.2152603,
+   "next_poll": 1796965370.2152603
   },
   {
    "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
@@ -28985,11 +29212,14 @@
    ],
    "est_min": 40.5,
    "account": null,
-   "acc": null,
+   "acc": "nguyenhoa99",
    "sid": 1042,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1042",
+   "t_push": 1796964387.7633877,
+   "next_poll": 1796965281.2678416
   },
   {
    "sources": "ds:nhatlong1103/msmarco-e5small-1m",
@@ -29006,11 +29236,14 @@
    ],
    "est_min": 30.1,
    "account": null,
-   "acc": null,
+   "acc": "quynhle07",
    "sid": 1043,
-   "status": "planned",
+   "status": "pushed",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1043",
+   "t_push": 1796964950.2152603,
+   "next_poll": 1796965370.2152603
   },
   {
    "sources": "ds:nhatlong1103/deep1m-ip-gt",
@@ -29048,11 +29281,14 @@
    ],
    "est_min": 30.1,
    "account": null,
-   "acc": null,
+   "acc": "nguynduylm",
    "sid": 1045,
-   "status": "planned",
+   "status": "pushed",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1045",
+   "t_push": 1796965010.7999852,
+   "next_poll": 1796965430.7999852
   },
   {
    "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
@@ -29069,11 +29305,14 @@
    ],
    "est_min": 47.0,
    "account": null,
-   "acc": null,
+   "acc": "bichthuy93",
    "sid": 1046,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1046",
+   "t_push": 1796964145.4593668,
+   "next_poll": 1796965593.0792663
   },
   {
    "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
@@ -29090,11 +29329,14 @@
    ],
    "est_min": 132.8,
    "account": null,
-   "acc": null,
+   "acc": "anderson1202",
    "sid": 1047,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1047",
+   "t_push": 1796963710.6152587,
+   "next_poll": 1796965654.5832286
   },
   {
    "sources": "ds:nhatlong1103/msmarco-e5small-1m",
@@ -29111,11 +29353,14 @@
    ],
    "est_min": 78.2,
    "account": null,
-   "acc": null,
+   "acc": "phatle1578",
    "sid": 1048,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1048",
+   "t_push": 1796963710.6152587,
+   "next_poll": 1796965654.5832286
   },
   {
    "sources": "ds:nhatlong1103/deep1m-ip-gt",
@@ -29132,11 +29377,14 @@
    ],
    "est_min": 47.0,
    "account": null,
-   "acc": null,
+   "acc": "phuongnehe",
    "sid": 1049,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1049",
+   "t_push": 1796964145.4593668,
+   "next_poll": 1796965593.0792663
   },
   {
    "sources": "ds:nhatlong1103/hotpotqa-bge-1m",
@@ -29153,11 +29401,14 @@
    ],
    "est_min": 78.2,
    "account": null,
-   "acc": null,
+   "acc": "yuan1103",
    "sid": 1050,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1050",
+   "t_push": 1796963760.5394094,
+   "next_poll": 1796965281.2678416
   },
   {
    "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
@@ -29195,11 +29446,14 @@
    ],
    "est_min": 40.5,
    "account": null,
-   "acc": null,
+   "acc": "quynhle07",
    "sid": 1052,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1052",
+   "t_push": 1796964387.7633877,
+   "next_poll": 1796965281.2678416
   },
   {
    "sources": "ds:nhatlong1103/msmarco-e5small-1m",
@@ -29216,11 +29470,14 @@
    ],
    "est_min": 30.1,
    "account": null,
-   "acc": null,
+   "acc": "nguynduylm",
    "sid": 1053,
-   "status": "planned",
+   "status": "pushed",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1053",
+   "t_push": 1796965072.9272451,
+   "next_poll": 1796965492.9272451
   },
   {
    "sources": "ds:nhatlong1103/deep1m-ip-gt",
@@ -29258,11 +29515,14 @@
    ],
    "est_min": 30.1,
    "account": null,
-   "acc": null,
+   "acc": "huuhien95",
    "sid": 1055,
-   "status": "planned",
+   "status": "pushed",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1055",
+   "t_push": 1796965259.3072617,
+   "next_poll": 1796965679.3072617
   },
   {
    "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
@@ -29300,11 +29560,14 @@
    ],
    "est_min": 45.7,
    "account": null,
-   "acc": null,
+   "acc": "duylnng",
    "sid": 1057,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1057",
+   "t_push": 1796964145.4593668,
+   "next_poll": 1796965593.0792663
   },
   {
    "sources": "ds:nhatlong1103/msmarco-e5small-1m",
@@ -29321,11 +29584,14 @@
    ],
    "est_min": 34.0,
    "account": null,
-   "acc": null,
+   "acc": "huuhien95",
    "sid": 1058,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1058",
+   "t_push": 1796964584.1392448,
+   "next_poll": 1796965442.2625918
   },
   {
    "sources": "ds:nhatlong1103/deep1m-ip-gt",
@@ -29363,11 +29629,14 @@
    ],
    "est_min": 34.0,
    "account": null,
-   "acc": null,
+   "acc": "nguyenhoa99",
    "sid": 1060,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1060",
+   "t_push": 1796964584.1392448,
+   "next_poll": 1796965442.2625918
   },
   {
    "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
@@ -29384,11 +29653,14 @@
    ],
    "est_min": 34.0,
    "account": null,
-   "acc": null,
+   "acc": "quynhle07",
    "sid": 1061,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1061",
+   "t_push": 1796964584.1392448,
+   "next_poll": 1796965442.2625918
   },
   {
    "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
@@ -29405,11 +29677,14 @@
    ],
    "est_min": 66.5,
    "account": null,
-   "acc": null,
+   "acc": "synchan5704",
    "sid": 1062,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1062",
+   "t_push": 1796963823.4393606,
+   "next_poll": 1796965343.1838286
   },
   {
    "sources": "ds:nhatlong1103/msmarco-e5small-1m",
@@ -29426,11 +29701,14 @@
    ],
    "est_min": 49.6,
    "account": null,
-   "acc": null,
+   "acc": "hieuho669",
    "sid": 1063,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1063",
+   "t_push": 1796964084.6113782,
+   "next_poll": 1796965530.4899216
   },
   {
    "sources": "ds:nhatlong1103/deep1m-ip-gt",
@@ -29447,11 +29725,14 @@
    ],
    "est_min": 35.3,
    "account": null,
-   "acc": null,
+   "acc": "phatle1578",
    "sid": 1064,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1064",
+   "t_push": 1796964515.1003678,
+   "next_poll": 1796965397.2013886
   },
   {
    "sources": "ds:nhatlong1103/hotpotqa-bge-1m",
@@ -29468,11 +29749,14 @@
    ],
    "est_min": 49.6,
    "account": null,
-   "acc": null,
+   "acc": "bichthuy93",
    "sid": 1065,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1065",
+   "t_push": 1796964084.6113782,
+   "next_poll": 1796965530.4899216
   },
   {
    "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
@@ -29489,11 +29773,14 @@
    ],
    "est_min": 32.7,
    "account": null,
-   "acc": null,
+   "acc": "nguyenhoa99",
    "sid": 1066,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1066",
+   "t_push": 1796964638.2992423,
+   "next_poll": 1796965482.9422517
   },
   {
    "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
@@ -29510,11 +29797,14 @@
    ],
    "est_min": 97.7,
    "account": null,
-   "acc": null,
+   "acc": "phuongnehe",
    "sid": 1067,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1067",
+   "t_push": 1796963663.9108276,
+   "next_poll": 1796965593.0792663
   },
   {
    "sources": "ds:nhatlong1103/msmarco-e5small-1m",
@@ -29531,11 +29821,14 @@
    ],
    "est_min": 54.8,
    "account": null,
-   "acc": null,
+   "acc": "phuongnehe",
    "sid": 1068,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1068",
+   "t_push": 1796963945.9381375,
+   "next_poll": 1796965343.1838286
   },
   {
    "sources": "ds:nhatlong1103/deep1m-ip-gt",
@@ -29552,11 +29845,14 @@
    ],
    "est_min": 31.4,
    "account": null,
-   "acc": null,
+   "acc": "quynhtran35",
    "sid": 1069,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1069",
+   "t_push": 1796964638.2992423,
+   "next_poll": 1796965463.4422517
   },
   {
    "sources": "ds:nhatlong1103/hotpotqa-bge-1m",
@@ -29573,11 +29869,14 @@
    ],
    "est_min": 54.8,
    "account": null,
-   "acc": null,
+   "acc": "huyenco",
    "sid": 1070,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1070",
+   "t_push": 1796964007.9394288,
+   "next_poll": 1796965405.2350624
   },
   {
    "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
@@ -29720,11 +30019,14 @@
    ],
    "est_min": 57.4,
    "account": null,
-   "acc": null,
+   "acc": "synchan5704",
    "sid": 1077,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1077",
+   "t_push": 1796963945.9381375,
+   "next_poll": 1796965343.1838286
   },
   {
    "sources": "ds:nhatlong1103/msmarco-e5small-1m",
@@ -29741,11 +30043,14 @@
    ],
    "est_min": 41.8,
    "account": null,
-   "acc": null,
+   "acc": "quynhle07",
    "sid": 1078,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1078",
+   "t_push": 1796964324.9740179,
+   "next_poll": 1796965681.1430671
   },
   {
    "sources": "ds:nhatlong1103/deep1m-ip-gt",
@@ -29783,11 +30088,14 @@
    ],
    "est_min": 41.8,
    "account": null,
-   "acc": null,
+   "acc": "phatle1578",
    "sid": 1080,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1080",
+   "t_push": 1796964324.9740179,
+   "next_poll": 1796965681.1430671
   },
   {
    "sources": "ds:nhatlong1103/yandex-t2i-1m-subset-gt",
@@ -30014,11 +30322,14 @@
    ],
    "est_min": 35.3,
    "account": null,
-   "acc": null,
+   "acc": "hieuho669",
    "sid": 1091,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1091",
+   "t_push": 1796964584.1392448,
+   "next_poll": 1796965461.7625918
   },
   {
    "sources": "ds:nhatlong1103/dbpedia-openai1536-split-gt",
@@ -30035,11 +30346,14 @@
    ],
    "est_min": 80.8,
    "account": null,
-   "acc": null,
+   "acc": "nhatlong1103",
    "sid": 1092,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1092",
+   "t_push": 1796963710.6152587,
+   "next_poll": 1796965654.5832286
   },
   {
    "sources": "ds:nhatlong1103/msmarco-e5small-1m",
@@ -30056,11 +30370,14 @@
    ],
    "est_min": 53.5,
    "account": null,
-   "acc": null,
+   "acc": "mucnokieu",
    "sid": 1093,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1093",
+   "t_push": 1796963966.0838873,
+   "next_poll": 1796965343.1838286
   },
   {
    "sources": "ds:nhatlong1103/deep1m-ip-gt",
@@ -30077,11 +30394,14 @@
    ],
    "est_min": 36.6,
    "account": null,
-   "acc": null,
+   "acc": "huyenco",
    "sid": 1094,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1094",
+   "t_push": 1796964445.8714023,
+   "next_poll": 1796965343.1838286
   },
   {
    "sources": "ds:nhatlong1103/hotpotqa-bge-1m",
@@ -30098,11 +30418,14 @@
    ],
    "est_min": 53.5,
    "account": null,
-   "acc": null,
+   "acc": "yuan1103",
    "sid": 1095,
-   "status": "planned",
+   "status": "running",
    "attempts": 0,
-   "note": "d3x2"
+   "note": "d3x2",
+   "slug": "qsa-cpu-w1r-1095",
+   "t_push": 1796964084.6113782,
+   "next_poll": 1796965530.4899216
   }
  ]
 }

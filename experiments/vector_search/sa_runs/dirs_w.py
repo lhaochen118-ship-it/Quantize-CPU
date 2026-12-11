@@ -350,7 +350,8 @@ def w04(C):
                 if b == 0: tabs.append(None); continue
                 lv = lloyd(S[:, i], 1 << int(min(b, 8))); tabs.append(((lv[1:] + lv[:-1]) / 2, lv))
             Yh = tables_dec(e, C.X, tabs); m, _ = ev(C, e, Yh)
-            C.row(B=B, arm=name, bits_total=bits_of(C, e), **m, **score_err(C, e, Yh))
+            # review 2: Lloyd has no val-tuned knob; the equal-freedom reference is arm=uniform kappa=1 (uniform_kappa_val has more)
+            C.row(B=B, arm=name, calib="label-free fit, no Q_val knob", bits_total=bits_of(C, e), **m, **score_err(C, e, Yh))
 
 
 @D("W05", "companding: per-coordinate empirical CDF -> Gaussian -> uniform levels, conditional-mean decoding, vs uniform")
@@ -431,8 +432,9 @@ def w06(C):
         for nm, kv_ in (("global_proxy", np.full(C.d, kp)), ("group_proxy", kgrp), ("coord_proxy", kc_)):
             m, _ = ev(C, e, enc_scale(e, C.X, base * kv_))
             C.row(B=B, arm=nm, kappa_mean=float(kv_[act].mean()), frac_kappa_gt1=float((kv_[act] > 1).mean()),
-                  rho_kappa_kurt=float(spearmanr(kv_[act], ka[act])[0]) if len(set(kv_[act])) > 1 else 0.0, **m)
-        C.row(summary=1, B=B, kappa_val=kv, r10_val_choice=mv["r10"], kappa_proxy=kp,
+                  rho_kappa_kurt=float(np.nan_to_num(spearmanr(kv_[act], ka[act])[0])) if len(set(kv_[act])) > 1 else 0.0, **m)  # review 2: NaN guard
+        # review 2: key renamed (was r10_val_choice, but the value is the TEST r10 of the val-chosen kappa)
+        C.row(summary=1, B=B, kappa_val=kv, r10_at_val_choice=mv["r10"], r10_val=mv["r10_val"], kappa_proxy=kp,
               proxy_obj=";".join(f"{k}:{gobj[k]:.4g}" for k in G), group_kappas=";".join(f"{b}:{k}" for b, k in sorted(kg.items())))
 
 
@@ -497,6 +499,7 @@ def w08(C):
 @D("W09", "free decoding gain: predict 0-bit coordinates from the decoded coded ones (ridge, linear / + squares) vs zero")
 def w09(C):
     R = rsample(C, 60_000, seed=4); Rh = R[1::6]; Rf = np.sort(np.setdiff1d(R, Rh))   # 5/6 fit, 1/6 held out
+    assert len(Rh) > 0 and len(Rf) > 0, (len(Rh), len(Rf))                         # review 2 (Q23)
     for B in (1, 2):
         e = jenc(C, B); zero = np.nonzero(e.bits == 0)[0]; cod = np.nonzero(e.bits > 0)[0]
         if len(zero) == 0 or len(cod) == 0:
@@ -524,6 +527,7 @@ def w09(C):
 @D("W10", "joint linear MMSE decoder yhat' = yhat M + c (ridge, learned on a sample; folds into the query map) vs per-coordinate decoding")
 def w10(C):
     R = rsample(C, 60_000, seed=5); Rh = R[1::6]; Rf = np.sort(np.setdiff1d(R, Rh))   # 5/6 fit, 1/6 held out
+    assert len(Rh) > 0 and len(Rf) > 0, (len(Rh), len(Rf))                         # review 2 (Q23)
     for B in (1, 2, 4):
         e = jenc(C, B); Yh = e.encode(C.X); m0, _ = ev(C, e, Yh); res = [(("none", 0), m0)]
         C.row(B=B, arm="per_coordinate", bits_total=bits_of(C, e), **m0)

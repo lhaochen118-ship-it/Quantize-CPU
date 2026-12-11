@@ -59,6 +59,11 @@ def tmed(f, reps=5, warm=1):
     return float(np.min(ts))
 
 
+def top100(S):
+    """Top-100 selection (unsorted) along the last axis; part of every timed scan kernel (review fix, Z03)."""
+    k = min(100, S.shape[-1]); return np.argpartition(-S, k - 1, -1)[..., :k]
+
+
 def sidx(n, m, seed):
     return np.sort(np.random.default_rng(seed).choice(n, min(m, n), replace=False))
 
@@ -505,8 +510,10 @@ def z02(C):
 def z03(C):
     nt = min(C.n, 200_000); rows = np.arange(nt); T0 = dict(n_timed=nt, **thr())
     Xs = np.ascontiguousarray(C.X[:nt]); qs = C.Qt[:7]
-    t = np.min([tmed(lambda q=q: Xs @ q, 3) for q in qs[:3]]); put(C, kernel="f32_gemv", method="float", B=32, bytes_item=4 * C.d, ns_item=1e9 * t / nt, items_per_s=nt / t, GBps=4 * C.d * nt / t / 1e9, **T0)
-    Qb = np.ascontiguousarray(C.Qt[:64]); t = tmed(lambda: Qb @ Xs.T, 3)
+    # review fix: every Z03 kernel now includes the top-100 selection, as time_scan does for the byte-LUT arms (before, the
+    # float / u8 / unpack kernels were timed without it, a bias against the code arms)
+    t = np.min([tmed(lambda q=q: top100(Xs @ q), 3) for q in qs[:3]]); put(C, kernel="f32_gemv", method="float", B=32, bytes_item=4 * C.d, ns_item=1e9 * t / nt, items_per_s=nt / t, GBps=4 * C.d * nt / t / 1e9, with_top100=1, **T0)
+    Qb = np.ascontiguousarray(C.Qt[:64]); t = tmed(lambda: top100(Qb @ Xs.T), 3)
     put(C, kernel="f32_gemm_batch64", method="float", B=32, bytes_item=4 * C.d, ns_item=1e9 * t / nt / 64, items_per_s=64 * nt / t, **T0)
     Sxs = C.Sx
     for name, B in (("rand", 1), ("rand", 2), ("rand", 4), ("rand", 8), ("joint", 1), ("joint", 2), ("joint+", 2), ("iso", 2)):
@@ -518,14 +525,14 @@ def z03(C):
             def u8(q, a=a, step=step, Lh=Lh, A8=A8):
                 w = (a.e.qmap(q[None])[0] * step).astype(F32); return A8 @ w + F32(-(w * Lh).sum() + q @ a.e.muf)
             ref = a.Y @ a.e.qmap(qs[0][None])[0] + qs[0] @ a.e.muf; err = float(np.abs(u8(qs[0]) - ref).max() / ref.std())
-            t = np.min([tmed(lambda q=q: u8(q), 3) for q in qs[:3]])
+            t = np.min([tmed(lambda q=q: top100(u8(q)), 3) for q in qs[:3]])
             put(C, kernel="u8_cast_gemv", method=name, B=B, bytes_item=C.d, ns_item=1e9 * t / nt, items_per_s=nt / t, max_rel_err=err, **T0)
         if name == "joint" and B == 1:         # bit-plane unpack + gemv (alternative numpy kernel)
             CTr = np.ascontiguousarray(P.CT.T)
             def unp(q, P=P, CTr=CTr):
                 T, base, c0 = P.lut(q); return (np.unpackbits(CTr, axis=1, bitorder="little").astype(F32) @ T[:, [1, 2, 4, 8, 16, 32, 64, 128]].reshape(-1)) + F32(base + c0)
             ref = P.scores(qs[0]); err = float(np.abs(unp(qs[0]) - ref).max() / ref.std())
-            t = np.min([tmed(lambda q=q: unp(q), 3) for q in qs[:3]])
+            t = np.min([tmed(lambda q=q: top100(unp(q)), 3) for q in qs[:3]])
             put(C, kernel="unpack_gemv", method=name, B=B, bytes_item=P.nbytes, ns_item=1e9 * t / nt, items_per_s=nt / t, max_rel_err=err, **T0)
         del a, P
     Xc = (Xs - C.mu.astype(F32)).astype(F32)
@@ -619,7 +626,7 @@ def z07(C):
                 I2 = refine(Qm4, a4.Y, off4, I1[:, :L1], L2); pv, pt = pos_of(C, I2)
                 bq = nd / 8 + L1 * a4.bits_code / 8 + L2 * C.d * 4.0
                 put(C, method=meth, kind="cascade_1b_4b_float", L1=L1, L2=L2, bytes_q=bq, bits_mem=a1.bits_code + a4.bits_code,
-                    r10_val=rec(pv, L2), r10=rec(pt, L2))
+                    unequal_memory=1, r10_val=rec(pv, L2), r10=rec(pt, L2))      # review: equal bytes/query, NOT equal memory (A1)
                 for Bs in (1, 2):
                     Ls = int(round((bq - nd * Bs / 8) / (4.0 * C.d)))
                     if Ls < 10 or Ls > Ls1:
@@ -882,11 +889,12 @@ def z18(C):
         for L in (20, 50, 100, 200, 500, 1000):
             if L > Lm: continue
             Lo = min(100, L); I = refine(Q4, a4.Y, o4, I1[:, :L], Lo); m = metrics(C, I)[0]; res[L] = m
-            put(C, method=meth, kind="1bit_scan_4bit_refine", L=L, bits_mem=a1.bits_code + a4.bits_code, bits_ram_scan=a1.bits_code,
+            put(C, method=meth, kind="1bit_scan_4bit_refine", L=L, bits_mem=a1.bits_code + a4.bits_code, bits_ram_scan=a1.bits_code, unequal_memory=1,
                 bytes_q=nd / 8 + L * a4.bits_code / 8, bytes_q_float100=nd / 8 + L * a4.bits_code / 8 + 400.0 * C.d, **m)
         for key in ("r10_val", "r10_rerank100_val"):
             L = max(res, key=lambda L: (res[L][key], -L))
-            put(C, method=meth, kind="1bit_scan_4bit_refine_valchosen", chosen_by=key, L=L, bytes_q=nd / 8 + L * a4.bits_code / 8,
+            put(C, method=meth, kind="1bit_scan_4bit_refine_valchosen", chosen_by=key, L=L, bytes_q=nd / 8 + L * a4.bits_code / 8, unequal_memory=1,
+                bits_mem=a1.bits_code + a4.bits_code, bits_mem_2bit=a2.bits_code,
                 d_r10_vs_2bit=res[L]["r10"] - m2["r10"], d_rr100_vs_2bit=res[L]["r10_rerank100"] - m2["r10_rerank100"], **res[L])
         del a1, a2, a4, I1
 
@@ -961,9 +969,15 @@ def z20(C):
             if not ok: continue
             rec_ = max(ok, key=lambda c: c["m"][key]); base = [c for c in ok if c["fam"] != "joint"]
             bb = max(base, key=lambda c: c["m"][key]) if base else None; tk = key.replace("_val", "")
+            # review fix: the CI is always best joint-family config vs best baseline (both chosen on Q_val under the same cap).
+            # Before, it compared the overall winner with the best baseline and was dropped whenever a baseline won, so a
+            # joint loss never got a CI. Both bit counts are recorded: <= cap, not necessarily equal (A1).
+            jl = [c for c in ok if c["fam"] == "joint"]; jb = max(jl, key=lambda c: c["m"][key]) if jl else None
             kw = {}
-            if bb is not None and bb is not rec_:
-                dm, lo, hi = boot_ci(rec_[arr] / 10, bb[arr] / 10, 2000, C.seed)
-                kw = dict(baseline=bb["method"], baseline_B=bb["B"], baseline_test=bb["m"][tk], diff_test=dm, ci95_lo=lo, ci95_hi=hi)
+            if bb is not None and jb is not None:
+                dm, lo, hi = boot_ci(jb[arr] / 10, bb[arr] / 10, 2000, C.seed)
+                kw = dict(joint_best=jb["method"], joint_best_B=jb["B"], joint_bits=jb["bits"], joint_test=jb["m"][tk],
+                          baseline=bb["method"], baseline_B=bb["B"], baseline_bits=bb["bits"], baseline_test=bb["m"][tk],
+                          diff_joint_minus_base_test=dm, ci95_lo=lo, ci95_hi=hi, equal_bits=int(bb["bits"] == jb["bits"]))
             put(C, kind="recommend", budget_bits=cap, budget_B=bud, metric=tk, method=rec_["method"], B=rec_["B"], bits_item=rec_["bits"],
                 val=rec_["m"][key], test=rec_["m"][tk], **kw)

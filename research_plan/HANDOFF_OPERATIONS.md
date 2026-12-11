@@ -409,3 +409,10 @@ Người dùng đã dán token Kaggle và HF trực tiếp vào chat (nhiều l�
 - Thứ tự đã làm: dừng watchdog, dừng orchestrator, chèn, rồi khởi động lại cả hai (G3).
 - Việc tiếp theo không đổi: review V/Y/Z, review lại W, rồi chèn wave full từng họ ngay khi sạch.
 - 11/12 ~05:00 UTC: seed 1 đã đẩy hết lên Kaggle, các review vẫn chưa xong, nên chèn tiếp **X seed 2** (100 job, note `d3x2`, sid 996–1095, `scripts/ins_x2.py`). Họ X giờ có đủ 3 seed trên 5 dataset.
+
+## 15. DỪNG THEO YÊU CẦU NGƯỜI DÙNG (11/12/2026 ~05:50 UTC, "dừng chạy hết")
+- Đã dừng: orchestrator, watchdog, monitor và 4 agent review (V, W, Y, Z).
+- State lúc dừng: 883 collected, 77 running, 6 pushed, 33 planned (X seed 2 chưa đẩy).
+- **Các phiên đang chạy trên Kaggle** (77 + 6) vẫn chạy tiếp đến khi xong, vì không có lệnh huỷ. Output nằm trên kernel. Khi chạy lại, orchestrator resume sẽ tự collect.
+- **Sửa dở của các agent review** trong `dirs_{v,w,y,z}.py` (khoảng +107/−41 dòng) đã commit dưới nhãn WIP. **Chưa review xong và chưa smoke xong.** Phải review lại trước khi chèn wave full.
+- Để chạy tiếp: khởi động orchestrator bằng lệnh ở §2, rồi chạy `kaggle_ops/watchdog.sh`.

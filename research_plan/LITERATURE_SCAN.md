@@ -4,14 +4,14 @@ Nguồn: các truy vấn arXiv API trong phiên (lưu tạm ở scratchpad `arx*
 Cột "đã có trong repo" = mã arXiv đã xuất hiện ở file khác của repo trước lần đối chiếu này.
 Lỗ hổng phát hiện: 21/64 bài đã khảo sát nhưng chưa từng được ghi vào repo; bổ sung tại đây.
 
-**Việc phải làm trước khi viết bài:** đọc toàn văn 2110.08919 (prior art trực tiếp) và 2601.09985 (tiered residual), cập nhật mục novelty trong `HANDOFF_RESEARCH.md`.
+**Việc phải làm trước khi viết bài:** ~~đọc toàn văn 2110.08919~~ (xong 11/12, rủi ro thấp–vừa, xem bảng) và 2601.09985 (tiered residual), cập nhật mục novelty trong `HANDOFF_RESEARCH.md`.
 
 | arXiv | Tiêu đề | đã có trong repo | Liên quan / việc cần làm |
 |---|---|---|---|
 | 1004.5529 | High-Rate Vector Quantization for the Neyman-Pearson Detection of Correlated Processes | có | Liên quan gián tiếp (lý thuyết lượng tử hoá). |
 | 2012.11098 | Sublinear Maximum Inner Product Search using Concomitants of Extreme Order Statistics | có | Liên quan gián tiếp (lý thuyết lượng tử hoá). |
 | 2108.00644 | Jointly Optimizing Query Encoder and Product Quantization to Improve Retrieval Performance | **chưa** | JPQ: học chung query encoder + PQ cho retrieval — related work (cần encoder, ta thì không). |
-| 2110.08919 | Low-Precision Quantization for Efficient Nearest Neighbor Search | **chưa** | **PRIOR ART TRỰC TIẾP — PHẢI ĐỌC TOÀN VĂN.** Lượng tử hoá số nguyên cho KNN, mục tiêu giữ hành vi của metric (không phải lỗi tái tạo). Trùng ý 'quantization theo mục tiêu xếp hạng' của ta; cần nêu khác biệt (selection-aware, σ∂, BTQ) và chạy như baseline nếu có code. |
+| 2110.08919 | Low-Precision Quantization for Efficient Nearest Neighbor Search (Ko, Keivanloo, Lakshman, Schkufza, Amazon; preprint arXiv 2021, 5 trang) | **đã đọc toàn văn 11/12/2026** | **Rủi ro novelty thấp–vừa (chỉ trùng cách đặt vấn đề).** Lượng tử vô hướng từng chiều, chỉ thử int8 (B=8); khoảng cắt μ±σ từ phân phối Gauss khớp trên item (hoặc max tuyệt đối), giả định các chiều độc lập. Không có phép xoay/cơ sở, không dùng phân phối query, không phân bit theo chiều, không hệ số theo vector, không rerank. Chỉ so với float32 trong HNSWlib/FAISS/NGT (SIFT, GloVe100, PRODUCT60M; Recall@100 giảm 1.7–5.7 điểm); không so PQ/OPQ/ScaNN. Phải trích dẫn như prior art gần nhất về lượng tử vô hướng giữ metric và nêu rõ khác biệt: cơ sở joint từ Σ_q, reverse water-filling có chiều 0 bit, chọn clip theo recall trên Q_val, so cùng bộ nhớ (tính cả side info) với AVQ-PQ/OPQ, chế độ 1–4 bit. |
 | 2204.00185 | Distill-VQ: Learning Retrieval Oriented Vector Quantization By Distilling Knowledge from Dense Embeddings | có | Liên quan gián tiếp (lý thuyết lượng tử hoá). |
 | 2401.09350 | Foundations of Vector Retrieval | **chưa** | Sách tổng quan vector retrieval — trích dẫn nền. |
 | 2402.18096 | No Token Left Behind: Reliable KV Cache Compression via Importance-Aware Mixed Precision Quantization | có | LLM/KV-cache quantization — chỉ là bối cảnh, không cạnh tranh trực tiếp. |

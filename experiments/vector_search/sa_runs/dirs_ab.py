@@ -22,7 +22,7 @@ Conventions.
   global (not per item) and reported separately where relevant. Q_val chooses every knob; Q_test only reports.
 * Budget: AVQ cost model (Kaggle, measured in round 3): encode 1.8e-5 s per item per sub-space, fit ~1.5e-4 s per
   training item per sub-space (6 iterations). Each direction splits AB_AVQ_BUDGET_H hours over its banks; a bank that
-  does not fit uses a cheaper rung (training sample 20k -> 10k, T grid {.1,.2,.3} -> {.1,.2}, 5k) and writes a summary='budget' row."""
+  does not fit uses a cheaper rung (training sample 20k -> 10k, T grid {.1,.2,.3} -> {.1,.2}, 5k, then T = .1 only) and writes a summary='budget' row."""
 import os, time
 import numpy as np
 from scipy.stats import spearmanr
@@ -42,7 +42,9 @@ F32, F64 = np.float32, np.float64
 BS = (1.0, 2.0)                                   # bit rates of the joint+ vs AVQ duels (AVQ cost: B <= 2)
 TS_FULL = (0.1, 0.2, 0.3)                         # ScaNN threshold grid (chosen on Q_val)
 NTR = 20_000                                      # AVQ / OPQ / PQ training sample
-LADDER = ((TS_FULL, NTR), (TS_FULL, 10_000), ((0.1, 0.2), 10_000), ((0.1, 0.2), 5_000))   # every rung keeps T = 0.1
+LADDER = ((TS_FULL, NTR), (TS_FULL, 10_000), ((0.1, 0.2), 10_000), ((0.1, 0.2), 5_000),
+          ((0.1,), 5_000))   # every rung keeps T = 0.1; last rung (review r4): encode cost ~ n * nsub * |T grid| does not
+                             # shrink with the training sample, so only a 1-T rung halves it (AB05 dbp/msm: 6 banks); avq_T_tuned=0 marks it
 AVQ_ENC_S, AVQ_FIT_S = 1.8e-5, 1.5e-4
 AVQ_BUDGET_H = float(os.environ.get("AB_AVQ_BUDGET_H", "3.0"))
 STEER_T = (0.5, 1.0, 2.0)                         # AB02 / AB04 / AB13 shift strengths

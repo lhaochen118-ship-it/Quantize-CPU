@@ -4,7 +4,7 @@
 - Mỗi tài khoản chạy cùng lúc **2 phiên GPU commit + 5 phiên CPU commit**. 40 tài khoản = 80 phiên GPU + 200 phiên CPU cùng lúc. Tài nguyên này miễn phí: tận dụng triệt để.
 - **Đẩy hết tác vụ lên CPU Kaggle.** Chỉ tác vụ bắt buộc phải chạy bằng CPU của Claude mới để lại cho CPU Claude.
 - **Lấp đầy các phiên CPU và GPU của một tài khoản trước**, hết chỗ mới lấp sang tài khoản mới.
-- **Không dùng tài khoản `mxuanquy` và `yeshenhi`** (người dùng 10/12/2026), dù có token: liệt kê trong `kaggle_ops/config.json` → `excluded`; `accounts.granted()` lọc bỏ chúng cho mọi loại phiên (CPU, GPU, dataset).
+- Tài khoản `mxuanquy` và `yeshenhi`: bị loại ngày 10/12/2026, người dùng cho dùng lại ngày 12/12/2026 (CPU vòng 4); `kaggle_ops/config.json` → `excluded` giờ rỗng. Tài khoản bị cấm sau này vẫn liệt kê ở đó; `accounts.granted()` lọc bỏ chúng cho mọi loại phiên (CPU, GPU, dataset).
 
 ## Cái gì chạy ở đâu
 

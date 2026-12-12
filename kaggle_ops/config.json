@@ -62,9 +62,6 @@
   "kaggle_ops",
   "experiments"
  ],
- "excluded": [
-  "mxuanquy",
-  "yeshenhi"
- ],
- "_excluded": "User 10/12/2026: these accounts must not be used at all (no CPU, no GPU), even though a token exists."
+ "excluded": [],
+ "_excluded": "User 10/12/2026 excluded mxuanquy and yeshenhi; user 12/12/2026 allowed both again (CPU for round 4). Accounts listed here must not be used at all."
 }

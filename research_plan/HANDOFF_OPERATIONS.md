@@ -25,7 +25,7 @@ Yêu cầu thường trực của người dùng (giữ nguyên):
 - Chạy **4 vòng × 100 hướng**. Mỗi vòng gồm: tự đánh giá → nghĩ ≥100 hướng chọn lọc ở mức NeurIPS → chạy hết. Sau vòng 4 thì **tạm dừng và báo cáo**.
 - Tự chạy, không hỏi.
 - CPU Kaggle miễn phí. Acc nào lỗi thì sửa rồi chạy lại. Phiên nào xong thì đẩy phiên mới ngay để không để slot trống.
-- **Cấm dùng acc `mxuanquy` và `yeshenhi`.**
+- Acc `mxuanquy` và `yeshenhi`: cấm từ 10/12, **người dùng cho dùng lại từ 12/12/2026** (đã thêm vào CPU vòng 4).
 - Mọi thứ được phép public, kể cả dataset. Người dùng ưu tiên tốc độ ra kết quả.
 - Những lỗi đã mắc tuyệt đối không lặp lại (xem `experience_faults/`).
 - Quy tắc trung thực: không bịa, không tuyên bố tính mới chưa kiểm chứng, không cherry-pick, báo cáo cả âm tính, không đổi giao thức đánh giá.
@@ -38,7 +38,7 @@ Yêu cầu thường trực của người dùng (giữ nguyên):
   - Phiên mới phải xin người dùng dán lại token, ghi vào `$SP/secrets/accounts.tsv` của phiên mới.
   - Không bao giờ in, log hay commit token.
 - Tài khoản đang dùng (18): yuan1103, anderson1202, dinhthinh, hieuho669, huuhien95, nguyenhoa99, nguynduylm, quynhle07, quynhtran35, synchan5704, bichthuy93, nhatlong1103, huyenco, loinguyentran, mucnokieu, phuongnehe, phatle1578, duylnng.
-  - Có trong file token nhưng **cấm dùng**: mxuanquy, yeshenhi.
+  - mxuanquy, yeshenhi: bị cấm 10/12, được dùng lại từ 12/12/2026.
   - Mỗi tài khoản có 5 slot phiên CPU, tức tối đa ~90 phiên song song. Thực tế bị giới hạn bởi "Maximum batch CPU session count".
 - `huyenco`, `loinguyentran`, `mucnokieu` thường xuyên báo "Maximum batch" do có kernel ngoài wave. Orchestrator tự thử lại sau 5 phút (`FULL_RETRY_S`).
 - Token HuggingFace người dùng cấp nằm ở `$SP/secrets/hf_token`. Chưa dùng; nếu cần, xin lại.
@@ -300,7 +300,7 @@ Chi tiết ở `experience_faults/experiences_agent_workflow.md`, `experiences_c
 - Straggler > 2 × trung vị: nhân bản job đó sang tài khoản khác, bản xong trước thắng.
 
 ### 10.3 Tooling `kaggle_ops/` chưa nêu (nguồn: `kaggle_ops/README.md`, `config.json`)
-- `config.json`: `cpu_priority` (thứ tự lấp đầy, 18 acc), `excluded` (mxuanquy, yeshenhi), `cpu_slots` 5, `plan_eps` 0.0 (= makespan nhỏ nhất, người dùng chốt 10/12), `dataset_owners` [nhatlong1103, yuan1103], `code_dirs` [kaggle_ops, experiments]. Các khoá GPU (`gpu_*`, `t4_only`, `no_rules`) là di sản, repo này không dùng.
+- `config.json`: `cpu_priority` (thứ tự lấp đầy, 18 acc), `excluded` (rỗng từ 12/12/2026; trước đó mxuanquy, yeshenhi), `cpu_slots` 5, `plan_eps` 0.0 (= makespan nhỏ nhất, người dùng chốt 10/12), `dataset_owners` [nhatlong1103, yuan1103], `code_dirs` [kaggle_ops, experiments]. Các khoá GPU (`gpu_*`, `t4_only`, `no_rules`) là di sản, repo này không dùng.
 - Theo `_cpu_priority_note`, **ngoài** huyenco/loinguyentran/mucnokieu (kernel `cq-*`), ba acc phuongnehe/phatle1578/duylnng cũng chạy kernel khác (`qlab-*`) nên được xếp cuối và có thể báo "Maximum batch".
 - Định dạng job JSONL: `{"cmd", "sources", "pin", "key", "est_min", "mem_gb", "par_fraction", "after": []}`. `pin` ghim job vào một tài khoản (cần khi dữ liệu private); `after` cho phụ thuộc giữa job.
 - `costs.py`: thứ tự ưu tiên ước lượng = số đo `observed.jsonl` > `est_min` của job > trung vị module > mặc định.

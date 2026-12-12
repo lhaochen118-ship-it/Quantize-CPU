@@ -31,3 +31,8 @@ _Nguồn: HMM-Develop nhánh `hmm-core-localization` (27/11–08/12/2026); mã `
 - Nguy cơ: job đầy đủ vượt giới hạn 12 giờ của Kaggle, mất trắng cả phiên.
 - Cách xử lý: thêm `after: ["<acc>/<slug smoke>"]` vào phiên đầy đủ (theo G3). Phiên chỉ được đẩy khi smoke đã xong, để có thời gian thật mà quyết định có tách theo B hay không.
 - Số đo vòng 3: trên dbp, thời gian 300k/50k thường 1–3×, tối đa 6,3× (V10).
+
+## congducdinh: CPU kẹt QUEUED (12/12/2026)
+- 5 phiên kẹt ở trạng thái QUEUED hơn 40 phút. Token hợp lệ, API vẫn trả lời bình thường. Người dùng cũng ghi nhận CPU trên tài khoản này "chưa lần nào chạy được".
+- Đã xử lý: bỏ tài khoản khỏi `st["accounts"]`, đưa 5 job về `planned` kèm `avoid`, xoá các kernel `qsa-*` đang kẹt của chính mình.
+- Quy tắc: với tài khoản mới, kiểm tra trạng thái sau 15–20 phút. Nếu mọi phiên vẫn QUEUED thì xử lý như trên ngay, không chờ hàng giờ. nguyenptnz cũng từng được ghi là "kẹt", nhưng lần này chạy được ngay.

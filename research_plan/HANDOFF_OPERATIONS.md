@@ -459,3 +459,9 @@ Người dùng đã dán token Kaggle và HF trực tiếp vào chat (nhiều l�
 - Thêm vào `st["accounts"]`: mxuanquy, yeshenhi, domanh704, longayay, nhungnguyen0204, nguyennhatlongus, nguyenvo102, luongsosad. Tổng 29 tài khoản.
 - Có token nhưng **chưa dùng**: nguyenptnz, congducdinh. Theo người dùng, CPU trên hai tài khoản này kẹt hàng đợi, chưa chạy được lần nào.
 - 20 job dbp (AA02, AA06, AA09, AA14 × 5 seed) đổi sang `--nitems 100000` theo yêu cầu người dùng: smoke 50k của chúng đã chạy hơn 6 giờ.
+- Sau đó: nguyenptnz chạy được và được giữ lại. congducdinh kẹt QUEUED nên bị bỏ ra (còn 30 tài khoản).
+- Người dùng đồng ý bỏ 133 job, đặt trạng thái `dropped` (đã thêm vào `TERMINAL` của orchestrator):
+  - W seed 2 (70 job);
+  - seed 1–4 của AA06, AA09, AA14, AA18, AA19 (48 job);
+  - seed 2–4 của AA12, AA13 (15 job).
+- Lý do: chạy thêm seed không thêm thông tin, hoặc vòng 3 đã có kết luận. Muốn đưa lại thì đổi `dropped` thành `planned` (theo G3).

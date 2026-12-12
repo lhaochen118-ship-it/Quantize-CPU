@@ -102,6 +102,20 @@ def layout(d, nbytes, nbits=8):
     nsub = nbytes * 8 // nbits; dp = -(-d // nsub) * nsub; return nsub, dp, dp // nsub
 
 
+def spread_pos(d, nsub, dp):
+    """Columns of the d real coordinates in the padded layout dp = nsub * ds: sub-space m holds floor or ceil(d / nsub)
+    real coordinates (an uneven, unpadded split; review r4: padding at the END left whole sub-spaces all-zero, e.g. deep
+    B = 1.5: 2 of 18 bytes wasted for AVQ / raw PQ, round-3 S3). Zero coordinates cost nothing in the code."""
+    ds = dp // nsub; sz = np.full(nsub, d // nsub); sz[:d % nsub] += 1; assert sz.max() <= ds and sz.sum() == d
+    return np.concatenate([m * ds + np.arange(k) for m, k in enumerate(sz)]).astype(np.int64)
+
+
+def spad(Z, pos, dp):
+    Z = np.asarray(Z, F32)
+    if dp == Z.shape[1]: return Z
+    out = np.zeros((len(Z), dp), F32); out[:, pos] = Z; return out
+
+
 def nbytes_of(C, B):
     return max(1, int(np.floor(B * C.d / 8 + 1e-9)))
 
@@ -337,12 +351,12 @@ def avq_arms(C, B, nbytes, Ts, ntrain, nbits=8, g=None, name=None):
     trained on a random sample of ntrain items, ALL items encoded in chunks. One arm per T (eta = eta_of(T, d))."""
     name = name or ("avq_pq" if nbits == 8 else "avq16"); nsub, dp, ds = layout(C.d, nbytes, nbits); K = 2 ** nbits
     R = np.sort(np.random.default_rng(C.seed + 3).choice(C.n, min(ntrain, C.n), replace=False)); out = []
-    lm = LinMap(np.eye(C.d, dp), np.zeros(C.d))
+    pos = spread_pos(C.d, nsub, dp); P = np.zeros((C.d, dp)); P[np.arange(C.d), pos] = 1.0; lm = LinMap(P, np.zeros(C.d))
     for T_ in Ts:
         if not _ok(C, g, c_avq(C.n, nsub, K, ntrain, dp), B, f"{name}_T{T_}"): continue
-        t = time.time(); a = AVQPQ(nsub, nbits, eta=eta_of(T_, C.d), iters=6, seed=C.seed).fit(padc(C.X[R], dp)); tf = time.time() - t
+        t = time.time(); a = AVQPQ(nsub, nbits, eta=eta_of(T_, C.d), iters=6, seed=C.seed).fit(spad(C.X[R], pos, dp)); tf = time.time() - t
         t = time.time(); Yh = np.empty((C.n, dp), F32)
-        for s, e in chunks(C.n): Yh[s:e] = a.decode(a.encode(padc(C.X[s:e], dp)))
+        for s, e in chunks(C.n): Yh[s:e] = a.decode(a.encode(spad(C.X[s:e], pos, dp)))
         te = time.time() - t; ev = full_eval(C, lm, Yh); del Yh, a
         out.append(mk_arm(name, B, ev, nsub * nbits, nsub * nbits, 0, K * dp, cfg=f"T={T_},nsub={nsub},ds={ds},K={K}",
                           avq_T=T_, nsub=nsub, ds=ds, ntrain=int(len(R)), train_s=round(tf, 1), encode_s=round(te, 1)))
@@ -368,7 +382,9 @@ def pq16_arms(C, B, nbytes, ntrain, g=None):
     if not _ok(C, g, c_pq16(C.n, nsub, ntrain, dp), B, "pq16"): return out
     R = np.sort(np.random.default_rng(C.seed + 5).choice(C.n, min(ntrain, C.n), replace=False))
     for kind in ("raw", "rand"):
-        if kind == "raw": bs = Basis(np.eye(dp), None, C.d, 0, "raw")
+        if kind == "raw":                                       # permutation: real coordinates spread over all sub-spaces
+            pos = spread_pos(C.d, nsub, dp); rest = np.setdiff1d(np.arange(dp), pos); Pm = np.zeros((dp, dp))
+            Pm[pos, np.arange(C.d)] = 1.0; Pm[rest, np.arange(C.d, dp)] = 1.0; bs = Basis(Pm, None, C.d, 0, "raw")
         else: bs = Basis(random_orthogonal(dp, np.random.default_rng(C.seed + 17)), C.mu, C.d, dp * dp + C.d, "rand")
         t = time.time(); q = PQ(nsub, 4, seed=C.seed).fit(bs.transform(C.X[R])); tf = time.time() - t
         t = time.time(); Yh = np.empty((C.n, dp), F32)
@@ -991,5 +1007,9 @@ def aa20(C):
               avq_pq_r10=R["arms"]["avq_pq"]["m"]["r10"] if "avq_pq" in R["arms"] else None,
               opq_r10=R["arms"]["opq"]["m"]["r10"] if "opq" in R["arms"] else None, best_baseline=bb["name"], best_r10=bb["m"]["r10"],
               delta=md, ci_lo=lo, ci_hi=hi, keep_ge_best=int(md >= 0), keep_2bit_delta_ge_002_ci_pos=int(B == 2.0 and md >= 0.02 and lo > 0) if B == 2.0 else None,
-              refute_ci_le_0=int(hi <= 0))
+              refute_ci_le_0=int(hi <= 0),
+              # review r4 (round-3 S1): global matrices / codebooks amortised over this n, so the reader sees when the
+              # per-item equality hides a global-memory gap (dbp: 2 d^2 floats of joint+ ~ +500 bits / item at 300k)
+              global_bits_item_joint_plus=32.0 * ja["gfloats"] / C.n, global_bits_item_best=32.0 * bb["gfloats"] / C.n,
+              total_bits_gap_frac=(32.0 * (ja["gfloats"] - bb["gfloats"]) / C.n) / ja["bits"])
         C.arrs[f"B{B:g}_best_baseline_rt"] = np.round(bb["rt"] * 10).astype(np.int8)

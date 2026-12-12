@@ -445,3 +445,12 @@ Người dùng đã dán token Kaggle và HF trực tiếp vào chat (nhiều l�
 - 11/12: hàng đợi cạn (Y, X xong; Z/V/W đang chạy), nên chèn **W seed 1 và V seed 1** (200 job, note `d3w1`, `d3v1`, scripts `ins_w1.py`, `ins_v1.py`). Mục đích: có seed thứ hai cho các so sánh then chốt với baseline.
 - 11/12: thêm 4 tài khoản CPU (vhonghoavin, vohoanghoavien, elisevo, seeksnap) vào `accounts.tsv` và `state["accounts"]`, nâng tổng lên 25. Người dùng gửi 5 token; hai token cùng thuộc vohoanghoavien. Tên tài khoản được xác định bằng `kernels list --mine` của từng token.
 - 11/12 ~12:50 UTC: nhả vhonghoavin, elisevo và seeksnap cho người dùng (bỏ khỏi `state["accounts"]`, còn 22 tài khoản). Các phiên đang chạy trên 3 tài khoản này được chạy xong. Container khởi động lại lần nữa làm orchestrator và watchdog dừng; đã chạy lại, scratchpad vẫn còn nguyên.
+
+## 17. Vòng 4 (12/12/2026)
+- Code: `dirs_aa.py` … `dirs_ae.py` (100 hướng, `DIRECTIONS_R4.md`), review độc lập xong cả 5 họ (sửa: AD13 equal-time, AA đệm 0 cuối PQ/AVQ → chia không đệm, AB thang ngân sách AVQ).
+- Smoke Kaggle 50k (deep, dbp): `ins_smoke4.py`, ghi chú `d4smoke`, mọi job rc=0.
+- Wave đầy đủ: `ins_wave4.py` (ước lượng từ `observed.jsonl`), ghi chú `d4<họ><seed>`. Đã xếp: AC/AD/AE/AB seed 0, AA seed 0–4; AB14–16 chỉ chạy trên deep (dữ liệu tổng hợp, giống nhau mọi dataset). Tổng ~3600 phiên-giờ trên 21 tài khoản.
+- Rủi ro ngân sách 9–12 h: AD07/AD20 (1M), AA14/AA17/AA01 (dbp), AB02/AB05/AB19 (dbp). Nếu fail vì hết giờ: tách theo B.
+- Lỗi chung chưa sửa: `dirs_w.pq_baselines` đệm 0 (W20 ở B=1.5/3 không trích); `dirs_w.joint_plus` rsample seed cố định 1.
+- Tài khoản: đã nhả vhonghoavin, elisevo, seeksnap, vohoanghoavien (user lấy lại CPU+GPU). Còn 21.
+- Tác vụ lên lịch "Resume round 4 after limit" (3 giờ/lần) tự chạy lại orchestrator khi container khởi động lại.

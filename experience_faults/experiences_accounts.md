@@ -25,3 +25,9 @@ _Nguồn: HMM-Develop nhánh `hmm-core-localization` (27/11–08/12/2026); mã `
 ## Phiên kẹt QUEUED nhiều giờ trên tài khoản sắp nhả (2026-12-11)
 - Lỗi: hai tài khoản seeksnap, vhonghoavin có 10 phiên ở trạng thái QUEUED ~4 giờ; lệnh chờ nhả tài khoản chỉ đợi "hết phiên chạy" nên chờ mãi tới khi hết thời gian.
 - Cách tránh: khi chờ nhả tài khoản, kiểm tra trạng thái thật trên Kaggle; phiên QUEUED > 30 phút thì đưa job về `planned` (quy trình G3) để đẩy sang tài khoản khác, rồi nhả tài khoản ngay.
+
+## Job đầy đủ bị đẩy trước khi smoke của nó xong (12/12/2026)
+- Triệu chứng: smoke AA trên dbp 50k chạy > 3 giờ, trong khi job dbp 300k tương ứng (ước 540 phút, bị chặn trần) đứng đầu hàng đợi vì bộ điều phối ưu tiên job dài nhất.
+- Nguy cơ: job đầy đủ vượt giới hạn 12 giờ của Kaggle, mất trắng cả phiên.
+- Cách xử lý: thêm `after: ["<acc>/<slug smoke>"]` vào phiên đầy đủ (theo G3). Phiên chỉ được đẩy khi smoke đã xong, để có thời gian thật mà quyết định có tách theo B hay không.
+- Số đo vòng 3: trên dbp, thời gian 300k/50k thường 1–3×, tối đa 6,3× (V10).

@@ -874,7 +874,7 @@ def ab20(C):
         S = mk(); m = ctx_metrics(S); cal = calib_top(S)
         for B in BS:
             r = duel(S, B, bk[B], cal, C.seed * 100 + len(pts), label=f" | {nm}", point=nm)
-            point_row(S, B, r, m, point=nm); pts.append(dict(B=B, name=nm, problem="real", li=len(pts), m=m, **r))
+            point_row(S, B, r, m, point=nm); pts.append(dict(B=B, name=nm, problem="real", tr_sym=m["tr_sym"], m=m, **r))
         if S is not C: del S
     del bk
     sy = Synth(C, "gauss", 64, 0, n=min(C.n, 50_000)); S0 = sy.ctx(C, 0); b2 = AvqBank(S0, nbytes_of(2.0, 64), bud)
@@ -882,9 +882,9 @@ def ab20(C):
         S = S0 if li == 0 else sy.ctx(C, li, S0); m = ctx_metrics(S)
         r = duel(S, 2.0, b2, calib_top(S), C.seed * 100 + 50 + li, label=f" | synth gauss d=64 lvl={li}", point=f"synth_l{li}", problem="synth_gauss")
         point_row(S, 2.0, r, m, point=f"synth_l{li}", problem="synth_gauss", level=sy.level(li))
-        pts.append(dict(B=2.0, name=f"synth_l{li}", problem="synth", li=li, m=m, **r))
+        pts.append(dict(B=2.0, name=f"synth_l{li}", problem="synth", tr_sym=m["tr_sym"], m=m, **r))
     for p in pts:
         C.row(summary="table", B=p["B"], point=p["name"], arm="joint+ vs avq_pq", bits_total=p["bits_total"], r10=p["r10_a"], r10_val=p["r10_val_a"],
               r10_avq=p["r10_b"], delta=p["delta"], ci_lo=p["ci_lo"], ci_hi=p["ci_hi"], **{f"m_{k}": p["m"][k] for k in KEYS})
-    trend_rows(C, [p for p in pts if p["problem"] == "real"], "li", problem="real")
-    trend_rows(C, [p for p in pts if p["problem"] == "synth"], "li", problem="synth")
+    trend_rows(C, [p for p in pts if p["problem"] == "real"], "tr_sym", problem="real")
+    trend_rows(C, [p for p in pts if p["problem"] == "synth"], "tr_sym", problem="synth")

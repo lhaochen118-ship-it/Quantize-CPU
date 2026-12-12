@@ -1200,10 +1200,12 @@ def ad13(C):
                 nq_timed=nq, **m, **T0)
             for nm, (a, pts) in single.items():          # one stage within the cascade's time: best val recall (L chosen on Q_val)
                 ok = [p for p in pts if p["qps"] >= 1 / tq]
-                if not ok:
-                    put(C, kind="equal_time", arm=nm, L1=L1, L2=L2, skipped="no single-stage depth fits the cascade time"); continue
+                # no single-stage depth is as fast as the cascade: compare with the single stage's best val point anyway
+                # (cascade faster AND d > 0 = cascade dominates); never a silent skip (R3 S14)
+                single_slower = int(not ok); ok = ok or pts
                 p = max(ok, key=lambda p: (p["rr_val"], p["qps"])); md, lo, hi = boot_ci(hits, p["hits_t"], 2000, C.seed)
                 put(C, kind="equal_time", arm=nm, L1=L1, L2=L2, L=p["L"], method=a.name, B=a.B, bits_total=a.T, bits_total_cascade=Tc,
+                    single_slower_at_every_L=single_slower, cascade_dominates=int(single_slower and lo > 0),
                     equal_memory=int(a.T == Tc), qps_single=p["qps"], qps_cascade=1 / tq, r10_val=p["r10_val"], r10=p["r10"], rr_val=p["rr_val"], rr=p["rr"],
                     rr_cascade=m["rr"], d_cascade_minus_single=md, ci_lo=lo, ci_hi=hi)
 

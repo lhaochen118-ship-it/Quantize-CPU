@@ -100,6 +100,12 @@ def directions_smoke3():
             for did in direction_ids(3) for data in ("t2i", "dbp")]
 
 
+def directions_smoke4(fams=("AA", "AB", "AC", "AD", "AE")):
+    """Round-4 Kaggle smoke: 50k items of Deep (d=96, the dataset joint+ loses on) and DBpedia (largest d; rule Q16)."""
+    return [job(f"directions --data {data} --nitems 50000 --dir {did} --seed 0", DS[data], 6, 4)
+            for did in direction_ids(4) if did.rstrip("0123456789") in fams for data in ("deep", "dbp")]
+
+
 def directions_wave3(est=None, datasets=R3_DATA):
     """Round 3: every direction on each real dataset (DBpedia at 300k items, as in rounds 1-2)."""
     est = est or {}; out = []

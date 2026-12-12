@@ -454,3 +454,8 @@ Người dùng đã dán token Kaggle và HF trực tiếp vào chat (nhiều l�
 - Lỗi chung chưa sửa: `dirs_w.pq_baselines` đệm 0 (W20 ở B=1.5/3 không trích); `dirs_w.joint_plus` rsample seed cố định 1.
 - Tài khoản: đã nhả vhonghoavin, elisevo, seeksnap, vohoanghoavien (user lấy lại CPU+GPU). Còn 21.
 - Tác vụ lên lịch "Resume round 4 after limit" (3 giờ/lần) tự chạy lại orchestrator khi container khởi động lại.
+
+### 12/12/2026: tài khoản thêm cho vòng 4
+- Thêm vào `st["accounts"]`: mxuanquy, yeshenhi, domanh704, longayay, nhungnguyen0204, nguyennhatlongus, nguyenvo102, luongsosad. Tổng 29 tài khoản.
+- Có token nhưng **chưa dùng**: nguyenptnz, congducdinh. Theo người dùng, CPU trên hai tài khoản này kẹt hàng đợi, chưa chạy được lần nào.
+- 20 job dbp (AA02, AA06, AA09, AA14 × 5 seed) đổi sang `--nitems 100000` theo yêu cầu người dùng: smoke 50k của chúng đã chạy hơn 6 giờ.

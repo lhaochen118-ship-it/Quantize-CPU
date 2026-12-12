@@ -229,6 +229,12 @@ def run(plan_path, state_dir, wave, backend, accounts=CPU_ACCOUNTS, max_polls_pe
             dep_next = now + 60.0 * backend_scale(backend)
         # 1) fill free slots: longest ready session first, highest-priority account with a free slot (pinned -> owner)
         ready = [s for s in S if s["status"] == "planned" and all(deps.get(k) == "complete" for k in s.get("after", []))]
+        # per-account CPU caps (file {acc: n}, read every tick): some accounts run fewer than 5 CPU sessions at once
+        # (Kaggle queues the rest, or refuses with "Maximum batch CPU session count of 1")
+        cf = os.path.join(state_dir, "cpu_slot_caps.json")
+        try: caps = json.load(open(cf)) if os.path.exists(cf) else {}
+        except (OSError, ValueError): caps = {}
+        cap = lambda a, kind: min(SLOTS_BY_KIND[kind], int(caps.get(a, SLOTS_BY_KIND[kind]))) if kind == "cpu" else SLOTS_BY_KIND[kind]
         for s in sorted(ready, key=lambda s: -s["est_min"]):
             kind = s.get("kind", "cpu")
             cand = [s["pin"]] if s.get("pin") else [a for a in accounts if a not in s.get("avoid", [])] or accounts
@@ -237,7 +243,7 @@ def run(plan_path, state_dir, wave, backend, accounts=CPU_ACCOUNTS, max_polls_pe
                 xf = os.path.join(state_dir, "l4_exclude.txt")
                 if os.path.exists(xf): cand = [a for a in cand if a not in set(open(xf).read().split())]
             book = gpu_book_used(gpu_book, now) if kind == "l4" and gpu_book else {}   # GPU slots held by gpu_dispatch
-            cand = [a for a in cand if running[(a, kind)] + book.get(a, 0) < SLOTS_BY_KIND[kind]   # fill-first below
+            cand = [a for a in cand if running[(a, kind)] + book.get(a, 0) < cap(a, kind)   # fill-first below
                     and full_until.get((a, kind), 0) <= now]
             if not cand: continue
             owners = {q.get("pin") for q in ready if q.get("pin") and q is not s}

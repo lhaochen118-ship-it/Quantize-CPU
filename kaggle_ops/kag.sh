@@ -6,4 +6,7 @@ SP=${SP:?set SP to the session scratchpad}
 u=$1; shift
 t=$(awk -F'\t' -v u="$u" '$1==u{print $2}' "$SP/secrets/accounts.tsv")
 [ -n "$t" ] || { echo "no token for $u" >&2; exit 2; }
-KAGGLE_API_TOKEN="$t" exec timeout ${KAG_TIMEOUT:-120} kaggle "$@"
+case "$t" in
+  KGAT_*) KAGGLE_API_TOKEN="$t" exec timeout ${KAG_TIMEOUT:-120} kaggle "$@";;
+  *) KAGGLE_USERNAME="$u" KAGGLE_KEY="$t" exec timeout ${KAG_TIMEOUT:-120} kaggle "$@";;   # legacy username/key credential
+esac

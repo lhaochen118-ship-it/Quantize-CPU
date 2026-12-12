@@ -36,3 +36,17 @@ _Nguồn: HMM-Develop nhánh `hmm-core-localization` (27/11–08/12/2026); mã `
 - 5 phiên kẹt ở trạng thái QUEUED hơn 40 phút. Token hợp lệ, API vẫn trả lời bình thường. Người dùng cũng ghi nhận CPU trên tài khoản này "chưa lần nào chạy được".
 - Đã xử lý: bỏ tài khoản khỏi `st["accounts"]`, đưa 5 job về `planned` kèm `avoid`, xoá các kernel `qsa-*` đang kẹt của chính mình.
 - Quy tắc: với tài khoản mới, kiểm tra trạng thái sau 15–20 phút. Nếu mọi phiên vẫn QUEUED thì xử lý như trên ngay, không chờ hàng giờ. nguyenptnz cũng từng được ghi là "kẹt", nhưng lần này chạy được ngay.
+
+## Tài khoản chạy được ít hơn 5 phiên CPU cùng lúc (12/12/2026)
+- Push vẫn thành công, nhưng Kaggle chỉ cho chạy 0–1 phiên; các phiên còn lại nằm QUEUED.
+  - tn7012 thì Kaggle báo thẳng lúc push: "Maximum batch CPU session count of 1 reached".
+  - Đo lúc khoảng 10:35 UTC:
+    - 1 RUNNING + 4 QUEUED: vuxxuv, bundau123, nhannguyen24.
+    - 5/5 QUEUED: quandeptraivodich, nhatnammai, anhho99, dangnguyenngoc, internswe, nhtgiangc, nhtnguyn1234 (và congducdinh từ trước).
+  - Thí nghiệm trên congducdinh: kernel chỉ in "hello" (không dataset, không internet) cũng QUEUED hơn 30 phút, trên tài khoản không có kernel nào khác chạy; GPU trên cùng tài khoản vẫn chạy bình thường. Nguyên nhân nằm ở phía Kaggle, theo từng tài khoản, API không cho thấy.
+- Cách xử lý:
+  - `$SP/w1/orch/cpu_slot_caps.json` (`{acc: n}`, orchestrator đọc lại mỗi vòng) giới hạn số phiên CPU riêng cho từng tài khoản.
+  - Phiên QUEUED thừa thì đưa về `planned` và xoá kernel `qsa-*` tương ứng, để chúng không chạy trùng về sau.
+  - Mỗi tài khoản giữ 1 phiên làm phép thử; khi nó chạy thì nâng giới hạn lên.
+- Quy tắc: với mọi tài khoản mới, kiểm tra RUNNING/QUEUED theo từng phiên sau khoảng 20 phút. Gọi API giãn cách ≥ 3 giây, vì quét dồn dập làm Kaggle chặn tần suất gọi.
+- `kag.sh` hỗ trợ khoá kiểu cũ (`username` + `key` 32 ký tự hex, không có tiền tố KGAT_): dùng biến KAGGLE_USERNAME/KAGGLE_KEY.

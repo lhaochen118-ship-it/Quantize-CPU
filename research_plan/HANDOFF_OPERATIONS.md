@@ -465,3 +465,4 @@ Người dùng đã dán token Kaggle và HF trực tiếp vào chat (nhiều l�
   - seed 1–4 của AA06, AA09, AA14, AA18, AA19 (48 job);
   - seed 2–4 của AA12, AA13 (15 job).
 - Lý do: chạy thêm seed không thêm thông tin, hoặc vòng 3 đã có kết luận. Muốn đưa lại thì đổi `dropped` thành `planned` (theo G3).
+- 12/12 khoảng 11:15 UTC: người dùng cho dùng **CPU** của 4 tài khoản "Hoa Viên" (vhonghoavin, elisevo, seeksnap, vohoanghoavien) vì giới hạn "chỉ thứ 6" chỉ áp dụng cho GPU. Token vohoanghoavien đã thay bằng token mới. Tổng 59 tài khoản. Có 11 tài khoản bị giới hạn 1 phiên CPU qua `cpu_slot_caps.json`, xem `experience_faults/experiences_accounts.md`.

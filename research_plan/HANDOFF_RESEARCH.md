@@ -1051,7 +1051,7 @@ Trạng thái: wave đầy đủ đang chạy, chưa tổng hợp. Mọi số d�
 3. Deep và dbp ở quy mô đầy đủ chưa có trong AA20.
    - Deep vòng 3: hoà ở 1 bit, −.018 ở 2 bit. AB là họ giải thích chỗ này.
    - dbp: ma trận toàn cục của joint+ tốn thêm ~460 bit/item ở n=300k. Bài phải báo cáo bộ nhớ đầy đủ (AA19), hoặc dùng n lớn hơn, nơi chi phí này khấu hao hết.
-4. Rủi ro trùng ý tưởng: 2110.08919 thấp–vừa (đã đọc). 2601.09985 (FaTRQ) **chưa đọc**, phải đọc trước khi viết bài.
+4. Rủi ro trùng ý tưởng: 2110.08919 thấp–vừa (đã đọc). 2601.09985 (FaTRQ) **đã đọc 13/12: rủi ro thấp** — L2 refinement, residual ternary bit đều, hiệu chỉnh OLS toàn cục, không dùng query/xoay/water-filling/clip theo val/gain theo chiều; chỉ trùng ý residual trên mã thô (gần BTQ tiers). Trích dẫn như baseline (chi tiết `LITERATURE_SCAN.md`).
 
 ### 10.4 Hướng phát triển đề xuất (sau vòng 4)
 - Thêm tham số `--B` cho `directions.py` (chạy riêng từng mức bit). Lý do: job dbp nặng (smoke 50k > 6 giờ) phải tách theo B mới không chạm giới hạn 12 giờ; hiện chỉ đổi được `--nitems`.

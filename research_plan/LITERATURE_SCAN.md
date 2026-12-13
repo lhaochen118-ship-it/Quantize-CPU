@@ -4,7 +4,7 @@ Nguồn: các truy vấn arXiv API trong phiên (lưu tạm ở scratchpad `arx*
 Cột "đã có trong repo" = mã arXiv đã xuất hiện ở file khác của repo trước lần đối chiếu này.
 Lỗ hổng phát hiện: 21/64 bài đã khảo sát nhưng chưa từng được ghi vào repo; bổ sung tại đây.
 
-**Việc phải làm trước khi viết bài:** ~~đọc toàn văn 2110.08919~~ (xong 11/12, rủi ro thấp–vừa, xem bảng) và 2601.09985 (tiered residual), cập nhật mục novelty trong `HANDOFF_RESEARCH.md`.
+**Việc phải làm trước khi viết bài:** ~~đọc toàn văn 2110.08919~~ (xong 11/12, rủi ro thấp–vừa, xem bảng) ~~và 2601.09985~~ (xong 13/12, rủi ro thấp, xem bảng), cập nhật mục novelty trong `HANDOFF_RESEARCH.md`.
 
 | arXiv | Tiêu đề | đã có trong repo | Liên quan / việc cần làm |
 |---|---|---|---|
@@ -30,7 +30,7 @@ Lỗ hổng phát hiện: 21/64 bài đã khảo sát nhưng chưa từng đư�
 | 2508.04257 | KVSink: Understanding and Enhancing the Preservation of Attention Sinks in KV Cache Quantization for LLMs | **chưa** | LLM/KV-cache quantization — chỉ là bối cảnh, không cạnh tranh trực tiếp. |
 | 2512.00378 | The Information Theory of Similarity | **chưa** | Rate-distortion cho encoding giữ thứ hạng — liên quan khung lý thuyết (giới hạn bit). |
 | 2512.00956 | WUSH: Near-Optimal Adaptive Transforms for LLM Quantization | có | LLM/KV-cache quantization — chỉ là bối cảnh, không cạnh tranh trực tiếp. |
-| 2601.09985 | FaTRQ: Tiered Residual Quantization for LLM Vector Search in Far-Memory-Aware ANNS Systems | **chưa** | Tiered residual quantization cho ANNS (far-memory) — gần ý BTQ tiers; phải trích dẫn và phân biệt. |
+| 2601.09985 | FaTRQ: Tiered Residual Quantization for LLM Vector Search in Far-Memory-Aware ANNS Systems | **có (13/12, bản HTML, phần cuối chỉ có tóm tắt)** | **Rủi ro novelty thấp.** Đo bằng L2 (không phải MIPS): mã PQ thô ở bộ nhớ nhanh + residual ternary (~1.6 bit/chiều, k khác 0 chọn theo từng vector bằng max Σtop-k|e|/√k) đọc từ far memory (CXL), refine dần và dừng sớm. Hiệu chỉnh: OLS tuyến tính toàn cục 4 trọng số trên ~0.3% DB. **Không** dùng query (lập luận residual đẳng hướng, ngược với Σ_q của ta), không xoay/eigenbasis, bit đều, không chọn clip theo Q_val, không có gain ridge theo chiều, không có factor 4-bit, không so cùng bit với SQ cho MIPS. Chỉ trùng: residual trên mã thô (gần BTQ tiers), scalar lưu theo vector, hiệu chỉnh tuyến tính học được. Dùng làm baseline/trích dẫn, không chặn ý tưởng. Dataset Wiki 88M (768-D), LAION 100M. |
 | 2601.17187 | High-Rate Quantized Matrix Multiplication I | có | LLM/KV-cache quantization — chỉ là bối cảnh, không cạnh tranh trực tiếp. |
 | 2603.04956 | WaterSIC: Information-Theoretically (Near) Optimal Linear Layer Quantization | có | LLM/KV-cache quantization — chỉ là bối cảnh, không cạnh tranh trực tiếp. |
 | 2604.18555 | A Note on TurboQuant and the Earlier DRIVE/EDEN Line of Work | **chưa** | Liên quan gián tiếp (lý thuyết lượng tử hoá). |

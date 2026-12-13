@@ -515,4 +515,13 @@ Người dùng đã dán token Kaggle và HF trực tiếp vào chat (nhiều l�
 - **Không** dùng hệ số hiệu chỉnh của job đã xong để đoán giờ xong của job *đang chạy*: cách đó cho kết quả "đã xong" sai. Dùng cận trên `t_push + min(est, 720)`.
 - Smoke dbp 50k của AA: AA11 6, AA03 8, AA04 14, AA05 27, AA10 31, AA16 83, AA07 81, AA15 132, AA13 135, AA12 140, AA01 153, AA17 153, AA18 155, AA08 160, AA20 176 phút; AA02/06/09/14 > 6 giờ.
 - Tỉ lệ thời gian dbp 300k / 50k (vòng 1–3, 97 hướng): thường 1–3×, tối đa 6,3× (V10). Job nặng (>50 phút smoke): 0,8–2,8×.
-- Tổng hợp tạm thời 13/12 04:04 UTC (1058 job vòng 4, gồm cả smoke 50k và full đã xong): `research_plan/results_data/r4_partial.{json,md}.gz`. Kết quả test và review cục bộ vòng 4: `research_plan/results_data/r4_local_smoke/`.
+- Tổng hợp tạm thời 13/12 04:04 UTC (1058 job) đã được thay bằng tổng hợp cuối `research_plan/results_data/r4.{json,md}.gz` (13/12 06:10 UTC, 1174 job). Kết quả test và review cục bộ vòng 4: `research_plan/results_data/r4_local_smoke/`.
+
+## 19. Kết thúc vòng 4 (13/12/2026 06:10 UTC)
+- Wave w1r xong: 2852 collected, 2 failed (2 phiên V dbp 50k của vòng 1, không thuộc vòng 4), 133 dropped có chủ đích. Đủ 825/825 khoá full của vòng 4.
+- Tổng hợp: `aggregate_dirs.py $SP/w1/k research_plan/results_data/r4.md --json r4.json --fams AAABACADAE` rồi gzip. r4.json còn chứa khoá vòng 1 sót (A01–E10) và 200 khoá smoke; RESULTS_R4 loại chúng ra.
+- Báo cáo: `research_plan/RESULTS_R4.md`. Kết luận chính đưa vào `positive_findings/` và `negative_findings/findings_research.md`.
+- FaTRQ (2601.09985) đã đọc: rủi ro novelty thấp (`LITERATURE_SCAN.md`).
+- Vòng lặp 4 vòng TẠM DỪNG theo kế hoạch, chờ người dùng.
+- File npz theo query của AA20 chỉ có ở scratchpad (`$SP/w1/k/**`); container có thể bị thu hồi. Muốn giữ thì phải tải lên dataset Kaggle.
+

@@ -85,3 +85,12 @@ Nguồn: `research_plan/results_data/r1.json`, khoá `B03|t2i|0`, `B03|dbp_n3000
 - joint dễ vỡ khi lượng tử LUT fast-scan (Z08): LUT 8 bit mất tới .036 (dbp 2 bit), 4 bit sụp; rand bền.
 - Trong proxy numpy, quét mã nén chậm hơn GEMV float 2–3× (Z03, Z11); LUT byte không tăng theo luồng (Z15).
 - Cảnh báo: so sánh dbp với AVQ ở vòng 3 không cùng bộ nhớ (2292 vs 1662 bit); lưới T của AVQ ở V20 thiếu 0.1. Sửa trong vòng 4 (AA).
+
+### Vòng 4 đầy đủ (13/12/2026; nguồn `results_data/r4.json.gz`, báo cáo `research_plan/RESULTS_R4.md`)
+- **Deep thua bền ở AA20** (5 seed): 1 bit −.036 [−.051,−.020], 2 bit −.023 [−.036,−.012]. Một phần do bộ chọn của joint+ là greedy theo tầng chứ không lấy cấu hình tốt nhất trên Q_val (mất ≈.045 ở deep 1 bit trên 3/5 seed).
+- dbp: ma trận toàn cục cộng 504 bit/item (+14–15%) ở 300k; hoà vốn ≈ 9M item. Cần cơ sở có cấu trúc/hạng thấp.
+- Thông lượng IVF bị probing và rerank chi phối, nên tiêu chí thông lượng là bằng chứng yếu (S17); dbp 4 luồng joint+ 8.5 vs PQ 16.6 q/s (S18).
+- Họ AE (tinh chỉnh): 0 KEEP; AB: không đạt tiêu chí họ. AB14–16 (dữ liệu tổng hợp) AVQ thua .34 ngay cả không dịch chuyển: nghi lỗi (S14).
+- Tier theo độ phổ biến (AE15) tăng r10 +.07–.12 nhưng làm recall sau rerank của t2i rơi .96→.73; chi phí tier-id chưa thấy trong hàng (S20).
+- Baseline có thể còn yếu: T của AVQ chạm biên dưới lưới, OPQ chỉ học trên 20k item (S3). Phần chéo dataset (AB13, AC07/AC20) chưa được tính (S15).
+

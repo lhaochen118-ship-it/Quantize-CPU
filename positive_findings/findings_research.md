@@ -85,3 +85,11 @@ Chưa có. Ghi kết quả dương tính (cấu hình quantize giữ chính xác
 - joint mã hoá nhanh hơn AVQ 50–100×, học .03 s vs 58–101 s (Z04).
 | 12/12/2026 | **(Tạm thời, seed 0) AA20: joint+ thắng AVQ-PQ chọn trên Q_val, cùng `bits_total`**, có ý nghĩa ở cả 6 ô: t2i 1/2 bit +.022/+.049, msm +.045/+.053, hpq +.077/+.045 (CI không chứa 0). Thắng OPQ +.05 đến +.22. | t2i/msm/hpq 1M, Q_test 2000, seed 0 | `research_plan/HANDOFF_RESEARCH.md` §10.1 |
 | 12/12/2026 | **(Tạm thời, seed 0) AA11 bóc tách:** bước cơ sở joint + water-filling đóng góp nhiều nhất (msm +.33, hpq +.12, t2i +.024 ở 1 bit), clip trên Q_val +.02–.03 ở cả 3 dataset; gain và hệ số chỉ thêm +.01–.02 (≈0 trên msm). | t2i/msm/hpq 1M, B=1 | §10.2 |
+
+### Vòng 4 đầy đủ (13/12/2026; nguồn `results_data/r4.json.gz`, báo cáo `research_plan/RESULTS_R4.md`)
+- **AA20 gộp 5 seed, joint+ vs baseline tốt nhất chọn trên Q_val, cùng `bits_total`** (Δ r10, CI query+seed): t2i 1/2 bit +.0135 [.007,.021] / +.0554 [.046,.065]; msm +.0451 / +.0493; hpq +.0712 / +.0454; dbp 300k +.0533 (vs OPQ, 1 bit) / +.0492 (vs AVQ, 2 bit). Không seed nào đảo dấu. Claim chính đứng trên 4/5 dataset.
+- Phần lớn lợi ích không đến từ dịch chuyển query: không có log query, joint+ vẫn thắng AVQ trên msm, hpq, dbp (AA17, AB17, AB19); cơ sở joint + phân bit gánh phần chính. Chỉ t2i cần log.
+- Luật recall xếp hạng mọi họ mã (LOFO .003–.017; phân bit lý thuyết cách greedy ≤ .0031; chọn κ không nhãn regret ≤ .001), nhưng không chuyển giữa dataset/B (.022–.029).
+- Hệ thống: joint+ quét nhanh ngang PQ-LUT cùng engine; cần ít hơn 2–5× lần đọc float để đạt recall 95% sau rerank; dừng sớm theo bit-plane nhanh 1.3–3.6×.
+- Deep cứu được: dịch chuyển có kiểm soát +.09/+.10 (AB02), co về Σ_x +.053 (AE04), clip thực nghiệm +.034 (AE08), cơ sở PCA ở 2 bit .5769 vs AVQ .5715 (AA10).
+

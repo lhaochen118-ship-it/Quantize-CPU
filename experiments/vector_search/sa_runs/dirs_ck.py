@@ -46,6 +46,7 @@ BATCHES = (1, 16, 64)
 SC_TARGET_S = 0.02              # scalar head subset: about this many seconds per query
 ARMS01 = [(m, b) for m in os.environ.get("CK_METHODS", "joint_qaware,rand,iso_geomean").split(",")
           for b in (int(x) for x in os.environ.get("CK_BS", "2,3,4").split(","))]
+ARMS01_FULL = [(m, b) for m in ("joint_qaware", "rand", "iso_geomean") for b in (2, 3, 4)]   # gate completeness
 ARMS02 = [("joint_qaware", 2), ("joint_qaware", 4), ("iso_geomean", 2)]
 
 
@@ -156,7 +157,8 @@ def timed(f, batches, t_point=T_POINT, min_calls=MIN_CALLS, max_calls=MAX_CALLS,
         Q = batches[len(lat) % len(batches)]
         t = time.perf_counter(); f(Q); lat.append(time.perf_counter() - t)
     lat = np.asarray(lat); b = len(batches[0])
-    return dict(n_calls=len(lat), p50_ms=1e3 * float(np.median(lat)), p95_ms=1e3 * float(np.percentile(lat, 95)),
+    # 1-min load average after the point (includes this job): > threads + ~0.5 means other work shared the CPUs (A7)
+    return dict(load1=float(os.getloadavg()[0]), n_calls=len(lat), p50_ms=1e3 * float(np.median(lat)), p95_ms=1e3 * float(np.percentile(lat, 95)),
                 mean_ms=1e3 * float(lat.mean()), qps=b * len(lat) / float(lat.sum()))
 
 
@@ -222,22 +224,35 @@ def r4_lut(arm, Qchk):
     kidx = arm.ix.tab["kidx"]; offs = meta.offsets[kidx]; bb = arm.bits[kidx]
     pos = np.concatenate([o + np.arange(b) for o, b in zip(offs, bb)])              # stream bit of (coord, power)
     coord = np.repeat(np.arange(len(kidx)), bb); powr = np.concatenate([np.arange(b) for b in bb]).astype(np.float64)
-    kern = ad.jit("byte"); mtab = np.ones(16, F32); vf = arm.vf; h = arm.ix.tab["h"]
+    kern, kbat = ad.jit("byte"), ad.jit("batch"); mtab = np.ones(16, F32); vf = arm.vf; h = arm.ix.tab["h"]
 
-    def scores(w, a0):
+    def lut(w):
         om = np.zeros(8 * nb); om[pos] = w[coord] * 2.0 ** powr                    # weight of every stream bit
-        LUT = np.ascontiguousarray((om.reshape(nb, 8) @ ad.BITS8).astype(F32))     # (nb, 256)
-        c = -float(w @ h)
-        out = np.empty(arm.ix.n, F32); kern(A, LUT, mtab, -1, out)
+        return np.ascontiguousarray((om.reshape(nb, 8) @ ad.BITS8).astype(F32)), -float(w @ h)   # (nb, 256), const
+
+    def fin_(out, a0, c):
         return (a0 + vf * (out + F32(c))) if vf is not None else (out + F32(a0 + c))
+
+    def scores(W, a):
+        """(nq, n): lp_byte for one query, round 4's item-blocked lp_batch (blk 2048, as dirs_ad.Kern.batch) for more."""
+        L = [lut(w) for w in W]
+        if len(W) == 1:
+            out = np.empty((1, arm.ix.n), F32); kern(A, L[0][0], mtab, -1, out[0])
+        else:
+            out = np.empty((len(W), arm.ix.n), F32)
+            kbat(A, np.ascontiguousarray(np.stack([x[0] for x in L])), mtab, -1, out, 2048)
+        return np.stack([fin_(out[q], a[q], L[q][1]) for q in range(len(W))])
 
     def f(Q):
         W, a = arm.ix.prepare(Q, 1)
+        S = scores(W, a)
         for qi in range(len(Q)):
-            np.argpartition(-scores(W[qi], a[qi]), K10 - 1)[:K10]
+            np.argpartition(-S[qi], K10 - 1)[:K10]
     W, a = arm.ix.prepare_numpy(Qchk)
     Sk = arm.ix.scores(W, a, "scalar"); tol = arm.ix.score_tol(Qchk)
-    rel = max(float(np.abs(scores(W[q], a[q]) - Sk[q]).max() / tol[q]) for q in range(len(Qchk)))
+    S1 = np.concatenate([scores(W[q:q + 1], a[q:q + 1]) for q in range(len(Qchk))])     # lp_byte path
+    Sb = scores(W, a)                                                                       # lp_batch path (nq >= 2)
+    rel = max(float((np.abs(S - Sk).max(1) / tol).max()) for S in (S1, Sb))
     assert rel <= 1.0, ("round-4 byte-LUT scores differ from the kernel beyond tolerance", rel)
     return f, None, rel
 
@@ -266,8 +281,8 @@ def ck01(C):
             ok = ok and bool((np.abs(S - S0) <= tol).all())
         Wc, ac = arm.ix.prepare(Qp, 1)                             # C++ query transform vs numpy
         par["max_err_prepare_ppm"] = 1e6 * float((np.abs(Wc - W).max(1) / np.maximum(np.abs(W).max(1), 1e-30)).max())
+        C.row(**fin(kind="parity", parity_ok=ok, npar=len(Qp), **par, **base_cols(C, arm)))   # recorded even if it fails
         assert ok, ("kernel parity failed", arm.name(), par)
-        C.row(**fin(kind="parity", parity_ok=ok, npar=len(Qp), **par, **base_cols(C, arm)))
         del arm
 
 
@@ -299,6 +314,7 @@ def ck02(C):
             else:
                 r = timed(f4, bt)
                 C.row(**fin(kind="speed", engine="r4_lut_numba", isa="numba", threads=1, batch=b, n_timed=arm.ix.n, **r,
+                            r4_kernel="lp_byte" if b == 1 else "lp_batch",
                             r4_err_over_tol=r4rel,
                             ns_item_q=1e9 * r["mean_ms"] / 1e3 / (b * arm.ix.n), **bc))
         del arm, ixs, f4
@@ -326,7 +342,8 @@ def gate_ck(rows):
     """Gate G3 (W1-04 -> W2-03): kernel correct (every parity row: scalar vs numpy reference within tolerance and
     every SIMD path vs scalar within tolerance; recall equal to the reference up to ties), BPE equals the layout
     formula, and the best SIMD path is not slower than the scalar reference (ns per (query, item), same arm, batch,
-    threads). evaluable needs >= 1 parity row and >= 1 (scalar, SIMD) timing pair."""
+    threads). evaluable needs >= 1 parity row and >= 1 (scalar, SIMD) timing pair; incomplete output (an arm or a
+    (batch, threads) point missing because a check raised) is a FAIL."""
     par = [r for r in rows if r.get("kind") == "parity"]
     spd = [r for r in rows if r.get("kind") == "speed" and r.get("engine") in K.ISAS and "ns_item_q" in r]
     allr = [r for r in rows if r.get("kind") in ("parity", "speed", "scale") and "bpe_ok" in r]
@@ -349,6 +366,23 @@ def gate_ck(rows):
             pairs += 1
             if min(simd) > g["scalar"]:
                 fails.append(f"slower than scalar {key}: {min(simd):.3g} > {g['scalar']:.3g} ns/item/query")
+    # completeness (A2): a check that raised (assert in Arm / recall / parity) leaves its rows MISSING, never a False
+    # row, so partial output must not pass. Every (data, seed) with parity rows needs every CK01 arm; every (data, seed)
+    # with kernel speed rows needs every CK02 arm, and every (arm, batch, threads) group needs scalar AND a SIMD engine.
+    for ds in sorted({(r.get("data"), r.get("seed")) for r in par}, key=str):
+        have = {(r.get("method"), r.get("B")) for r in par if (r.get("data"), r.get("seed")) == ds}
+        miss = [a for a in ARMS01_FULL if a not in have]
+        if miss:
+            fails.append(f"parity incomplete {ds}: missing {miss}")
+    for ds in sorted({k[:2] for k in groups}, key=str):
+        grid = {(bt, th) for bt in BATCHES for th in {k[5] for k in groups if k[:2] == ds}}   # batches x threads run
+        for arm in ARMS02:
+            have = {k[4:6] for k, g in groups.items() if k[:2] == ds and k[2:4] == arm and "scalar" in g and len(g) > 1}
+            if have != grid:
+                fails.append(f"speed incomplete {ds} {arm}: missing (batch, threads) {sorted(grid - have)}")
+    for key, g in groups.items():
+        if "scalar" not in g or len(g) < 2:
+            fails.append(f"speed group without scalar/SIMD pair {key}: {sorted(g)}")
     evaluable = len(par) > 0 and pairs > 0
     details = f"parity_rows={len(par)} bpe_rows={len(allr)} speed_pairs={pairs} fails={len(fails)}"
     if fails:

@@ -17,6 +17,9 @@ case "$1" in
       if ! pgrep -f "kaggle_ops.orchestrate $R/plan.json" >/dev/null && [ "$(open_sessions)" != "0" ]; then
         echo "=== watchdog restart $(date -u)" >> $R/orch.log; start
       fi
+      if ! pgrep -f "kaggle_ops.orchestrate $R/plan.json" >/dev/null && [ "$(open_sessions)" = "0" ]; then
+        echo "=== watchdog exit: no open sessions $(date -u)" >> $R/orch.log; exit 0
+      fi
       sleep 120
     done ;;
   *) echo "usage: run_r5.sh start|watchdog"; exit 2 ;;

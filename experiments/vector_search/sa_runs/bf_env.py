@@ -61,7 +61,9 @@ CANDIDATES = (
          api_re=r"(?i)lean|lvq|flat|vamana|compress", clone=False,
          note="pip name and module name from memory, not confirmed; LeanVec may need x86 AVX-512 at run time"),
     dict(key="turboquant", title="TurboQuant (online vector quantisation, near-optimal distortion rate)", paper="arXiv 2504.19874",
-         pip=None, module=None, repo=None, verified=False, attrs=(), note="no official code location known"),
+         pip=None, module=None, repo=None, verified=False, attrs=(),
+         note="authors' code location unknown; official-LIBRARY route: faiss >= 1.16 ScalarQuantizer qtypes QT_<b>bit_tqmse / "
+              "QT_<b>bit_tq (baselines faiss_tqmse / faiss_tq, faiss's implementation)"),
     dict(key="dashquant", title="DASHQuant", paper="arXiv 2605.13810", pip=None, module=None, repo=None, verified=False,
          attrs=(), note="no official code location known"),
     dict(key="saq", title="SAQ (code adjustment + dimension segmentation)", paper="arXiv 2509.12086", pip=None, module=None,
@@ -96,7 +98,14 @@ BASELINES = {
     "svs_lvq": dict(cand="svs", attrs=(), harness=False, desc="LVQ (Intel SVS)"),
     "leanvec": dict(cand="svs", attrs=(), harness=False, desc="LeanVec (Intel SVS)"),
     "leanvec_ood": dict(cand="svs", attrs=(), harness=False, desc="LeanVec-OOD (Intel SVS)"),
-    "turboquant": dict(cand="turboquant", attrs=(), harness=False, desc="TurboQuant"),
+    "faiss_tqmse": dict(cand="faiss", attrs=("IndexScalarQuantizer",), harness=True,
+                        desc="TurboQuant MSE-optimised scalar quantiser as implemented in faiss >= 1.16 (QT_<b>bit_tqmse; not the authors' code)"),
+    "faiss_tq": dict(cand="faiss", attrs=("IndexScalarQuantizer",), harness=True,
+                     desc="full TurboQuant (b-bit MSE + 1-bit QJL + factors) as implemented in faiss >= 1.16 (QT_<b>bit_tq)"),
+    "faiss_eden": dict(cand="faiss", attrs=("IndexScalarQuantizer",), harness=True,
+                       desc="EDEN scalar quantiser as implemented in faiss >= 1.16 (QT_<b>bit_eden)"),
+    "turboquant": dict(cand="turboquant", attrs=(), harness=False,
+                       desc="TurboQuant, authors' code (the faiss route is faiss_tqmse / faiss_tq)"),
     "dashquant": dict(cand="dashquant", attrs=(), harness=False, desc="DASHQuant"),
     "saq": dict(cand="saq", attrs=(), harness=False, desc="SAQ"),
     "ash": dict(cand="ash", attrs=(), harness=False, desc="ASH"),
@@ -247,6 +256,8 @@ def probe_candidate(c, no_install, src_root, deadline, cfile):
                 # official API that a pip upgrade provides; one upgrade attempt, the preinstalled build is kept if it fails
                 want = [a for a, v in (p.get("attrs") or {}).items() if not v]
                 if mod == "faiss" and not p.get("rabitq_multibit"): want.append("IndexRaBitQ(d, metric, nb_bits)")
+                if mod == "faiss" and not any(q.endswith(("_tq", "_tqmse", "_eden")) for q in (p.get("sq_qtypes") or [])):
+                    want.append("ScalarQuantizer QT_*_tq / _tqmse / _eden (faiss >= 1.16)")
                 if want and not no_install and c.get("pip") and time.time() < deadline:
                     r = _pip(c["pip"], int(os.environ.get("BF_PIP_TIMEOUT", "900")), cfile, upgrade=True)
                     rec["steps"].append(dict(step="pip --upgrade (preinstalled lacks %s)" % want, cmd=r["cmd"], rc=r["rc"],

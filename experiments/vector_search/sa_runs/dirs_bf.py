@@ -35,6 +35,10 @@ global_floats [amortised codebooks / rotations / means, reported separately], bi
                                           global = 2 d (per-dim vmin, vdiff) or 2 (uniform qtype).
 * faiss_rabitq (IndexRaBitQ, B bits):     bits_total = 8 code_size (faiss bytes per item: codes + per-vector factors);
                                           bits_code = B d; side = 8 code_size - B d; global = d (centroid) + d^2 if rotated.
+* faiss_tqmse / faiss_tq / faiss_eden (faiss >= 1.16 ScalarQuantizer qtypes QT_<B>bit_tqmse / _tq / _eden; faiss's
+  implementation, not the TurboQuant / EDEN authors' code): bits_total = 8 sa_code_size() (measured, asserted);
+  bits_code = B d; side = the rest (QJL bit, factors, padding); global = d^2 if an extra random rotation + d if centred
+  (library-internal tables not counted). Ranked by faiss's own search.
 * scann_ah (lut16, dims_per_block = 4/B): bits_code = 4 ceil(d / dpb) (counted from the documented code layout, not
                                           measured from process memory); side 0; global = 16 dpb ceil(d / dpb).
 * proxies: as in dirs_aa (PQ / OPQ / AVQ-16 as above; RaBitQ proxy: B d + 32 + pad; SQ proxy: B d + pad).
@@ -45,10 +49,19 @@ Directions: BF01 = pilot (data t2i --nitems 100000, dbp --nitems 50000), B in {2
 baseline + proxy + proxy_check. BF02 = fair table (t2i 1M, dbp --nitems 300000, msm, hpq, deep), B in {1, 2, 3, 4},
 official baselines vs joint_qaware (kappa = 1), joint (kappa on Q_val) and joint+ (dirs_aa.JP) at equal bits_total.
 
+Q_val grids (equal tuning freedom, rule A1/A6; joint+ has ~17 candidates): faiss_pq nbits {8,4} x centred x k-means
+niter {25,50} (8); faiss_opq nbits {8,4} x centred x OPQ niter {25,50} (8); fast-scan centred x niter (4); SQ range
+statistic (6); RaBitQ rotation x qb {0,4,8} x centered (12, knobs only where exposed); ScaNN t {.1,.2,.3,.4} x
+training_iterations {10,20} (8); TurboQuant / EDEN qtypes: extra rotation x centring (4). n_cands is in every final row.
+
+Completeness: every job writes summary='plan' (planned and proxied (B, baseline) pairs) before any arm and
+summary='done' at the end; every planned pair gets a final official row (ok / unsupported / failed / skipped). Gates
+(gate_bf, gate_complete) are not evaluable on an incomplete row set (crashed sessions leave partial files).
+
 Env knobs: BF_B (comma list of B; BF01 default 2,4; BF02 default 1,2,3,4), BF_BASE (comma list of baselines, default
 all with a harness), BF_BUDGET_H (3.5: plan; (B, baseline) pairs are dropped, largest B / lowest priority first, with a
 summary='budget' row), BF_HARD_H (3.9: runtime guard per arm), BF_NTRAIN (official training sample, 100000; faiss
-sub-samples further by its own defaults), BF_OPQ_NITER (faiss OPQMatrix niter, default = faiss default 50),
+sub-samples further by its own defaults), BF_OPQ_NITER (comma list replacing the OPQ niter grid),
 BF_SEARCH_NQ (200), BF_PROXY (1; 0 = no proxy arms), BF_PROXY_TOL (0.01: |delta r10| for verdict 'match'),
 BF_PROXY_NTRAIN / BF_PROXY_OPQ_OUTER (smoke only; defaults = dirs_aa: 25k / 20k items, 10 OPQ rounds), plus the bf_env
 knobs (BF_NO_INSTALL=1 for offline smoke). faiss / scann are imported lazily (this module imports without them)."""
@@ -66,15 +79,26 @@ from qvs.sa import recall_rows, topk
 F32, F64 = np.float32, np.float64
 L_TOP = 100                                   # depth of every official / proxy top list (rerank depth 100)
 BF01_B, BF02_B = (2, 4), (1, 2, 3, 4)
-PRIORITY = ("faiss_pq", "scann_ah", "faiss_opq", "faiss_rabitq", "faiss_sq", "faiss_pq_fastscan")
-PQ_GRID = ((8, 0), (8, 1), (4, 0), (4, 1))    # (nbits, centred) of faiss IndexPQ, chosen on Q_val
-FS_GRID = (0, 1)                              # centred, IndexPQFastScan
+PRIORITY = ("faiss_pq", "scann_ah", "faiss_tq", "faiss_opq", "faiss_rabitq", "faiss_tqmse", "faiss_sq", "faiss_eden",
+            "faiss_pq_fastscan")
+# Q_val grids (rule A1/A6: joint+ chooses among ~17 Q_val candidates, so every baseline gets >= ~8 where the library
+# has knobs; n_cands is recorded per arm). k-means niter is faiss ClusteringParameters.niter (default 25).
+PQ_GRID = tuple((nb, c, it) for nb in (8, 4) for c in (0, 1) for it in (25, 50))    # IndexPQ: nbits, centred, niter
+OPQ_GRID = tuple((nb, c, it) for nb in (8, 4) for c in (0, 1) for it in (25, 50))   # OPQMatrix niter (faiss default 50)
+FS_GRID = tuple((c, it) for c in (0, 1) for it in (25, 50))                         # IndexPQFastScan: centred, niter
 SCANN_TS = (0.1, 0.2, 0.3, 0.4)               # relative threshold t; ScaNN gets T = t * rms|x| (absolute dot product)
+SCANN_IT = (10, 20)                           # ScaNN AH training_iterations (default 10)
+RQ_QBS = (0, 4, 8)                            # faiss IndexRaBitQ query bits (0 = float query), when the knob exists
+TQ_FAM = {"faiss_tqmse": "tqmse", "faiss_tq": "tq", "faiss_eden": "eden"}  # faiss >= 1.16 QT_<b>bit_<fam> qtypes
+TQ_GRID = tuple((r, c) for r in (0, 1) for c in (0, 1))                    # extra random rotation, centring
 SCANN_DPB = {1: 4, 2: 2, 4: 1}                # lut16 (4 bits per block): bits per dim = 4 / dims_per_block
 SQ_QT = {4: "QT_4bit", 6: "QT_6bit", 8: "QT_8bit"}
 SQ_RS = (("RS_minmax", 0.0), ("RS_meanstd", 3.0), ("RS_quantiles", 0.001), ("RS_quantiles", 0.01), ("RS_optim", 0.0))
-RQ_QB = (0, 8)                                # faiss IndexRaBitQ query bits (0 = float query), when the knob exists
-HARNESS = ("faiss_pq", "faiss_pq_fastscan", "faiss_opq", "faiss_sq", "faiss_rabitq", "scann_ah")
+HARNESS = ("faiss_pq", "faiss_pq_fastscan", "faiss_opq", "faiss_sq", "faiss_rabitq", "scann_ah", "faiss_tqmse", "faiss_tq",
+           "faiss_eden")
+PROXIED = ("faiss_pq", "faiss_pq_fastscan", "faiss_opq", "faiss_sq", "faiss_rabitq", "scann_ah")   # have an in-repo proxy
+TQ_NOTE = ("faiss's implementation of TurboQuant / EDEN (ScalarQuantizer qtype), NOT the paper authors' code; "
+           "global_floats counts only the rotation / mean added here (library-internal tables not counted)")
 RERANK_NOTE = "exact rerank of the compressed top-100 with the ORIGINAL float32 vectors"
 FLOPS = 2e10                                  # unmeasured planning constants (dirs_aa EVAL_C implies ~3e10 BLAS flop/s; calibrate from BF01)
 RQ_C, SC_C = 3e-10, 5e-10                     # s per (query x item x dim) RaBitQ flat scan, per (query x item x block) ScaNN
@@ -135,6 +159,10 @@ def acct_opq(d, nbytes, nbits=8):
     nsub, dp, ds = layout(d, nbytes, nbits); return _acc(nsub * nbits, 0, (2 ** nbits) * dp + dp * dp + d)
 
 
+def acct_opq_c(d, nbytes, nbits=8, centred=1):
+    nsub, dp, ds = layout(d, nbytes, nbits); return _acc(nsub * nbits, 0, (2 ** nbits) * dp + dp * dp + (d if centred else 0))
+
+
 def acct_sq(d, B, uniform=False):
     B = int(B); return _acc(B * d, pad8(B * d), 2 if uniform else 2 * d)
 
@@ -147,6 +175,14 @@ def acct_rabitq(d, B, code_size_bytes, rot):
 
 def acct_scann(d, B):
     dpb = SCANN_DPB[int(B)]; nblk = -(-d // dpb); return _acc(4 * nblk, 0, 16 * dpb * nblk)
+
+
+def acct_tq(d, b, code_size_bytes, rot, centred):
+    """faiss TurboQuant / EDEN qtypes: bits_total = 8 code_size (measured from the index); nominal b bits per dim are the
+    code, the rest (QJL bit, per-vector factors, padding) is per-item side info."""
+    tot = 8 * int(code_size_bytes); code = int(b) * d
+    if tot < code: raise Unsupported(f"faiss code_size {code_size_bytes} B < {b} bits x {d} dims")
+    return _acc(code, tot - code, (d * d if rot else 0) + (d if centred else 0))
 
 
 def amortised(acc, n):
@@ -266,25 +302,33 @@ def _cfgs(cfg):
     return ",".join(f"{k}={v}" for k, v in cfg.items())
 
 
+def _set_niter(pq, it):
+    """faiss ProductQuantizer k-means iterations (ClusteringParameters.niter); False if the knob is not exposed."""
+    cp = getattr(pq, "cp", None)
+    if cp is None or not hasattr(cp, "niter"): return False
+    cp.niter = int(it); return int(cp.niter) == int(it)
+
+
 def off_faiss_pq(C, B, env):
     faiss = _faiss(env); M = faiss.METRIC_INNER_PRODUCT; nb = nbytes_of(C, B)
 
     def make(cfg):
         nsub, dp, ds = layout(C.d, nb, cfg["nbits"]); idx = faiss.IndexPQ(dp, nsub, cfg["nbits"], M)
+        if not _set_niter(idx.pq, cfg["niter"]): raise Unsupported("IndexPQ.pq.cp.niter not exposed")
         return idx, None, Prep(C, nsub, dp, cfg["centred"]), acct_pq(C.d, nb, cfg["nbits"], cfg["centred"])
-    best, tune = _decode_tune(C, [dict(nbits=a, centred=c) for a, c in PQ_GRID], make)
+    best, tune = _decode_tune(C, [dict(nbits=a, centred=c, niter=it) for a, c, it in PQ_GRID], make)
     return _decode_final(C, B, "faiss_pq", best), tune, dict(best["cfg"])
 
 
 def off_faiss_opq(C, B, env):
-    faiss = _faiss(env); M = faiss.METRIC_INNER_PRODUCT; nb = nbytes_of(C, B); niter = os.environ.get("BF_OPQ_NITER")
+    faiss = _faiss(env); M = faiss.METRIC_INNER_PRODUCT; nb = nbytes_of(C, B); ov = os.environ.get("BF_OPQ_NITER")
+    grid = OPQ_GRID if not ov else tuple((a, c, int(x)) for a in (8, 4) for c in (0, 1) for x in ov.split(","))
 
     def make(cfg):
-        nsub, dp, ds = layout(C.d, nb, 8); opq = faiss.OPQMatrix(dp, nsub)
-        if niter: opq.niter = int(niter)
-        pq = faiss.IndexPQ(dp, nsub, 8, M); idx = faiss.IndexPreTransform(opq, pq)
-        return idx, (opq, pq), Prep(C, nsub, dp, 1), acct_opq(C.d, nb)
-    best, tune = _decode_tune(C, [dict(nbits=8, centred=1, niter=int(niter) if niter else "faiss_default")], make)
+        nsub, dp, ds = layout(C.d, nb, cfg["nbits"]); opq = faiss.OPQMatrix(dp, nsub); opq.niter = int(cfg["niter"])
+        pq = faiss.IndexPQ(dp, nsub, cfg["nbits"], M); idx = faiss.IndexPreTransform(opq, pq)
+        return idx, (opq, pq), Prep(C, nsub, dp, cfg["centred"]), acct_opq_c(C.d, nb, cfg["nbits"], cfg["centred"])
+    best, tune = _decode_tune(C, [dict(nbits=a, centred=c, niter=it) for a, c, it in grid], make)
     return _decode_final(C, B, "faiss_opq", best), tune, dict(best["cfg"])
 
 
@@ -311,7 +355,8 @@ def off_faiss_fastscan(C, B, env):
 
     def build(cfg):
         pr = Prep(C, nsub, dp, cfg["centred"]); idx = faiss.IndexPQFastScan(dp, nsub, 4, M); acc = acct_pq(C.d, nb, 4, cfg["centred"])
-        assert 8 * int(idx.code_size) == acc["bits_code"], ("fast-scan code size", int(idx.code_size), acc)
+        if not _set_niter(idx.pq, cfg["niter"]): raise Unsupported("IndexPQFastScan.pq.cp.niter not exposed")
+        if 8 * int(idx.code_size) != acc["bits_code"]: raise RuntimeError(f"fast-scan code size {int(idx.code_size)} != {acc}")
         t = time.time(); idx.train(pr.x(C.X[R])); tr = time.time() - t; t = time.time()
         for s, e in chunks(C.n): idx.add(pr.x(C.X[s:e]))
         te = time.time() - t
@@ -319,14 +364,14 @@ def off_faiss_fastscan(C, B, env):
         def srch(Q, k):
             return idx.search(pr.q(Q), int(k))[1]
         return srch, (idx, pr), acc, dict(train_s=round(tr, 2), encode_s=round(te, 2), ntrain=int(len(R)), code_size_bytes=int(idx.code_size))
-    best, tune = _search_tune(C, [dict(nbits=4, centred=c) for c in FS_GRID], build)
+    best, tune = _search_tune(C, [dict(nbits=4, centred=c, niter=it) for c, it in FS_GRID], build)
     return _search_final(C, B, "faiss_pq_fastscan", best), tune, dict(best["cfg"])
 
 
 def off_faiss_rabitq(C, B, env):
     faiss = _faiss(env); M = faiss.METRIC_INNER_PRODUCT; B = int(B)
     mk = (lambda: faiss.IndexRaBitQ(C.d, M)) if B == 1 else (lambda: faiss.IndexRaBitQ(C.d, M, B))
-    probe = mk(); has_qb = hasattr(probe, "qb")
+    probe = mk(); has_qb = hasattr(probe, "qb"); has_cen = hasattr(probe, "centered")
     if B > 1 and hasattr(probe, "nb_bits") and int(probe.nb_bits) != B:
         raise Unsupported(f"IndexRaBitQ(d, metric, {B}) gave nb_bits={int(probe.nb_bits)}")
     acct_rabitq(C.d, B, int(probe.code_size), False)             # raises Unsupported if the code is not B bits per dim
@@ -336,7 +381,10 @@ def off_faiss_rabitq(C, B, env):
     def build(cfg):
         inner = mk()
         if cfg["qb"] != "n/a":
-            inner.qb = int(cfg["qb"]); assert int(inner.qb) == int(cfg["qb"])
+            inner.qb = int(cfg["qb"])
+            if int(inner.qb) != int(cfg["qb"]): raise RuntimeError(f"qb not set ({int(inner.qb)})")
+        if cfg["centered"] != "n/a":
+            inner.centered = bool(cfg["centered"])
         if cfg["rot"]:
             rr = faiss.RandomRotationMatrix(C.d, C.d); rr.init(int(C.seed + 31)); idx = faiss.IndexPreTransform(rr, inner); keep = (rr, inner)
         else:
@@ -349,7 +397,8 @@ def off_faiss_rabitq(C, B, env):
         def srch(Q, k):
             return idx.search(np.ascontiguousarray(Q, F32), int(k))[1]
         return srch, (idx, keep), acc, dict(train_s=round(tr, 2), encode_s=round(te, 2), ntrain=int(len(R)), code_size_bytes=int(inner.code_size))
-    cfgs = [dict(rot=r, qb=q) for r in (0, 1) for q in (RQ_QB if has_qb else ("n/a",))]
+    cfgs = [dict(rot=r, qb=q, centered=c) for r in (0, 1) for q in (RQ_QBS if has_qb else ("n/a",))
+            for c in ((0, 1) if has_cen else ("n/a",))]
     best, tune = _search_tune(C, cfgs, build)
     return _search_final(C, B, "faiss_rabitq", best), tune, dict(best["cfg"])
 
@@ -363,7 +412,7 @@ def off_scann(C, B, env):
     def build(cfg):                           # frac_norm_le_T: items with |x| <= T, where ScaNN's anisotropic cost ratio
         Tabs = float(cfg["t"] * rms); t = time.time()   # T^2 / (|x|^2 - T^2) is not positive (recorded, review r5)
         sr = scann.scann_ops_pybind.builder(C.X, L_TOP, "dot_product").score_ah(
-            dpb, anisotropic_quantization_threshold=Tabs, training_sample_size=nt).build()
+            dpb, anisotropic_quantization_threshold=Tabs, training_sample_size=nt, training_iterations=int(cfg["iters"])).build()
         tb = time.time() - t
 
         def srch(Q, k):
@@ -371,8 +420,39 @@ def off_scann(C, B, env):
         return srch, sr, acc, dict(train_s=round(tb, 2), encode_s=None, build_s=round(tb, 2), T_abs=round(Tabs, 6),
                                    rms_norm=round(rms, 6), dims_per_block=dpb, ntrain=nt, hash="lut16",
                                    frac_norm_le_T=round(float(np.mean(nrm <= Tabs)), 6))
-    best, tune = _search_tune(C, [dict(t=t) for t in SCANN_TS], build)
+    best, tune = _search_tune(C, [dict(t=t, iters=it) for t in SCANN_TS for it in SCANN_IT], build)
     return _search_final(C, B, "scann_ah", best), tune, dict(best["cfg"])
+
+
+def tq_qtype(B, fam):
+    return f"QT_{int(B)}bit_{fam}"
+
+
+def off_faiss_tq(C, B, env, name):
+    """faiss >= 1.16 TurboQuant-MSE / full TurboQuant (MSE + 1-bit QJL + factors) / EDEN ScalarQuantizer qtypes at the
+    nominal b = B. The library's own search ranks (non-linear estimator for 'tq'); bits from 8 sa_code_size()."""
+    faiss = _faiss(env); M = faiss.METRIC_INNER_PRODUCT; qt = tq_qtype(B, TQ_FAM[name])
+    if not hasattr(faiss.ScalarQuantizer, qt): raise Unsupported(f"faiss {getattr(faiss, '__version__', '?')} has no {qt}")
+    R = rsample(C, ntrain_off(), seed=C.seed + 101)
+
+    def build(cfg):
+        pr = Prep(C, C.d, C.d, cfg["centred"]); inner = faiss.IndexScalarQuantizer(C.d, getattr(faiss.ScalarQuantizer, qt), M)
+        if cfg["rot"]:
+            rr = faiss.RandomRotationMatrix(C.d, C.d); rr.init(int(C.seed + 37)); idx = faiss.IndexPreTransform(rr, inner); keep = (rr, inner)
+        else:
+            idx = inner; keep = (inner,)
+        cs = int(idx.sa_code_size()); acc = acct_tq(C.d, B, cs, cfg["rot"], cfg["centred"])
+        if 8 * cs != acc["bits_total"]: raise RuntimeError(f"accounting {acc} != 8 x sa_code_size {cs}")
+        t = time.time(); idx.train(pr.x(C.X[R])); tr = time.time() - t; t = time.time()
+        for s, e in chunks(C.n): idx.add(pr.x(C.X[s:e]))
+        te = time.time() - t
+
+        def srch(Q, k):
+            return idx.search(pr.q(Q), int(k))[1]
+        return srch, (idx, keep, pr), acc, dict(train_s=round(tr, 2), encode_s=round(te, 2), ntrain=int(len(R)), code_size_bytes=cs,
+                                                qtype=qt, impl_note=TQ_NOTE)
+    best, tune = _search_tune(C, [dict(qtype=qt, rot=r, centred=c) for r, c in TQ_GRID], build)
+    return _search_final(C, B, name, best), tune, dict(best["cfg"])
 
 
 def sup_any(C, B, env):
@@ -402,32 +482,52 @@ def sup_scann(C, B, env):
     return True, ""
 
 
+def sup_tq(name):
+    def f(C, B, env):
+        if not float(B).is_integer(): return False, "fractional B"
+        qt = tq_qtype(B, TQ_FAM[name]); q = env["candidates"].get("faiss", {}).get("sq_qtypes")
+        if q is not None and qt not in q:
+            return False, f"faiss {env['candidates'].get('faiss', {}).get('version')} has no {qt} (TurboQuant / EDEN qtypes need faiss >= 1.16)"
+        return True, ""
+    return f
+
+
 RUNNERS = {"faiss_pq": (off_faiss_pq, sup_any), "faiss_pq_fastscan": (off_faiss_fastscan, sup_any),
            "faiss_opq": (off_faiss_opq, sup_any), "faiss_sq": (off_faiss_sq, sup_sq),
            "faiss_rabitq": (off_faiss_rabitq, sup_rabitq), "scann_ah": (off_scann, sup_scann)}
+for _n in TQ_FAM:
+    RUNNERS[_n] = ((lambda nm: (lambda C, B, env: off_faiss_tq(C, B, env, nm)))(_n), sup_tq(_n))
 
 
 # ============================================================== cost model (planning only; constants unmeasured)
 def est_official(name, n, d, B):
+    """Seconds for one official arm (all Q_val candidates + final evaluation). Unmeasured constants."""
     nb = max(1, int(np.floor(B * d / 8 + 1e-9))); nt = min(n, 100_000); ev = c_eval(n, d)
     if name == "faiss_pq":
         s = 0.0
-        for nbits, _ in PQ_GRID:
+        for nbits, _, it in PQ_GRID:
             K = 2 ** nbits; nsub, dp, _ = layout(d, nb, nbits)
-            s += (25 * 2 * K * dp * min(nt, 256 * K) + 2 * K * dp * n) / FLOPS + ev / 3 + 1e-9 * n * dp
+            s += (it * 2 * K * dp * min(nt, 256 * K) + 2 * K * dp * n) / FLOPS + ev / 3 + 1e-9 * n * dp
         return s + ev + 200 * n * nb * 2e-9
     if name == "faiss_pq_fastscan":
-        nsub, dp, _ = layout(d, nb, 4); return 2 * ((25 * 32 * dp * 4096 + 32 * dp * n) / FLOPS + 1000 * n * nsub * 1e-10) + 3000 * n * nsub * 1e-10
+        nsub, dp, _ = layout(d, nb, 4)
+        return sum((it * 32 * dp * 4096 + 32 * dp * n) / FLOPS + 1000 * n * nsub * 1e-10 for _, it in FS_GRID) + 3000 * n * nsub * 1e-10
     if name == "faiss_opq":
-        nsub, dp, _ = layout(d, nb, 8); m = min(nt, 65536)
-        return 50 * (4 * 2 * 256 * dp * m + 2 * dp * dp * m) / FLOPS + 2 * 256 * dp * n / FLOPS + ev * 4 / 3
+        s = 0.0; m = min(nt, 65536)
+        for nbits, _, it in OPQ_GRID:
+            K = 2 ** nbits; nsub, dp, _ = layout(d, nb, nbits)
+            s += it * (4 * 2 * K * dp * m + 2 * dp * dp * m) / FLOPS + 2 * K * dp * n / FLOPS + ev / 3
+        return s + ev
     if name == "faiss_sq":
         return 6 * (2e-8 * n * d + ev / 3) + ev
     if name == "faiss_rabitq":
-        return 4 * (1e-8 * n * d + 1000 * n * d * RQ_C) + 3000 * n * d * RQ_C
+        return len(RQ_QBS) * 2 * 2 * (1e-8 * n * d + 1000 * n * d * RQ_C) + 3000 * n * d * RQ_C
+    if name in TQ_FAM:
+        return len(TQ_GRID) * (2e-8 * n * d + 1000 * n * d * RQ_C) + 3000 * n * d * RQ_C
     if name == "scann_ah":
         dpb = SCANN_DPB.get(int(B), 1); nblk = -(-d // dpb)
-        return 4 * (10 * 2 * 16 * nt * d / FLOPS + 1e-8 * n * d + 1000 * n * nblk * SC_C) + 3000 * n * nblk * SC_C
+        return sum(it * 2 * 16 * nt * d / FLOPS + 1e-8 * n * d + 1000 * n * nblk * SC_C for _ in SCANN_TS for it in SCANN_IT) \
+            + 3000 * n * nblk * SC_C
     return 0.0
 
 
@@ -453,7 +553,7 @@ def est_job(C, label, Bs, bases, proxy, env=None):
         for b in bases:
             if b not in RUNNERS: continue
             runs = env is None or (bf_env.status_of(env, b)["status"] == "supported" and RUNNERS[b][1](C, B, env)[0])
-            e = (est_official(b, C.n, C.d, B) if runs else 0.0) + (est_proxy(b, C.n, C.d, B) if proxy else 0.0)
+            e = (est_official(b, C.n, C.d, B) if runs else 0.0) + (est_proxy(b, C.n, C.d, B) if proxy and b in PROXIED else 0.0)
             if label == "BF02" and runs: e += c_jp(C.n, C.d)
             if e > 0: items.append((B, b, e))
     return sum(e for *_, e in items), items
@@ -468,6 +568,9 @@ def plan(C, label, Bs, bases, proxy, env=None):
     _row(C, summary="budget", direction=label, est_hours=round(tot / 3600, 3), budget_hours=budget / 3600, dropped=str(drop),
          reduced=int(bool(drop)), nitems=int(C.n), dim=int(C.d), est_model="unmeasured constants (FLOPS, RQ_C, SC_C); calibrate from BF01 rows")
     log("BF plan", label, f"est {tot / 3600:.2f} h", "drop", drop)
+    # the complete expected row set (read by gate_bf / gate_complete): every (B, baseline) gets a final official row
+    _row(C, summary="plan", direction=label, planned=";".join(f"{B}:{b}" for B in Bs for b in bases),
+         proxied=";".join(f"{B}:{b}" for B in Bs for b in bases if proxy and b in PROXIED and (B, b) not in drop))
     return set(drop)
 
 
@@ -518,6 +621,10 @@ def proxy_pq(C, B, nbits, centred, ntrain):
                   nsub=nsub, ds=ds, ntrain=int(len(R)), train_s=round(tf, 2), encode_s=round(te, 2))
 
 
+def _proxy_skip(C, B, name, why):
+    _row(C, B=B, arm=f"proxy:{name}", impl="proxy", baseline=name, stage="final", status="skipped", reason=why); return None
+
+
 def run_proxy(C, B, name, knobs, g):
     """The in-repo proxy of `name` on the same split; knobs = the official Q_val choice (or defaults). Returns arm/None.
     Proxy exceptions are bugs of this repo: they propagate (rc != 0)."""
@@ -534,14 +641,14 @@ def run_proxy(C, B, name, knobs, g):
     elif name == "faiss_opq":
         a = opq_arm(C, B, nb, int(pn) if pn else OPQ_NTRAIN, int(_env_f("BF_PROXY_OPQ_OUTER", 10)))
     elif name == "faiss_sq":
-        if not float(B).is_integer(): return None
+        if not float(B).is_integer(): return _proxy_skip(C, B, name, "fractional B")
         a = sq_arm(C, int(B), knobs.get("proxy_rs", "minmax")); note = knobs.get("proxy_note", "")
     elif name == "faiss_rabitq":
-        if not float(B).is_integer(): return None
+        if not float(B).is_integer(): return _proxy_skip(C, B, name, "fractional B")
         a = rabitq_arm(C, int(B)); note = "proxy stores 1 float per item; faiss stores its own factor set (see bits)"
     elif name == "scann_ah":
         t_ = float(knobs.get("t", 0.2)); ar = avq_arms(C, B, nb, (t_,), int(pn) if pn else AVQ_NTRAIN, nbits=4)
-        if not ar: return None
+        if not ar: return _proxy_skip(C, B, name, "avq_arms returned no arm")
         a = ar[0]; note = "proxy: per-item eta = eta_of(t, d) on |x|-normalised direction; ScaNN: absolute T = t rms|x|"
     else:
         return None
@@ -551,14 +658,14 @@ def run_proxy(C, B, name, knobs, g):
 
 
 def proxy_check(C, B, name, off, pr, rng):
-    md, lo, hi = paired_ci(off["rt"], pr["rt"], rng); tol = _env_f("BF_PROXY_TOL", 0.01)
-    assert np.isfinite([md, lo, hi]).all(), (md, lo, hi)
-    verdict = "match" if abs(md) <= tol else ("official_better" if lo > 0 else ("proxy_better" if hi < 0 else "inconclusive"))
+    md, lo, hi = paired_ci(off["rt"], pr["rt"], rng); tol = _env_f("BF_PROXY_TOL", 0.01); fin = bool(np.isfinite([md, lo, hi]).all())
+    verdict = None if not fin else ("match" if abs(md) <= tol else ("official_better" if lo > 0 else ("proxy_better" if hi < 0 else "inconclusive")))
     _row(C, B=B, summary="proxy_check", baseline=name, proxy=pr["name"], cfg_official=off["cfg"], cfg_proxy=pr["cfg"],
          r10_official=off["m"]["r10"], r10_proxy=pr["m"]["r10"], delta_r10=md, ci_lo=lo, ci_hi=hi, significant=bool(lo > 0 or hi < 0),
          delta_r10_val=off["m"]["r10_val"] - pr["m"]["r10_val"], delta_r10_rerank100=off["m"]["r10_rerank100"] - pr["m"]["r10_rerank100"],
          bits_total_official=off["bits"], bits_total_proxy=pr["bits"], equal_bits=bool(abs(off["bits"] - pr["bits"]) < 1e-9),
          tol=tol, verdict=verdict)
+    assert fin, ("non-finite proxy_check", name, B, md, lo, hi)          # after the row (lesson r5: rows before asserts)
 
 
 def setup(C, label):
@@ -595,12 +702,12 @@ def bf01(C):
             if (B, name) in drop:
                 unsup_row(C, B, name, "skipped", "budget: dropped by plan (see summary=budget)", env); continue
             off, knobs = run_official(C, B, name, env, g)
-            if not prox or name not in RUNNERS: continue
+            if not prox or name not in PROXIED: continue
             pr = run_proxy(C, B, name, knobs, g)
             if off is not None and pr is not None: proxy_check(C, B, name, off, pr, rng)
             if off is not None: C.arrs[f"B{B}_{name}_rt"] = off["rt"].astype(F32)
             if pr is not None: C.arrs[f"B{B}_proxy_{name}_rt"] = pr["rt"].astype(F32)
-    flush_arrs(C)
+    flush_arrs(C); _row(C, summary="done", direction="BF01")
 
 
 @D("BF02", "fair table: OFFICIAL baselines (Q_val-tuned) vs joint_qaware (kappa=1), joint (kappa on Q_val) and joint+ rebuilt at "
@@ -634,15 +741,44 @@ def bf02(C):
             contrast_rows(C, B, [(f"joint+ - {name}", tri(arms["joint+"]), tri(off)),
                                  (f"joint_qaware (kappa=1) - {name}", tri(arms["joint (kappa=1)"]), tri(off)),
                                  (f"joint (kappa on Q_val) - {name}", tri(arms["joint (kappa on Q_val)"]), tri(off))], rng)
-    flush_arrs(C)
+    flush_arrs(C); _row(C, summary="done", direction="BF02")
 
 
-# ============================================================== gate G-BF
+# ============================================================== gates
+FINAL_OK = ("ok", "unsupported", "failed", "skipped")
+
+
+def gate_complete(rows, label):
+    """Completeness of the row set of every job (tag) of direction `label`: a plan row, a done row, a final official
+    row (status in FINAL_OK) for every planned (B, baseline), and for BF01 a final proxy row for every proxied pair.
+    Partial files of crashed sessions are fed to gates (lesson r5): any gap -> complete=False. Returns (complete,
+    missing list, number of jobs)."""
+    by = {}
+    for r in rows:
+        by.setdefault(r.get("tag"), []).append(r)
+    jobs = [t for t, rs in by.items() if any(r.get("summary") == "plan" and r.get("direction") == label for r in rs)]
+    missing = []
+    for t in jobs:
+        rs = by[t]; pl = [r for r in rs if r.get("summary") == "plan" and r.get("direction") == label][-1]
+        if not any(r.get("summary") == "done" and r.get("direction") == label for r in rs): missing.append(f"{t}: no done row")
+        fin = {(str(r.get("B")), r.get("baseline")) for r in rs if r.get("impl") == "official" and r.get("stage") == "final"
+               and r.get("status") in FINAL_OK}
+        prx = {(str(r.get("B")), r.get("baseline")) for r in rs if r.get("impl") == "proxy" and r.get("stage") == "final"
+               and r.get("status") in ("ok", "skipped")}
+        for key, have in (("planned", fin), ("proxied", prx)):
+            for it in filter(None, (pl.get(key) or "").split(";")):
+                B, b = it.split(":", 1)
+                if (B, b) not in have: missing.append(f"{t}: {key} {B}:{b} has no final row")
+    return bool(jobs) and not missing, missing, len(jobs)
+
+
 def gate_bf(rows):
     """G-BF (W0-04 -> W1-03): passed when at least one OFFICIAL baseline ran (status ok, final row) AND its proxy
-    comparison is recorded (summary=proxy_check). evaluable only if the feasibility probe ran with installation
-    allowed (a BF_NO_INSTALL smoke cannot pass or fail the gate)."""
+    comparison is recorded (summary=proxy_check). evaluable only if (a) every BF01 job's row set is complete
+    (gate_complete), (b) the feasibility probe ran with installation allowed (a BF_NO_INSTALL smoke cannot pass or fail
+    the gate) and (c) PyPI was reachable, unless an official baseline ran and was checked anyway."""
     rows = list(rows or [])
+    complete, missing, njobs = gate_complete(rows, "BF01")
     mat = [r for r in rows if r.get("summary") == "matrix"]
     real = [r for r in mat if not r.get("no_install")]
     ran = sorted({r["baseline"] for r in rows if r.get("impl") == "official" and r.get("stage") == "final" and r.get("status") == "ok"})
@@ -654,8 +790,9 @@ def gate_bf(rows):
     # review r5: with installation allowed but PyPI unreachable (pip probe failed), a FAIL says nothing about the
     # official code: not evaluable unless an official baseline actually ran and was checked
     offline = any(r.get("summary") == "host" and r.get("host_pypi_reachable") is False for r in rows)
-    evaluable = bool(real) and (bool(both) or not offline)
+    evaluable = complete and bool(real) and (bool(both) or not offline)
     return dict(passed=bool(evaluable and both), evaluable=evaluable,
-                details=dict(official_ok=ran, proxy_checked=chk, official_ok_and_checked=both, unsupported_or_failed=unsup,
-                             failed=failed, pypi_unreachable=offline, proxy_verdicts={f"B{k[0]}:{k[1]}": v for k, v in verdicts.items()},
+                details=dict(complete=complete, n_jobs=njobs, missing=missing[:50], official_ok=ran, proxy_checked=chk,
+                             official_ok_and_checked=both, unsupported_or_failed=unsup, failed=failed, pypi_unreachable=offline,
+                             proxy_verdicts={f"B{k[0]}:{k[1]}": v for k, v in verdicts.items()},
                              supported_in_matrix=sorted({r["baseline"] for r in real if r.get("status") == "supported"})))

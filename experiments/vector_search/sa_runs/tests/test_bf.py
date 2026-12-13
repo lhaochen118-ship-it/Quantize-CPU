@@ -92,17 +92,37 @@ def test_accounting():
             nb = max(1, int(np.floor(B * d / 8 + 1e-9)))
             for nbits in (8, 4):
                 assert bf.acct_pq(d, nb, nbits, 0)["bits_total"] == 8 * nb           # equal to the PQ target, any d
+    a = bf.acct_tq(200, 2, 50 + 25 + 8, rot=1, centred=0)
+    assert (a["bits_code"], a["bits_side_item"], a["bits_total"], a["global_floats"]) == (400, 264, 664, 200 * 200)
+    try:
+        bf.acct_tq(200, 3, 50, 0, 0); raise AssertionError("expected Unsupported")
+    except bf.Unsupported:
+        pass
+    assert bf.acct_opq_c(200, 50, 4, 0)["bits_code"] == 400 and bf.acct_opq_c(200, 50, 4, 0)["global_floats"] == 16 * 200 + 200 ** 2
+    assert bf.acct_opq_c(200, 50, 8, 1) == bf.acct_opq(200, 50)
     print("accounting OK")
 
 
 # ------------------------------------------------------------------ 3. gate
 def test_gate():
-    mat = [dict(summary="matrix", baseline="faiss_pq", status="supported", no_install=False)]
-    ok = [dict(impl="official", stage="final", status="ok", baseline="faiss_pq", B=2)]
-    chk = [dict(summary="proxy_check", baseline="faiss_pq", B=2, verdict="match")]
+    T = "dir_BF01_x_s0"
+    mat = [dict(tag=T, summary="plan", direction="BF01", planned="2:faiss_pq", proxied="2:faiss_pq"),
+           dict(tag=T, summary="done", direction="BF01"),
+           dict(tag=T, impl="proxy", stage="final", status="ok", baseline="faiss_pq", B=2),
+           dict(tag=T, summary="matrix", baseline="faiss_pq", status="supported", no_install=False)]
+    ok = [dict(tag=T, impl="official", stage="final", status="ok", baseline="faiss_pq", B=2)]
+    chk = [dict(tag=T, summary="proxy_check", baseline="faiss_pq", B=2, verdict="match")]
+    g = bf.gate_bf([r for r in mat if r.get("summary") != "done"] + ok + chk)            # crashed job: no done row
+    assert not g["evaluable"] and not g["passed"] and g["details"]["missing"], g
+    g = bf.gate_bf(mat + chk); assert not g["evaluable"] and not g["passed"], g          # planned pair without a final row
+    g = bf.gate_bf([r for r in mat if r.get("impl") != "proxy"] + ok + chk); assert not g["evaluable"], g   # proxy row missing
+    g = bf.gate_bf([r for r in mat + ok + chk if r.get("summary") != "plan"]); assert not g["evaluable"], g  # no plan row
+    c2 = [dict(r, tag="other") for r in mat if r.get("summary") == "plan"]               # second job, incomplete
+    g = bf.gate_bf(mat + ok + chk + c2); assert not g["evaluable"], g
     g = bf.gate_bf(mat + ok + chk); assert g["passed"] and g["evaluable"], g
     g = bf.gate_bf(mat + ok); assert not g["passed"] and g["evaluable"]
-    g = bf.gate_bf(mat + [dict(impl="official", stage="final", status="unsupported", baseline="faiss_pq", B=2)]); assert not g["passed"]
+    g = bf.gate_bf(mat + [dict(tag=T, impl="official", stage="final", status="unsupported", baseline="faiss_pq", B=2)])
+    assert not g["passed"] and g["evaluable"], g
     g = bf.gate_bf([dict(m, no_install=True) for m in mat] + ok + chk); assert not g["evaluable"] and not g["passed"]
     g = bf.gate_bf([]); assert g == dict(passed=False, evaluable=False, details=g["details"])
     off = [dict(summary="host", host_pypi_reachable=False)]                  # installs allowed, PyPI unreachable
@@ -136,12 +156,13 @@ class _Flat:
 class FIndexPQ(_Flat):
     def __init__(self, d, M, nbits, metric=0):
         super().__init__(); self.d, self.M, self.nbits = d, M, nbits; self.code_size = -(-M * nbits // 8)
+        self.pq = types.SimpleNamespace(cp=types.SimpleNamespace(niter=25))
 
     def train(self, x):
-        self.pq = PQ(self.M, self.nbits, iters=2, seed=0).fit(np.asarray(x, np.float32))
+        self._q = PQ(self.M, self.nbits, iters=max(1, self.pq.cp.niter // 25), seed=0).fit(np.asarray(x, np.float32))
 
     def add(self, x):
-        self.parts.append(self.pq.decode(self.pq.encode(np.asarray(x, np.float32))))
+        self.parts.append(self._q.decode(self._q.encode(np.asarray(x, np.float32))))
 
 
 class FIndexPQFastScan(FIndexPQ):
@@ -178,9 +199,15 @@ class FSQ:
     RS_minmax, RS_meanstd, RS_quantiles, RS_optim = 0, 1, 2, 3
 
 
+for _b in (1, 2, 3, 4, 8): setattr(FSQ, f"QT_{_b}bit_tqmse", 200 + _b)          # fake faiss >= 1.16 qtypes
+for _b in (2, 3, 4, 5): setattr(FSQ, f"QT_{_b}bit_tq", 300 + _b)
+for _b in range(1, 9): setattr(FSQ, f"QT_{_b}bit_eden", 400 + _b)
+
+
 class FIndexSQ(_Flat):
     def __init__(self, d, qt, metric=0):
         super().__init__(); self.bits = qt % 100; self.code_size = -(-self.bits * d // 8)
+        if qt // 100 == 3: self.code_size = -(-(self.bits + 1) * d // 8) + 8          # fake "full TurboQuant": + QJL bit + factors
         self.sq = types.SimpleNamespace(rangestat=0, rangestat_arg=0.0)
 
     def train(self, x):
@@ -193,7 +220,7 @@ class FIndexSQ(_Flat):
 
 class FIndexRaBitQ(_Flat):
     def __init__(self, d, metric=0, nb_bits=1):
-        super().__init__(); self.nb_bits, self.qb = nb_bits, 0; self.code_size = -(-d * nb_bits // 8) + 8
+        super().__init__(); self.nb_bits, self.qb, self.centered = nb_bits, 0, False; self.code_size = -(-d * nb_bits // 8) + 8
 
     def train(self, x):
         self.mu = x.mean(0)
@@ -214,7 +241,7 @@ class _SB:
     def __init__(self, db, k, dist):
         assert dist == "dot_product"; self.db = np.asarray(db, np.float32)
 
-    def score_ah(self, dpb, anisotropic_quantization_threshold=None, training_sample_size=None):
+    def score_ah(self, dpb, anisotropic_quantization_threshold=None, training_sample_size=None, training_iterations=10):
         assert anisotropic_quantization_threshold > 0 and training_sample_size > 0; self.step = 0.05 * dpb; return self
 
     def build(self):
@@ -234,7 +261,7 @@ def fake_env():
           "RandomRotationMatrix", "IndexRaBitQ")
     cands = dict(
         faiss=dict(key="faiss", status="available", reason="", module="faiss", pip="faiss-cpu", version="fake-0", verified=True,
-                   attrs={a: True for a in fa}, rabitq_1bit=True, rabitq_multibit=True, sq_qtypes=["QT_4bit", "QT_6bit", "QT_8bit"],
+                   attrs={a: True for a in fa}, rabitq_1bit=True, rabitq_multibit=True, sq_qtypes=[q for q in dir(FSQ) if q.startswith("QT_")],
                    compile_options="FAKE", install_mode="preinstalled"),
         scann=dict(key="scann", status="available", reason="", module="scann", pip="scann", version="fake-0", verified=True,
                    attrs={"scann_ops_pybind": True}, install_mode="preinstalled"))
@@ -258,6 +285,9 @@ def _with_fakes(fn):
             else: os.environ[k] = v
 
 
+NC = dict(faiss_pq=8, faiss_opq=8, faiss_pq_fastscan=4, faiss_sq=6, faiss_rabitq=12, scann_ah=8, faiss_tqmse=4, faiss_tq=4, faiss_eden=4)
+
+
 def test_harness_with_fake_libs():
     def run():
         C = Ctx("synth:d=37,n=5000", 0); C.tag = "test_bf01"; bf.bf01(C); rows = list(C.rows)
@@ -272,19 +302,25 @@ def test_harness_with_fake_libs():
                 assert r["score_path"] in ("decode", "search") and r["query_ms"] is not None
                 if r["score_path"] == "decode": assert r["search_agree10"] > 0.95, r
                 if b in ("faiss_pq", "faiss_opq", "faiss_pq_fastscan", "scann_ah"): assert r["bits_total"] <= r["target_bits"] + 8, r
+                assert r["n_cands"] == NC[b], (b, r["n_cands"])
+                if b in bf.TQ_FAM: assert r["bits_total"] == 8 * r["code_size_bytes"] and r["package"] == "faiss-cpu" and "NOT" in r["impl_note"]
         chk = [r for r in rows if r.get("summary") == "proxy_check"]
         assert len(chk) == 11 and all(r["verdict"] for r in chk), len(chk)
         sq4 = [r for r in chk if r["baseline"] == "faiss_sq" and r["B"] == 4][0]
         assert sq4["equal_bits"] and abs(sq4["delta_r10"]) < 1e-9, sq4             # fake SQ == proxy SQ formula exactly
         assert len([r for r in rows if r.get("impl") == "proxy" and r.get("status") == "ok"]) == 12
-        assert sum(1 for r in rows if r.get("stage") == "tune") >= 4 + 1 + 6 + 2 + 4 + 4
+        assert sum(1 for r in rows if r.get("stage") == "tune") == sum(NC.values()) * 2 - NC["faiss_sq"]
         g = bf.gate_bf(rows); assert g["passed"] and g["evaluable"], g
+        cut = [r for r in rows if not (r.get("impl") == "official" and r.get("stage") == "final" and r.get("baseline") == "faiss_tq")]
+        g = bf.gate_bf(cut); assert not g["evaluable"] and not g["passed"], g          # one final row lost -> not evaluable
+        ok2, miss, nj = bf.gate_complete(rows, "BF01"); assert ok2 and nj == 1 and not miss
         os.environ["BF_B"] = "2"; os.environ["BF_BASE"] = "faiss_pq,faiss_rabitq,scann_ah"
         C.tag = "test_bf02"; C.rows, C.arrs = [], {}; bf.bf02(C); rows = list(C.rows)
         con = [r for r in rows if r.get("contrast")]
         assert len(con) == 9 and all(r["bits_total_a"] == r["bits_total_b"] for r in con), con
         ours = [r for r in rows if r.get("impl") == "ours"]
         assert {r["arm"] for r in ours} == {"joint (kappa=1)", "joint (kappa on Q_val)", "joint+"}
+        assert bf.gate_complete(rows, "BF02")[0]
         offb = {r["baseline"]: r["bits_total"] for r in rows if r.get("impl") == "official" and r.get("stage") == "final"}
         assert {r["bits_total"] for r in ours} == set(offb.values()), (offb, {r["bits_total"] for r in ours})
         return rows

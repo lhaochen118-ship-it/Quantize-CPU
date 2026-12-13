@@ -149,17 +149,24 @@ def ms01():
     return pack(DS["t2i"], jobs, "r5w0ms", lanes=3, cap=60)
 
 
-MS_EST = {"deep": 30, "t2i": 50, "msm": 50, "hpq": 50, "dbp": 90}
+MS_EST = {"deep": 26, "t2i": 56, "msm": 108, "hpq": 108, "dbp": 145}     # core minutes per B (helper op-count, Kaggle units)
+MS_BASE = {"deep": 60, "t2i": 200, "msm": 200, "hpq": 200, "dbp": 330}   # baselines,calsens (AVQ-PQ dominates)
+MS_LANES = {"deep": 4, "t2i": 2, "msm": 2, "hpq": 2, "dbp": 1}          # memory: msm/hpq/t2i <= 11 GB, dbp ~ 18 GB peak
 
 
 def ms02():
-    """W1-01 MSRQ-MULTI (gate G1-MS): 5 datasets x B 2,3,4 x seeds 0-4, split core / baselines+calsens (MS_ARMS)."""
+    """W1-01 MSRQ-MULTI (gate G1-MS): 5 datasets x B 2,3,4 x seeds 0-4, one job per (B, part); lanes by memory."""
     out = []
     for d in DATA5:
-        jobs = [J(f"directions --data {d} --dir MS02 --seed {sd}{SUB.get(d, '')}", MS_EST[d] * (1.5 if a != "core" else 1.0),
-                  {"MS_BS": str(B), "MS_ARMS": a}, ipar=1)
-                for sd in range(5) for B in (2, 3, 4) for a in ("core", "baselines,calsens")]
-        out += pack(DS[d], jobs, "r5w1ms", lanes=4, cap=150, gate="G1-MS")
+        jobs = []
+        for sd in range(5):
+            for B in (2, 3, 4):
+                env = {"MS_BS": str(B), "MS_ARMS": "core"}
+                if d == "dbp" and B == 4: env["MS_TMAX"] = "2"
+                jobs.append(J(f"directions --data {d} --dir MS02 --seed {sd}{SUB.get(d, '')}", MS_EST[d], env, ipar=1))
+                jobs.append(J(f"directions --data {d} --dir MS02 --seed {sd}{SUB.get(d, '')}", MS_BASE[d],
+                              {"MS_BS": str(B), "MS_ARMS": "baselines,calsens"}, ipar=1))
+        out += pack(DS[d], jobs, "r5w1ms", lanes=MS_LANES[d], cap=400, gate="G1-MS")
     return out
 
 

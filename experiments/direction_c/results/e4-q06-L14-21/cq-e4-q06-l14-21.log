@@ -1,0 +1,35 @@
+[{"stream_name":"stdout","time":10.351151396,"data":"08:54:09 threads=4 gflops={1: 59.6568704240777, 2: 116.89710973506223, 4: 120.09559776046392}\n"}
+,{"stream_name":"stdout","time":10.567106172999999,"data":"08:54:09 tokens from /kaggle/input/datasets/nhatlong1103/cq-ptq-tokens/tokens_qwen3.npz\n"}
+,{"stream_name":"stderr","time":36.574931692,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":50.112232058,"data":"\rLoading weights:   0%|          | 0/311 [00:00\u003c?, ?it/s]\rLoading weights:   0%|          | 1/311 [00:00\u003c02:20,  2.21it/s]\rLoading weights:  54%|█████▍    | 169/311 [00:00\u003c00:00, 393.92it/s]\rLoading weights:  83%|████████▎ | 258/311 [00:00\u003c00:00, 455.21it/s]\rLoading weights: 100%|██████████| 311/311 [00:00\u003c00:00, 386.20it/s]\n"}
+,{"stream_name":"stdout","time":50.49068816,"data":"08:54:49 loaded Qwen/Qwen3-0.6B (40s)\n"}
+,{"stream_name":"stdout","time":51.493751392,"data":"08:54:50 captured layer-0 inputs (128, 2048, 1024) (1s)\n"}
+,{"stream_name":"stdout","time":161.438822105,"data":"08:56:40 layer 0: forward only (110s cum)\n"}
+,{"stream_name":"stdout","time":271.345825076,"data":"08:58:30 layer 1: forward only (220s cum)\n"}
+,{"stream_name":"stdout","time":381.437295375,"data":"09:00:20 layer 2: forward only (330s cum)\n"}
+,{"stream_name":"stdout","time":491.508152718,"data":"09:02:10 layer 3: forward only (440s cum)\n"}
+,{"stream_name":"stdout","time":601.553435837,"data":"09:04:00 layer 4: forward only (550s cum)\n"}
+,{"stream_name":"stdout","time":711.670748562,"data":"09:05:51 layer 5: forward only (660s cum)\n"}
+,{"stream_name":"stdout","time":821.797509983,"data":"09:07:41 layer 6: forward only (770s cum)\n"}
+,{"stream_name":"stdout","time":931.889746725,"data":"09:09:31 layer 7: forward only (880s cum)\n"}
+,{"stream_name":"stdout","time":1042.059333673,"data":"09:11:21 layer 8: forward only (991s cum)\n"}
+,{"stream_name":"stdout","time":1152.292500532,"data":"09:13:11 layer 9: forward only (1101s cum)\n"}
+,{"stream_name":"stdout","time":1262.621215089,"data":"09:15:02 layer 10: forward only (1211s cum)\n"}
+,{"stream_name":"stdout","time":1372.828705426,"data":"09:16:52 layer 11: forward only (1321s cum)\n"}
+,{"stream_name":"stdout","time":1483.092660326,"data":"09:18:42 layer 12: forward only (1432s cum)\n"}
+,{"stream_name":"stdout","time":1593.411386743,"data":"09:20:32 layer 13: forward only (1542s cum)\n"}
+,{"stream_name":"stdout","time":2012.556253393,"data":"09:27:31 layer 14: H+fwd 1726s cum, analysis 235s cum\n"}
+,{"stream_name":"stdout","time":2416.532715694,"data":"09:34:15 layer 15: H+fwd 1900s cum, analysis 465s cum\n"}
+,{"stream_name":"stdout","time":2820.015945301,"data":"09:40:59 layer 16: H+fwd 2074s cum, analysis 694s cum\n"}
+,{"stream_name":"stdout","time":3225.169353267,"data":"09:47:44 layer 17: H+fwd 2248s cum, analysis 925s cum\n"}
+,{"stream_name":"stdout","time":3636.196946595,"data":"09:54:35 layer 18: H+fwd 2425s cum, analysis 1158s cum\n"}
+,{"stream_name":"stdout","time":4060.990625221,"data":"10:01:40 layer 19: H+fwd 2600s cum, analysis 1408s cum\n"}
+,{"stream_name":"stdout","time":4477.809005578,"data":"10:08:37 layer 20: H+fwd 2776s cum, analysis 1649s cum\n"}
+,{"stream_name":"stdout","time":4478.267027198,"data":"10:08:37 DONE\n"}
+,{"stream_name":"stderr","time":4484.126904212,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":4484.126954275,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":4484.537743856,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":4484.53780491,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":4485.647875062,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":4487.393522059,"data":"[NbConvertApp] Writing 534592 bytes to __results__.html\n"}
+]

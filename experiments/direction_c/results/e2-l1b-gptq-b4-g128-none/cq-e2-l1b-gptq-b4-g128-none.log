@@ -1,0 +1,38 @@
+[{"stream_name":"stdout","time":12.117328411,"data":"09:58:00 threads=2 gflops={1: 76.47218527868573, 2: 148.78417888355276, 4: 121.57736326052499}\n"}
+,{"stream_name":"stdout","time":12.686569049,"data":"09:58:01 tokens from /kaggle/input/datasets/nhatlong1103/cq-ptq-tokens/tokens_llama3.npz\n"}
+,{"stream_name":"stderr","time":50.123856998,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":71.234494946,"data":"\rLoading weights:   0%|          | 0/146 [00:00\u003c?, ?it/s]\rLoading weights:   1%|          | 1/146 [00:00\u003c02:20,  1.03it/s]\rLoading weights:  58%|█████▊    | 84/146 [00:01\u003c00:00, 106.86it/s]\rLoading weights:  90%|█████████ | 132/146 [00:01\u003c00:00, 109.01it/s]\rLoading weights: 100%|██████████| 146/146 [00:01\u003c00:00, 94.04it/s] \n"}
+,{"stream_name":"stdout","time":71.472942587,"data":"09:58:59 loaded unsloth/Llama-3.2-1B (59s)\n"}
+,{"stream_name":"stdout","time":73.770790125,"data":"09:59:02 captured layer-0 inputs (128, 2048, 2048)\n"}
+,{"stream_name":"stdout","time":993.012797016,"data":"10:14:21 layer 0 quantized (922s)\n"}
+,{"stream_name":"stdout","time":1877.946735276,"data":"10:29:06 layer 1 quantized (1806s)\n"}
+,{"stream_name":"stdout","time":2746.252772435,"data":"10:43:34 layer 2 quantized (2675s)\n"}
+,{"stream_name":"stdout","time":3597.043617195,"data":"10:57:45 layer 3 quantized (3526s)\n"}
+,{"stream_name":"stdout","time":4457.165488058,"data":"11:12:05 layer 4 quantized (4386s)\n"}
+,{"stream_name":"stdout","time":5317.962682002,"data":"11:26:26 layer 5 quantized (5246s)\n"}
+,{"stream_name":"stdout","time":6194.113357305,"data":"11:41:02 layer 6 quantized (6123s)\n"}
+,{"stream_name":"stdout","time":7054.977230977,"data":"11:55:23 layer 7 quantized (6984s)\n"}
+,{"stream_name":"stdout","time":7919.538594453,"data":"12:09:47 layer 8 quantized (7848s)\n"}
+,{"stream_name":"stdout","time":8780.308017959,"data":"12:24:08 layer 9 quantized (8709s)\n"}
+,{"stream_name":"stdout","time":9635.22591242,"data":"12:38:23 layer 10 quantized (9564s)\n"}
+,{"stream_name":"stdout","time":10489.923813221,"data":"12:52:38 layer 11 quantized (10418s)\n"}
+,{"stream_name":"stdout","time":11350.408986877,"data":"13:06:58 layer 12 quantized (11279s)\n"}
+,{"stream_name":"stdout","time":12203.721689492,"data":"13:21:12 layer 13 quantized (12132s)\n"}
+,{"stream_name":"stdout","time":13079.337955418,"data":"13:35:47 layer 14 quantized (13008s)\n"}
+,{"stream_name":"stdout","time":13940.386538801,"data":"13:50:08 layer 15 quantized (13869s)\n"}
+,{"stream_name":"stdout","time":14725.537067358,"data":"14:03:13   ppl seg 20/141 running=64.9464 (39.2s/seg)\n"}
+,{"stream_name":"stdout","time":15498.46129847,"data":"14:16:06   ppl seg 40/141 running=52.7022 (38.9s/seg)\n"}
+,{"stream_name":"stdout","time":16271.949441995,"data":"14:29:00   ppl seg 60/141 running=56.1394 (38.8s/seg)\n"}
+,{"stream_name":"stdout","time":17047.053824348,"data":"14:41:55   ppl seg 80/141 running=65.3074 (38.8s/seg)\n"}
+,{"stream_name":"stdout","time":17839.661782189,"data":"14:55:08   ppl seg 100/141 running=65.5762 (39.0s/seg)\n"}
+,{"stream_name":"stdout","time":18625.12895471,"data":"15:08:13   ppl seg 120/141 running=63.7226 (39.0s/seg)\n"}
+,{"stream_name":"stdout","time":19405.754447439,"data":"15:21:14   ppl seg 140/141 running=59.6604 (39.0s/seg)\n"}
+,{"stream_name":"stdout","time":19445.208198505,"data":"15:21:53 RESULT unsloth/Llama-3.2-1B gptq b=4 g=128 rot=none: wikitext2 PPL 60.2971\n"}
+,{"stream_name":"stdout","time":19445.607736345,"data":"15:21:54 DONE\n"}
+,{"stream_name":"stderr","time":19455.297826389,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":19455.297909919,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":19455.926212226,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":19455.926243491,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":19457.25956201,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":19459.506358379,"data":"[NbConvertApp] Writing 534552 bytes to __results__.html\n"}
+]

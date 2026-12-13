@@ -1,0 +1,21 @@
+[{"stream_name":"stdout","time":9.592974324,"data":"06:07:54 threads=4 gflops={1: 77.2619975523362, 2: 147.91312977661204, 4: 156.43483840213375}\n"}
+,{"stream_name":"stdout","time":9.836357051,"data":"06:07:54 tokens from /kaggle/input/datasets/nhatlong1103/cq-ptq-tokens/tokens_qwen3.npz\n"}
+,{"stream_name":"stderr","time":39.644922445,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":54.401220432,"data":"\rLoading weights:   0%|          | 0/311 [00:00\u003c?, ?it/s]\rLoading weights:   0%|          | 1/311 [00:00\u003c03:34,  1.45it/s]\rLoading weights:  58%|█████▊    | 180/311 [00:00\u003c00:00, 303.22it/s]\rLoading weights:  89%|████████▉ | 277/311 [00:01\u003c00:00, 361.78it/s]\rLoading weights: 100%|██████████| 311/311 [00:01\u003c00:00, 291.72it/s]\n"}
+,{"stream_name":"stdout","time":54.743334432,"data":"06:08:39 loaded Qwen/Qwen3-0.6B (45s)\n"}
+,{"stream_name":"stdout","time":552.26970954,"data":"06:16:57   ppl seg 20/146 running=20.2658 (24.9s/seg)\n"}
+,{"stream_name":"stdout","time":1042.04084697,"data":"06:25:06   ppl seg 40/146 running=19.5469 (24.7s/seg)\n"}
+,{"stream_name":"stdout","time":1534.031292796,"data":"06:33:18   ppl seg 60/146 running=19.6668 (24.7s/seg)\n"}
+,{"stream_name":"stdout","time":2026.915233219,"data":"06:41:31   ppl seg 80/146 running=20.1840 (24.7s/seg)\n"}
+,{"stream_name":"stdout","time":2520.054201044,"data":"06:49:45   ppl seg 100/146 running=21.0301 (24.7s/seg)\n"}
+,{"stream_name":"stdout","time":3014.919379031,"data":"06:57:59   ppl seg 120/146 running=21.1763 (24.7s/seg)\n"}
+,{"stream_name":"stdout","time":3507.861647176,"data":"07:06:12   ppl seg 140/146 running=20.7467 (24.7s/seg)\n"}
+,{"stream_name":"stdout","time":3655.665522073,"data":"07:08:40 RESULT Qwen/Qwen3-0.6B fp b=None g=128 rot=none: wikitext2 PPL 20.9533\n"}
+,{"stream_name":"stdout","time":3655.66636975,"data":"07:08:40 DONE\n"}
+,{"stream_name":"stderr","time":3660.813502266,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":3660.813537102,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":3661.163593666,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":3661.163625859,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":3662.094533266,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":3663.612861274,"data":"[NbConvertApp] Writing 427399 bytes to __results__.html\n"}
+]

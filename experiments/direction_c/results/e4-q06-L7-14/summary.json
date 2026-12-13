@@ -1,0 +1,35 @@
+{
+ "job": {
+  "ncalib": 128,
+  "seqlen": 2048,
+  "percdamp": 0.01,
+  "kind": "e4",
+  "model": "Qwen/Qwen3-0.6B",
+  "tokens": "tokens_qwen3.npz",
+  "bits": [
+   2,
+   3,
+   4
+  ],
+  "groupsize": 128,
+  "rotations": [
+   "none",
+   "haar:0"
+  ],
+  "eval_fp": false,
+  "layer_range": [
+   7,
+   14
+  ],
+  "outdir": "/kaggle/working"
+ },
+ "env": {
+  "python": "3.13.18",
+  "torch": "2.11.0+cpu",
+  "threads": 4,
+  "nproc": 4,
+  "transformers": "5.20.2"
+ },
+ "t_forward_H_s": 1802.2229044437408,
+ "t_analysis_s": 1668.200088262558
+}

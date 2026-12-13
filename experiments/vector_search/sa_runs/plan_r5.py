@@ -104,7 +104,17 @@ def th_full():
     return out
 
 
-STAGES = {"ck": ck, "bf0": bf0, "bf1": bf1, "th_smoke": th_smoke, "th_full": th_full}
+def dr_smoke():
+    """Kaggle smoke of DR (runs while DR is under review): synthetic DR01/DR02 one B; DR11/DR12 one cell on deep / dbp 50k."""
+    jobs = [J(f"directions --data {SYN} --dir {d} --seed 0", 15, {"DR_BS": "2"}, ipar=1) for d in ("DR01", "DR02")]
+    out = pack("", jobs, "r5smdr", lanes=2)
+    for d in ("deep", "dbp"):
+        out += pack(DS[d], [J(f"directions --data {d} --nitems 50000 --dir {x} --seed 0", 15 if d == "deep" else 40,
+                              {"DR_BS": "2", "DR_MS": "1000"}, ipar=1) for x in ("DR11", "DR12")], "r5smdr", lanes=2)
+    return out
+
+
+STAGES = {"ck": ck, "bf0": bf0, "bf1": bf1, "th_smoke": th_smoke, "dr_smoke": dr_smoke, "th_full": th_full}
 
 
 def load_observed(path):

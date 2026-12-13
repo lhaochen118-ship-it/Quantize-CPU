@@ -1,0 +1,30 @@
+{
+ "job": {
+  "ncalib": 128,
+  "seqlen": 2048,
+  "percdamp": 0.01,
+  "kind": "e2",
+  "model": "unsloth/Llama-3.2-1B",
+  "tokens": "tokens_llama3.npz",
+  "method": "gptq_mse",
+  "bits": 2,
+  "groupsize": 128,
+  "rotation": "none",
+  "eval_c4": 64,
+  "outdir": "/kaggle/working"
+ },
+ "env": {
+  "python": "3.13.18",
+  "torch": "2.11.0+cpu",
+  "threads": 4,
+  "nproc": 4,
+  "transformers": "5.20.2"
+ },
+ "t_quant_s": 13669.955672740936,
+ "ppl_wikitext2": 396.1050906426174,
+ "ppl_nseg": 141,
+ "t_ppl_s": 5376.929998397827,
+ "ppl_c4": 277.0180342232183,
+ "ppl_c4_nseg": 64,
+ "eff_bits": 2.140625
+}

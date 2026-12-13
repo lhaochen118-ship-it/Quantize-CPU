@@ -1,0 +1,26 @@
+[{"stream_name":"stdout","time":8.750121665,"data":"09:56:41 threads=4 gflops={1: 68.44044851785401, 2: 129.91066646549143, 4: 136.7390113593632}\n"}
+,{"stream_name":"stdout","time":9.090734409,"data":"09:56:41 tokens from /kaggle/input/datasets/nhatlong1103/cq-ptq-tokens/tokens_llama3.npz\n"}
+,{"stream_name":"stderr","time":34.755425542,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":56.619257241,"data":"\rLoading weights:   0%|          | 0/146 [00:00\u003c?, ?it/s]\rLoading weights:   1%|          | 1/146 [00:01\u003c02:54,  1.21s/it]\rLoading weights:  70%|██████▉   | 102/146 [00:01\u003c00:00, 104.08it/s]\rLoading weights: 100%|██████████| 146/146 [00:01\u003c00:00, 84.98it/s] \n"}
+,{"stream_name":"stdout","time":56.828114446,"data":"09:57:29 loaded unsloth/Llama-3.2-1B (48s)\n"}
+,{"stream_name":"stdout","time":58.859381725,"data":"09:57:31 captured layer-0 inputs (128, 2048, 2048) (2s)\n"}
+,{"stream_name":"stdout","time":341.736590291,"data":"10:02:14 layer 0: forward only (283s cum)\n"}
+,{"stream_name":"stdout","time":624.184180216,"data":"10:06:56 layer 1: forward only (565s cum)\n"}
+,{"stream_name":"stdout","time":918.447961269,"data":"10:11:50 layer 2: forward only (860s cum)\n"}
+,{"stream_name":"stdout","time":1201.706886455,"data":"10:16:34 layer 3: forward only (1143s cum)\n"}
+,{"stream_name":"stdout","time":1484.066481978,"data":"10:21:16 layer 4: forward only (1425s cum)\n"}
+,{"stream_name":"stdout","time":1766.322306436,"data":"10:25:58 layer 5: forward only (1707s cum)\n"}
+,{"stream_name":"stdout","time":2064.264007853,"data":"10:30:56 layer 6: forward only (2005s cum)\n"}
+,{"stream_name":"stdout","time":2353.422433877,"data":"10:35:45 layer 7: forward only (2295s cum)\n"}
+,{"stream_name":"stdout","time":4170.683943838,"data":"11:06:03 layer 8: H+fwd 2942s cum, analysis 1170s cum\n"}
+,{"stream_name":"stdout","time":5920.987298463,"data":"11:35:13 layer 9: H+fwd 3555s cum, analysis 2304s cum\n"}
+,{"stream_name":"stdout","time":7689.888595861,"data":"12:04:42 layer 10: H+fwd 4167s cum, analysis 3460s cum\n"}
+,{"stream_name":"stdout","time":9484.821434056,"data":"12:34:37 layer 11: H+fwd 4783s cum, analysis 4637s cum\n"}
+,{"stream_name":"stdout","time":9485.612145246,"data":"12:34:38 DONE\n"}
+,{"stream_name":"stderr","time":9492.843307956,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":9492.843378017,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":9493.23990726,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":9493.239947554,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":9494.413305447,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":9496.34130802,"data":"[NbConvertApp] Writing 534597 bytes to __results__.html\n"}
+]

@@ -30,19 +30,34 @@ def atomic(path, obj):
     tmp = path + ".tmp"; json.dump(obj, open(tmp, "w"), indent=1); os.replace(tmp, path)
 
 
+def job_env(f):
+    """Env knobs of the job that wrote f (<scratch>/cpu/out_<slug>/jobs/<NN>/out/<file>; the orchestrator keeps the job list
+    in <scratch>/cpu/<slug>.jobs.json). Split jobs pushed before tags carried the split suffix share a basename."""
+    parts = f.split(os.sep)
+    try:
+        i = len(parts) - 1 - parts[::-1].index("jobs"); slug = parts[i - 1][4:]; nn = int(parts[i + 1])
+        jobs = json.load(open(os.sep.join(parts[:i - 1] + [slug + ".jobs.json"])))
+        env = jobs[nn].get("env") or {}
+        return "|".join(f"{k}={v}" for k, v in sorted(env.items()))
+    except (ValueError, IndexError, OSError, KeyError):
+        return ""
+
+
 def result_files(pattern):
-    """Newest file per basename (tag) among all collected outputs (B5)."""
+    """Newest file per (basename, job env knobs) among all collected outputs (B5: a re-run replaces the older copy)."""
     best = {}
     for f in glob.glob(pattern, recursive=True):
         b = os.path.basename(f)
-        if b.startswith("dir_") and (b not in best or os.path.getmtime(f) > os.path.getmtime(best[b])): best[b] = f
+        if not b.startswith("dir_"): continue
+        k = b + "#" + job_env(f)
+        if k not in best or os.path.getmtime(f) > os.path.getmtime(best[k]): best[k] = f
     return best
 
 
 def rows_for(files, prefixes):
     out = []
     for b, f in sorted(files.items()):
-        did = b[4:].split("_")[0]
+        did = os.path.basename(f)[4:].split("_")[0]
         if any(did.startswith(p) for p in prefixes):
             try: out += json.load(open(f))
             except ValueError: pass

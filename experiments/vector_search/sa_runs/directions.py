@@ -99,6 +99,17 @@ class Ctx:
         if self.arrs: np.savez_compressed(f"{out_dir()}/{self.tag}.npz", **self.arrs)
 
 
+SPLIT_ENV = ("BF_B", "BF_BASE", "DR_BS", "DR_MS", "CK_METHODS", "CK_BS", "MS_BS", "MS_ARMS", "MS_NCAL", "TH_BS")
+
+
+def split_suffix():
+    """Round 5: jobs of one (direction, data, seed) split by env knobs must not share a result basename (gates_r5 keeps
+    the newest file per basename, B5). Empty when no split knob is set, so earlier tags are unchanged."""
+    import os
+    kv = [(k, os.environ[k]) for k in SPLIT_ENV if os.environ.get(k)]
+    return "".join("_" + k + re.sub(r"[^A-Za-z0-9.]+", "-", v) for k, v in kv)
+
+
 def load_all(families=None):
     """Import dirs_<family>.py (each registers its directions with @D): all of them, or only the given family letters,
     so a job never depends on modules of other families (a broken new family cannot break running waves)."""
@@ -122,6 +133,7 @@ def main():
     C = Ctx(a.data, a.seed, a.ntest, a.nitems)
     for did in a.dir.split(","):
         C.tag = f"dir_{did}_{a.data.split(':')[0]}_s{a.seed}" + (f"_n{a.nitems}" if a.nitems else "")
+        C.tag += split_suffix()
         C.rows, C.arrs = [], {}
         title, f = REG[did]; log("DIRECTION", did, title); t = time.time()
         f(C)

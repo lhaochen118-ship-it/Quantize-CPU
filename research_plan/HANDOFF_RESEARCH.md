@@ -1074,7 +1074,22 @@ Nguồn: `research_plan/RESULTS_R4.md` (851 dòng, verdict từng hướng, danh
 | hpq | +.0712 [.0664,.0761] [.0637,.0783] | +.0454 [.0420,.0486] [.0406,.0495] |
 | dbp 300k | +.0533 vs OPQ [.0508,.0557] [.0493,.0573] | +.0492 vs AVQ [.0471,.0516] [.0462,.0523] |
 | deep | −.0361 [−.0420,−.0307] [−.0505,−.0200] | −.0231 [−.0288,−.0171] [−.0361,−.0123] |
-Không seed nào đảo dấu. **Đứng trên 4/5 dataset; deep thua bền.** So với số tạm thời seed 0 ở §10.1: t2i 1 bit giảm từ +.022 xuống +.0135 khi gộp seed (vẫn có ý nghĩa).
+Không seed nào đảo dấu. **Đứng trên 4/5 dataset; deep thua bền.**
+
+Bảng phụ (từ `results_data/r4_analysis/pool.txt`, gộp 5 seed): r10 tuyệt đối của joint+ / baseline tốt nhất, và Δ so với OPQ và so với joint κ_val (Δ, CI query+seed, số seed đảo dấu):
+| ô | joint+ | best (tên) | vs OPQ | vs joint κ_val |
+|---|---|---|---|---|
+| t2i B1 | .2389 | .2254 AVQ | +.0435 [.036,.051] | +.0180 [.012,.024] |
+| t2i B2 | .5374 | .4820 AVQ | +.0886 | +.0331 |
+| msm B1 | .5555 | .5104 AVQ | +.2112 | **−.0007 [−.004,.002], 4 seed = 0/đảo** (hoà) |
+| msm B2 | .7947 | .7453 AVQ | +.1959 | +.0120 |
+| hpq B1 | .5803 | .5091 AVQ | +.1002 | +.0232 |
+| hpq B2 | .7898 | .7444 AVQ | +.0967 | +.0123 |
+| deep B1 | .2299 (sd seed .018) | .2660 AVQ | +.0174 [.001,.034] | +.0279 |
+| deep B2 | .5484 (sd .013) | .5715 AVQ | +.1075 | +.0528 |
+| dbp B1 | .8849 | .8317 OPQ (AVQ .8126) | +.0533 | +.0118 |
+| dbp B2 | .9517 | .9024 AVQ | +.0554 | +.0055 |
+Suy ra: (i) clip/gain/hệ số thêm +.005–.05 trên joint κ_val ở mọi ô trừ msm 1 bit; (ii) trên deep joint+ vẫn thắng OPQ và joint κ_val, chỉ thua AVQ, và độ lệch chuẩn theo seed của deep lớn gấp ≈2–16 lần dataset khác (B1 .018 vs .002–.007; B2 .013 vs .001–.006) → bộ chọn không ổn định trên deep (khớp S1); (iii) c_AA01: joint κ_val − AVQ trên t2i 1 bit = −.0045 (dấu theo seed 00--0), tức joint thuần không thắng AVQ ở t2i 1 bit, phần thắng đến từ clip/gain/hệ số. So với số tạm thời seed 0 ở §10.1: t2i 1 bit giảm từ +.022 xuống +.0135 khi gộp seed (vẫn có ý nghĩa).
 
 ### 11.2 Đếm verdict theo họ (KEEP/NEG/NULL/MIXED/DIAG/SUSP)
 AA 8/0/1/3/8/0 (đạt tiêu chí họ); AB 2/3/1/4/7/3 (không đạt); AC 6/6/0/3/5/0 (đạt đúng như văn bản: LOFO < .02 trong từng dataset); AD 5/2/2/3/8/0 (đạt nhưng yếu, S17); AE 0/4/5/9/1/1 (không đạt nhóm nào).

@@ -61,3 +61,9 @@ _Nguồn: HMM-Develop nhánh `hmm-core-localization` (27/11–08/12/2026); mã `
 - `observed.jsonl`: khoá đầy đủ có dạng `directions --data dbp --dir V01 --seed 0 --nitems 300000`, tức `--nitems` đứng **sau** `--seed` ở vòng 3 và **trước** ở smoke. Regex phải chịu được cả hai thứ tự.
 - `aggregate_dirs.py --fams` so khớp bằng `in` trên chuỗi, nên `--fams AAABACADAE` lọc được họ hai chữ cái.
 - **`aggregate_dirs.py --fams` so khớp `in` cũng bắt họ MỘT chữ cái** (13/12): `--fams AAABACADAE` chứa các chữ A–E, nên r4.json kéo theo 149 khoá sót của vòng 1 (A01–E10) cùng 200 khoá smoke. Khi tổng hợp phải lọc lại theo tiền tố hai chữ cái (ví dụ regex `^(AA|AB|AC|AD|AE)\d`) hoặc sửa `--fams` thành danh sách tách dấu phẩy.
+- **Lỗi rút từ audit transcript 13/12 (chưa ghi trước đó):**
+  - `qvs/sa.py topk`: `ValueError: could not broadcast (512,22) into (512,100)` khi số ứng viên của một khối < k (10/12, D08). Luôn cấp phát `min(k, số ứng viên)` hoặc pad bằng -inf; thuộc cùng loại lỗi "K/mẫu cố định lớn hơn n" (Q12, Q25).
+  - Chèn dòng vào dict bằng script `s.index(a)`/`s.index("\n", i)` khi phần tử dict trải nhiều dòng → `SyntaxError: positional argument follows keyword argument` (11/12, `sa_runs/data.py`). Sau mọi lần sửa file bằng script phải `python3 -m py_compile <file>` trước khi chạy tiếp.
+  - `make_jobs.py ... | head` → `BrokenPipeError` và lệnh treo hết 120 s timeout (11/12). Ghi ra file rồi mới `head`, hoặc dùng `wc -l`.
+  - Container không có `numba` (11/12): `dirs_ad.py` phải tự chuyển sang nhánh numpy khi import lỗi (đã làm như vậy); test cục bộ chỉ kiểm nhánh numpy, nhánh numba chỉ được kiểm trên Kaggle.
+  - `ModuleNotFoundError: No module named 'experiments'` khi chạy script sinh job từ thư mục khác gốc repo (12/12). Chạy bằng `python3 -m experiments...` từ gốc repo hoặc đặt `PYTHONPATH=<repo>`.

@@ -1,0 +1,29 @@
+[{"stream_name":"stdout","time":9.763460956,"data":"09:56:33 threads=4 gflops={1: 76.49052768965005, 2: 144.61894480554423, 4: 154.8671520568896}\n"}
+,{"stream_name":"stdout","time":10.086580299,"data":"09:56:33 tokens from /kaggle/input/datasets/nhatlong1103/cq-ptq-tokens/tokens_qwen3.npz\n"}
+,{"stream_name":"stderr","time":38.25803488,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":64.905379432,"data":"\rFetching 2 files:   0%|          | 0/2 [00:00\u003c?, ?it/s]\rFetching 2 files:  50%|█████     | 1/2 [00:07\u003c00:07,  7.61s/it]\rFetching 2 files: 100%|██████████| 2/2 [00:23\u003c00:00, 12.76s/it]\rFetching 2 files: 100%|██████████| 2/2 [00:23\u003c00:00, 11.99s/it]\n"}
+,{"stream_name":"stderr","time":67.888598246,"data":"\rLoading weights:   0%|          | 0/311 [00:00\u003c?, ?it/s]\rLoading weights:   0%|          | 1/311 [00:01\u003c07:02,  1.36s/it]\rLoading weights:  39%|███▉      | 122/311 [00:01\u003c00:01, 115.03it/s]\rLoading weights:  61%|██████▏   | 191/311 [00:01\u003c00:00, 127.32it/s]\rLoading weights:  76%|███████▌  | 236/311 [00:02\u003c00:00, 135.20it/s]\rLoading weights:  87%|████████▋ | 270/311 [00:02\u003c00:00, 138.49it/s]\rLoading weights:  95%|█████████▌| 297/311 [00:02\u003c00:00, 145.14it/s]\rLoading weights: 100%|██████████| 311/311 [00:02\u003c00:00, 117.24it/s]\n"}
+,{"stream_name":"stdout","time":68.343797695,"data":"09:57:31 loaded Qwen/Qwen3-1.7B (58s)\n"}
+,{"stream_name":"stdout","time":70.164852171,"data":"09:57:33 captured layer-0 inputs (128, 2048, 2048) (2s)\n"}
+,{"stream_name":"stdout","time":285.221191237,"data":"10:01:08 layer 0: forward only (215s cum)\n"}
+,{"stream_name":"stdout","time":507.767039627,"data":"10:04:51 layer 1: forward only (438s cum)\n"}
+,{"stream_name":"stdout","time":724.404902881,"data":"10:08:27 layer 2: forward only (654s cum)\n"}
+,{"stream_name":"stdout","time":941.624790495,"data":"10:12:05 layer 3: forward only (871s cum)\n"}
+,{"stream_name":"stdout","time":1168.954140597,"data":"10:15:52 layer 4: forward only (1099s cum)\n"}
+,{"stream_name":"stdout","time":1388.212740735,"data":"10:19:31 layer 5: forward only (1318s cum)\n"}
+,{"stream_name":"stdout","time":1606.757607591,"data":"10:23:10 layer 6: forward only (1537s cum)\n"}
+,{"stream_name":"stdout","time":2907.596461814,"data":"10:44:51 layer 7: H+fwd 1966s cum, analysis 871s cum\n"}
+,{"stream_name":"stdout","time":4177.960231255,"data":"11:06:01 layer 8: H+fwd 2357s cum, analysis 1750s cum\n"}
+,{"stream_name":"stdout","time":5407.900781306,"data":"11:26:31 layer 9: H+fwd 2737s cum, analysis 2599s cum\n"}
+,{"stream_name":"stdout","time":6646.008251712,"data":"11:47:09 layer 10: H+fwd 3120s cum, analysis 3453s cum\n"}
+,{"stream_name":"stdout","time":7855.538755151,"data":"12:07:19 layer 11: H+fwd 3499s cum, analysis 4283s cum\n"}
+,{"stream_name":"stdout","time":9040.819751134,"data":"12:27:04 layer 12: H+fwd 3879s cum, analysis 5088s cum\n"}
+,{"stream_name":"stdout","time":10203.272187577,"data":"12:46:26 layer 13: H+fwd 4253s cum, analysis 5875s cum\n"}
+,{"stream_name":"stdout","time":10204.404204423,"data":"12:46:27 DONE\n"}
+,{"stream_name":"stderr","time":10211.197088833,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":10211.197134641,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":10211.546229426,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":10211.546278279,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":10213.437919376,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":10214.954285206,"data":"[NbConvertApp] Writing 534591 bytes to __results__.html\n"}
+]

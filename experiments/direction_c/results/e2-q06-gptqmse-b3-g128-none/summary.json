@@ -1,0 +1,27 @@
+{
+ "job": {
+  "ncalib": 128,
+  "seqlen": 2048,
+  "percdamp": 0.01,
+  "kind": "e2",
+  "model": "Qwen/Qwen3-0.6B",
+  "tokens": "tokens_qwen3.npz",
+  "method": "gptq_mse",
+  "bits": 3,
+  "groupsize": 128,
+  "rotation": "none",
+  "outdir": "/kaggle/working"
+ },
+ "env": {
+  "python": "3.13.18",
+  "torch": "2.11.0+cpu",
+  "threads": 4,
+  "nproc": 4,
+  "transformers": "5.20.2"
+ },
+ "t_quant_s": 7569.803615093231,
+ "ppl_wikitext2": 41.26506023795945,
+ "ppl_nseg": 146,
+ "t_ppl_s": 3985.9557321071625,
+ "eff_bits": 3.1484375
+}

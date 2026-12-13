@@ -45,7 +45,11 @@ Pre-registered gate (gate_th; written BEFORE any run). A 'cell' = (data, seed, B
   K6 dither makes the lemma's assumptions hold (Prop 1.4): TH04 arm dither_item: |sel_shift_top10| <= 0.10,
      0.8 <= mse_top10_ratio <= 1.25 and chern_bin_violations == 0.
   A claim is evaluable if >= 1 cell exists; it passes if >= 80% of its cells pass. gate passed = every evaluable claim
-  passes; gate evaluable = K1, K3 and K4 are all evaluable. Failing K1/K3/K4 means: keep the theorems, but state on
+  passes; gate evaluable = K1, K3 and K4 are all evaluable AND the row set is complete (added at review, before any
+  real-data run): for every data set (data, n) given (default: present in the rows) and seed, each of TH01-TH05 must
+  have its cost row (written last) and every expected row (TH01: METHODS x BS; TH02/TH03: METHODS x BS x vkind, 'model'
+  only for non-isotropic codes; TH04: 3 arms x BS + 2 contrasts x BS; TH05: 4 methods x BS + 3 contrasts x BS), and
+  every contrast must have equal bits_total. Otherwise evaluable = passed = False, missing keys in details['missing']. Failing K1/K3/K4 means: keep the theorems, but state on
   real data only the claims for the dithered code (or with the measured full M_e), never 'the diagonal model is exact'.
 """
 import time
@@ -88,12 +92,13 @@ def enc_of(C, method, B):
     return C.enc(method, B)
 
 
-def dither_decode(enc, X, kind, seed, chunk=131072):
+def dither_decode(enc, X, kind, seed, chunk=None):
     """Subtractive dither on the encoder's own grid (clip range enc.scale, 2^b levels): y_hat = Q(y + u) - u.
     kind 'item': u ~ U(-D/2, D/2) i.i.d. per item and coordinate (regenerated from (seed, chunk) at decode: 0 stored bits,
     but q'^T u costs d extra flops per item at query time); kind 'shared': one u per coordinate for all items (q'^T u
     is a per-query constant, ranking-free). Zero-bit coordinates decode to 0. Returns (Y_hat, overload fraction)."""
     n, d = X.shape; bits = np.asarray(enc.bits); sc = np.asarray(enc.scale, F64)
+    chunk = chunk or min(131072, max(4096, int(2e7 / d)))          # ~160 MB float64 per temporary (d=1536: 13k rows)
     act = bits > 0; step = np.where(act, 2.0 * sc / np.where(act, 1 << bits, 1), 0.0)
     Yh = np.empty((n, d), F32); over = 0; tot = 0
     ush = (np.random.default_rng([seed, 999]).random(d) - 0.5) * step
@@ -309,11 +314,12 @@ def paired_ci(a, b, rng, nb=2000):
 
 def contrast(C, B, name, a, b, rng):
     """a, b = (metrics, per-test-query r10 in [0,1], bits_total); same schema as dirs_w.contrast_rows."""
-    assert abs(a[2] - b[2]) < 1e-9, (name, a[2], b[2])
+    eq = abs(a[2] - b[2]) < 1e-9
     md, lo, hi = paired_ci(a[1], b[1], rng)
-    C.row(B=B, contrast=name, bits_total_a=a[2], bits_total_b=b[2], r10_a=a[0]["r10"], r10_b=b[0]["r10"],
+    C.row(B=B, contrast=name, bits_total_a=a[2], bits_total_b=b[2], bits_equal=bool(eq), r10_a=a[0]["r10"], r10_b=b[0]["r10"],
           r10_ratio_a_over_b=float(a[0]["r10"] / max(b[0]["r10"], 1e-12)), mean_delta=md, ci_lo=lo, ci_hi=hi,
           significant=bool(lo > 0 or hi < 0), verdict="a>b" if lo > 0 else ("a<b" if hi < 0 else "tie"))
+    assert eq, (name, a[2], b[2])                       # row written first (experiences_code: rows before asserts)
 
 
 def arm_eval(C, enc, Yh, name):
@@ -431,12 +437,68 @@ def _rng(x, lo, hi):
     return x is not None and lo <= x <= hi
 
 
-def gate_th(rows):
+TH_DIRS = ("TH01", "TH02", "TH03", "TH04", "TH05")
+
+
+def expected_keys(did, Bs=BS):
+    """Row keys a complete job of direction did writes (besides its cost row)."""
+    vk = lambda m: ("full", "emp") if m == "iso_identity" else ("full", "model", "emp")
+    if did == "TH01":
+        return {("m", m, B) for m in METHODS for B in Bs}
+    if did in ("TH02", "TH03"):
+        return {("m", m, B, v) for m in METHODS for B in Bs for v in vk(m)}
+    if did == "TH04":
+        return {("q", a, B) for a in ("det", "dither_item", "dither_shared") for B in Bs} | \
+               {("c", f"{a} - det (joint_qaware)", B) for a in ("dither_item", "dither_shared") for B in Bs}
+    if did == "TH05":
+        return {("m", m, B) for m in ("joint_qaware", "joint_norot", "pca_qaware", "rand") for B in Bs} | \
+               {("c", f"joint_qaware - {m}", B) for m in ("joint_norot", "pca_qaware", "rand") for B in Bs}
+    raise KeyError(did)
+
+
+def row_key(did, r):
+    if r.get("contrast"):
+        return ("c", r["contrast"], r.get("B"))
+    if did == "TH04":
+        return ("q", r.get("quantiser"), r.get("B"))
+    if did in ("TH02", "TH03"):
+        return ("m", r.get("method"), r.get("B"), r.get("vkind"))
+    return ("m", r.get("method"), r.get("B"))
+
+
+def completeness(rows, datas=None, seeds=None, dirs=TH_DIRS, Bs=BS):
+    """Missing / bad keys of the expected TH row set (see module docstring)."""
+    ds = lambda r: (r.get("data"), r.get("n"))
+    th = [r for r in rows if _did(r) in dirs]
+    dsets = sorted({ds(r) for r in th}, key=str) if datas is None else [tuple(x) for x in datas]
+    missing, bad = [], []
+    if not dsets:
+        missing.append("no TH rows")
+    for dt in dsets:
+        sds = sorted({r.get("seed") for r in th if ds(r) == dt}, key=str) if seeds is None else list(seeds)
+        if not sds:
+            missing.append(f"{dt}|no rows")
+        for sd in sds:
+            for did in dirs:
+                R = [r for r in th if ds(r) == dt and r.get("seed") == sd and _did(r) == did]
+                if not any(r.get("summary") == "cost" for r in R):
+                    missing.append(f"{dt}|s{sd}|{did}|cost")
+                have = {row_key(did, r) for r in R if not r.get("summary") and not r.get("skipped")}
+                missing += [f"{dt}|s{sd}|{did}|{k}" for k in sorted(expected_keys(did, Bs) - have, key=str)]
+                bad += [f"{dt}|s{sd}|{did}|unequal bits_total {r['contrast']} B={r.get('B')}" for r in R
+                        if r.get("contrast") and abs(float(r.get("bits_total_a", np.nan)) - float(r.get("bits_total_b", np.nan))) >= 1e-9]
+    return missing, bad
+
+
+def gate_th(rows, datas=None, seeds=None, dirs=TH_DIRS):
     """Pre-registered gate of family TH (criteria K1-K6 in the module docstring, fixed before any run).
-    rows: list of row dicts from TH01-TH04 jobs (any datasets / seeds). Returns dict(passed, evaluable, details)."""
+    rows: list of row dicts from TH01-TH05 jobs (any datasets / seeds). datas: list of (data, n) pairs that must be
+    complete (default: those present); seeds: default those present per data set. Returns dict(passed, evaluable,
+    complete, missing, bad, details)."""
+    missing, bad = completeness(rows, datas, seeds, dirs)
     cells = {k: [] for k in ("K1", "K2", "K3", "K4", "K5", "K6")}
     for r in rows:
-        did = _did(r); key = (r.get("data"), r.get("seed"), r.get("B"))
+        did = _did(r); key = (r.get("data"), r.get("n"), r.get("seed"), r.get("B"))
         if r.get("summary") or r.get("contrast") or r.get("skipped"):
             continue
         if did == "TH01" and r.get("method") == "joint_qaware":
@@ -461,6 +523,8 @@ def gate_th(rows):
         n = len(cs); npass = sum(bool(p) for _, p, _ in cs)
         details[k] = dict(evaluable=n > 0, n_cells=n, n_pass=npass, frac=npass / n if n else None,
                           passed=bool(n > 0 and npass >= 0.8 * n), cells=[dict(cell=list(c), ok=bool(p), **v) for c, p, v in cs])
-    evaluable = all(details[k]["evaluable"] for k in ("K1", "K3", "K4"))
+    complete = not missing and not bad
+    evaluable = complete and all(details[k]["evaluable"] for k in ("K1", "K3", "K4"))
     passed = evaluable and all(d["passed"] for d in details.values() if d["evaluable"])
-    return dict(passed=bool(passed), evaluable=bool(evaluable), details=details)
+    return dict(passed=bool(passed), evaluable=bool(evaluable), complete=bool(complete), missing=missing[:200],
+                n_missing=len(missing), bad=bad, details=details)

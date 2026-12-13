@@ -69,3 +69,14 @@ _Nguồn: HMM-Develop nhánh `hmm-core-localization` (27/11–08/12/2026); mã `
   - `ModuleNotFoundError: No module named 'experiments'` khi chạy script sinh job từ thư mục khác gốc repo (12/12). Chạy bằng `python3 -m experiments...` từ gốc repo hoặc đặt `PYTHONPATH=<repo>`.
   - Gate tự động nhận cả hàng của phiên lỗi giữa chừng (13/12, review CK vòng 5): các kiểm tra `assert` làm job dừng mà không ghi hàng `parity_ok=False`, nên file dở dang chỉ còn các hàng đạt và gate có thể PASS (2/9 arm parity vẫn PASS). Nguyên tắc: hàm gate phải kiểm **đủ bộ** hàng dự kiến (mọi arm × B × batch) và trả `evaluable=False` nếu thiếu; ghi hàng kết quả kiểm tra TRƯỚC khi `assert`. Áp dụng cho mọi `gate_*` (MA, MS, DR, BF, TH).
   - Đo thời gian đa luồng khi phiên/lõi bị chia (13/12): điểm 2–4 luồng chậm 10–100× do helper khác chiếm lõi. Job đo tốc độ (CK02/CK03) chạy `lanes=1`, ghi cột `load1`.
+
+## 2026-12-13 — Gói code Kaggle bỏ sót file `.cpp`
+- Lỗi: `build_cpu._files` chỉ đóng gói `.py/.json/.yaml/.txt/.sh`; kernel C++ (`qvs/kernels/qdot.cpp`) không lên Kaggle → 5 phiên CK (15 job) rc=1 `FileNotFoundError` sau ~10 phút.
+- Sửa: thêm `.cpp/.c/.h/.hpp` vào danh sách đuôi; đặt lại phiên về `planned` để orchestrator đẩy lại.
+- Quy tắc: khi thêm loại file nguồn mới (C/C++, dữ liệu nhỏ), kiểm tra `list(_files([...]))` có chứa nó trước khi đẩy.
+
+## 2026-12-13 — Gate TH lặp lại lỗi "1 ô là đủ đánh giá"
+- Lỗi: `gate_th` coi claim là evaluable khi có 1 ô → job chết giữa chừng vẫn PASS (lặp lại bài học gate CK/BF).
+- Sửa: gate đòi đủ bộ hàng kỳ vọng mỗi (data, n, seed, B), thiếu → evaluable=False + danh sách `missing`.
+- Quy tắc: mọi gate mới phải có hàm `expected_keys` + kiểm tra đầy đủ trước khi chấm ngưỡng.
+- Smoke cục bộ: `out_dir()` ghi vào `./sa_out` nếu không đặt `JOB_OUT` → luôn đặt `JOB_OUT=$SP/...` để không làm bẩn repo.

@@ -1,0 +1,28 @@
+[{"stream_name":"stdout","time":9.613875147,"data":"06:07:49 threads=4 gflops={1: 78.20627251265526, 2: 148.37149650439628, 4: 156.11250889739878}\n"}
+,{"stream_name":"stdout","time":9.844608895,"data":"06:07:49 tokens from /kaggle/input/datasets/nhatlong1103/cq-ptq-tokens/tokens_qwen3.npz\n"}
+,{"stream_name":"stderr","time":37.437032428,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":51.344100753,"data":"\rLoading weights:   0%|          | 0/311 [00:00\u003c?, ?it/s]\rLoading weights:   0%|          | 1/311 [00:00\u003c02:46,  1.87it/s]\rLoading weights:  51%|█████     | 159/311 [00:00\u003c00:00, 333.38it/s]\rLoading weights:  81%|████████  | 251/311 [00:00\u003c00:00, 379.78it/s]\rLoading weights: 100%|██████████| 311/311 [00:00\u003c00:00, 321.53it/s]\n"}
+,{"stream_name":"stdout","time":51.638625805,"data":"06:08:31 loaded Qwen/Qwen3-0.6B (42s)\n"}
+,{"stream_name":"stdout","time":52.687960743,"data":"06:08:32 captured layer-0 inputs (128, 2048, 1024) (1s)\n"}
+,{"stream_name":"stdout","time":247.084535406,"data":"06:11:46 layer 0: H+fwd 146s cum, analysis 49s cum\n"}
+,{"stream_name":"stdout","time":425.561972468,"data":"06:14:45 layer 1: H+fwd 280s cum, analysis 92s cum\n"}
+,{"stream_name":"stdout","time":604.261781832,"data":"06:17:43 layer 2: H+fwd 415s cum, analysis 136s cum\n"}
+,{"stream_name":"stdout","time":782.69473792,"data":"06:20:42 layer 3: H+fwd 550s cum, analysis 179s cum\n"}
+,{"stream_name":"stdout","time":961.03205951,"data":"06:23:40 layer 4: H+fwd 684s cum, analysis 223s cum\n"}
+,{"stream_name":"stdout","time":1139.510446316,"data":"06:26:38 layer 5: H+fwd 818s cum, analysis 267s cum\n"}
+,{"stream_name":"stdout","time":1317.641506819,"data":"06:29:37 layer 6: H+fwd 953s cum, analysis 310s cum\n"}
+,{"stream_name":"stdout","time":1495.681236495,"data":"06:32:35 layer 7: H+fwd 1087s cum, analysis 354s cum\n"}
+,{"stream_name":"stdout","time":1674.460970162,"data":"06:35:33 layer 8: H+fwd 1222s cum, analysis 398s cum\n"}
+,{"stream_name":"stdout","time":1853.305103477,"data":"06:38:32 layer 9: H+fwd 1356s cum, analysis 441s cum\n"}
+,{"stream_name":"stdout","time":2031.28199422,"data":"06:41:30 layer 10: H+fwd 1491s cum, analysis 485s cum\n"}
+,{"stream_name":"stdout","time":2209.301150657,"data":"06:44:28 layer 11: H+fwd 1625s cum, analysis 528s cum\n"}
+,{"stream_name":"stdout","time":2387.264972196,"data":"06:47:26 layer 12: H+fwd 1759s cum, analysis 571s cum\n"}
+,{"stream_name":"stdout","time":2565.241866679,"data":"06:50:24 layer 13: H+fwd 1894s cum, analysis 615s cum\n"}
+,{"stream_name":"stdout","time":2565.598055971,"data":"06:50:25 DONE\n"}
+,{"stream_name":"stderr","time":2570.380017513,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":2570.380056821,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":2570.699927451,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":2570.699957663,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":2571.684062869,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":2573.306111728,"data":"[NbConvertApp] Writing 427446 bytes to __results__.html\n"}
+]

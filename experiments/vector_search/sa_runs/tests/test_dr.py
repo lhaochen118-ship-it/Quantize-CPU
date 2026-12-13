@@ -139,7 +139,8 @@ def test_dr01_cell_equal_bits_and_ranges():
         assert r["worst_lo"] <= r["worst_hi"] and r["avg_lo"] <= r["avg_hi"]
     names = {r["arm"] for r in arms}
     for need in ("plugin", "lw", "x17_minimax", "val_shrink", "val_shrink_safe", "oracle", "drqp_both@val_worst", "drqp_bits@val_worst",
-                 "drqp_basis@val_worst", "pca_drqp_bits@val_worst", "drqp_both@calib", "drqp_both@oracle_test"):
+                 "drqp_basis@val_worst", "pca_drqp_bits@val_worst", "drqp_both@calib", "drqp_both@oracle_test", "plugin_grp",
+                 dr.PRIMARY):
         assert need in names, need
     assert all(r["oracle"] == 1 for r in arms if r["arm"] in ("oracle", "drqp_both@oracle_test"))
     assert all(r["oracle"] == 0 for r in arms if r["arm"] not in ("oracle", "drqp_both@oracle_test"))
@@ -159,17 +160,17 @@ def test_dr01_cell_equal_bits_and_ranges():
     assert dr.gate_dr(rows, **dict(design, seeds=(0, 1)))["evaluable"] is False                    # a seed file missing
 
 
-def _full(prim, seeds=(0, 1, 2), extra=None, quick=0, ba=None):
-    """A complete constructed DR01 row set (GATE_DESIGN): prim(seed, b) -> (worst_diff, avg_diff, oracle) for the primary."""
+def _full(prim, seeds=(0, 1, 2), extra=None, quick=0, ba=None, dr_id="DR01", data="synth"):
+    """A complete constructed row set (GATE_DESIGN[dr_id]): prim(seed, b) -> (worst_diff, avg_diff, oracle) for the primary."""
     from experiments.vector_search.sa_runs import dirs_dr as dr
-    g = dr.GATE_DESIGN["DR01"]; arms = dr.expected_arms(g["fams"], True); doms = ["source", "rot30"]
+    g = dr.GATE_DESIGN[dr_id]; arms = dr.expected_arms(g["fams"], g["full"]); doms = ["source", "rot30"]
     rows = []
     for sd in seeds:
-        rows.append(dict(kind="problem", dr="DR01", data="synth", seed=sd, domains=doms, quick=quick))
-        rows.append(dict(kind="done", dr="DR01", data="synth", seed=sd, Bs=list(g["Bs"]), log_sizes=list(g["log_sizes"]), quick=quick))
+        rows.append(dict(kind="problem", dr=dr_id, data=data, seed=sd, domains=doms, quick=quick))
+        rows.append(dict(kind="done", dr=dr_id, data=data, seed=sd, Bs=list(g["Bs"]), log_sizes=list(g["log_sizes"]), quick=quick))
         for B in g["Bs"]:
             for m in g["log_sizes"]:
-                c = dict(dr="DR01", data="synth", seed=sd, B=B, log_size=m, quick=quick)
+                c = dict(dr=dr_id, data=data, seed=sd, B=B, log_size=m, quick=quick)
                 rows += [dict(c, kind="arm", arm=a, r10_source=.5, r10_rot30=.4, worst_r10=.4, avg_r10=.45) for a in arms]
                 for a, b in dr.contrast_pairs():
                     if a not in arms or b not in arms: continue
@@ -184,7 +185,8 @@ def test_gate_logic():
     good = _full(lambda s, b: (.03 + .002 * s, -.004, 0))
     g = gate_dr(good); assert g["evaluable"] and g["passed"], g["details"]["missing"]
     g = gate_dr(_full(lambda s, b: (.03, -.02, 0))); assert g["evaluable"] and not g["passed"] and not g["details"]["cond_avg"]
-    no_lw = [r for r in good if not (r.get("kind") == "contrast" and r["b"] == "lw" and r["a"].startswith("drqp_both@val_worst"))]
+    from experiments.vector_search.sa_runs.dirs_dr import PRIMARY
+    no_lw = [r for r in good if not (r.get("kind") == "contrast" and r["b"] == "lw" and r["a"] == PRIMARY)]
     g = gate_dr(no_lw); assert not g["evaluable"] and not g["passed"]
     g = gate_dr([dict(r, quick=1) for r in good]); assert not g["evaluable"] and not g["passed"]
     g = gate_dr(_full(lambda s, b: (.03, 0, 0), ba=160)); assert not g["evaluable"]                  # unequal bits
@@ -199,6 +201,38 @@ def test_gate_logic():
     assert not gate_dr(good + [dict(kind="check", check="equal_bits", ok=0, data="synth", seed=0)])["evaluable"]
     bad_val = [dict(r, r10_rot30=float("nan")) if r["kind"] == "arm" and r["arm"] == "plugin" and r["seed"] == 0 else r for r in good]
     assert not gate_dr(bad_val)["evaluable"]
+
+
+def test_gate_multi_and_split_files():
+    """W1 gate on DR11 + DR12 rows (gates_r5 calls gate_dr(rows) without dr), and rows merged from split job files whose
+    tags differ only by a split suffix (gates_r5.result_files keeps the newest file per basename)."""
+    import json
+    from experiments.vector_search.sa_runs.dirs_dr import gate_dr
+    from experiments.vector_search.sa_runs import gates_r5
+    good = lambda s, b: (.03, -.004, 0)
+    rows = [r for d in ("t2i", "dbp") for x in ("DR11", "DR12") for r in _full(good, (0,), dr_id=x, data=d)]
+    g = gate_dr(rows); assert g["evaluable"] and g["passed"] and g["details"]["gate"].startswith("W1"), g["details"]["missing"]
+    assert not gate_dr([r for r in rows if r["data"] == "t2i"])["passed"]                          # one dataset only
+    assert not gate_dr([r for r in rows if not (r["data"] == "dbp" and r["dr"] == "DR12")])["evaluable"]   # split missing
+    assert not gate_dr([r for r in rows if not (r.get("B") == 4 and r["kind"] == "arm")])["evaluable"]
+    # split files: one file per (dr, data, B, log size) plus its own problem/done rows, as a DR_BS x DR_MS split job writes
+    tmp = tempfile.mkdtemp(prefix="test_dr_split_")
+    for d in ("t2i", "dbp"):
+        for x in ("DR11", "DR12"):
+            R = _full(good, (0,), dr_id=x, data=d)
+            for B in (2, 3, 4):
+                for m in (1000, 10000, 90000):
+                    part = [dict(r, Bs=[B], log_sizes=[m]) if r["kind"] == "done" else r for r in R
+                            if r["kind"] in ("problem", "done") or (r["B"] == B and r["log_size"] == m)]
+                    os.makedirs(f"{tmp}/{d}{x}{B}{m}", exist_ok=True)
+                    json.dump(part, open(f"{tmp}/{d}{x}{B}{m}/dir_{x}_{d}_s0_DR_BS{B}_DR_MS{m}.json", "w"))
+    files = gates_r5.result_files(f"{tmp}/**/dir_*.json")
+    assert len(files) == 2 * 2 * 9
+    g = gate_dr(gates_r5.rows_for(files, ("DR1",))); assert g["evaluable"] and g["passed"], g["details"]["missing"]
+    # without the suffix the basenames collide and only one split survives: not evaluable (the bug the suffix fixes)
+    for f in list(files.values())[:2]:
+        os.rename(f, os.path.join(os.path.dirname(f), "dir_DR11_t2i_s0.json"))
+    assert not gate_dr(gates_r5.rows_for(gates_r5.result_files(f"{tmp}/**/dir_*.json"), ("DR1",)))["evaluable"]
 
 
 if __name__ == "__main__":

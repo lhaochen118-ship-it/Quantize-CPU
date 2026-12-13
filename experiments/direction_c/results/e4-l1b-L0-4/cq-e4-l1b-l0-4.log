@@ -1,0 +1,18 @@
+[{"stream_name":"stdout","time":11.099280961,"data":"08:54:18 threads=2 gflops={1: 73.6073920173616, 2: 136.48723697672233, 4: 132.6228511808013}\n"}
+,{"stream_name":"stdout","time":11.425632186,"data":"08:54:19 tokens from /kaggle/input/datasets/nhatlong1103/cq-ptq-tokens/tokens_llama3.npz\n"}
+,{"stream_name":"stderr","time":42.979355077,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":64.584222244,"data":"\rLoading weights:   0%|          | 0/146 [00:00\u003c?, ?it/s]\rLoading weights:   1%|          | 1/146 [00:01\u003c02:50,  1.18s/it]\rLoading weights:  70%|██████▉   | 102/146 [00:01\u003c00:00, 106.43it/s]\rLoading weights: 100%|██████████| 146/146 [00:01\u003c00:00, 88.72it/s] \n"}
+,{"stream_name":"stdout","time":64.785615884,"data":"08:55:12 loaded unsloth/Llama-3.2-1B (53s)\n"}
+,{"stream_name":"stdout","time":67.102302909,"data":"08:55:14 captured layer-0 inputs (128, 2048, 2048) (2s)\n"}
+,{"stream_name":"stdout","time":1902.731168141,"data":"09:25:50 layer 0: H+fwd 623s cum, analysis 1212s cum\n"}
+,{"stream_name":"stdout","time":3659.713126319,"data":"09:55:07 layer 1: H+fwd 1204s cum, analysis 2388s cum\n"}
+,{"stream_name":"stdout","time":5350.223690717,"data":"10:23:17 layer 2: H+fwd 1784s cum, analysis 3497s cum\n"}
+,{"stream_name":"stdout","time":7052.284007928,"data":"10:51:39 layer 3: H+fwd 2360s cum, analysis 4622s cum\n"}
+,{"stream_name":"stdout","time":7053.429740123,"data":"10:51:41 DONE\n"}
+,{"stream_name":"stderr","time":7060.436838423,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":7060.436882743,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":7060.841311153,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":7060.841345262,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":7062.000226171,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":7063.980483584,"data":"[NbConvertApp] Writing 534596 bytes to __results__.html\n"}
+]

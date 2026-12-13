@@ -114,7 +114,56 @@ def dr_smoke():
     return out
 
 
-STAGES = {"ck": ck, "bf0": bf0, "bf1": bf1, "th_smoke": th_smoke, "dr_smoke": dr_smoke, "th_full": th_full}
+DR_SMOKE_AFTER = ["nguyenhoa99/qr5-cpu-r5-054", "nguyenhoa99/qr5-cpu-r5-055", "nguyenhoa99/qr5-cpu-r5-056"]
+
+
+def dr0():
+    """W0-03 DRO-SYNTH: DR01 seeds 0,1,2 (G1-DR needs all three), DR02 seed 0; after the DR Kaggle smoke kernels."""
+    out = [S("", [J(f"directions --data {SYN} --dir DR01 --seed {sd}", 240)], "r5w0dr") for sd in (0, 1, 2)]
+    out += [S("", [J(f"directions --data {SYN} --dir DR02 --seed 0", 70)], "r5w0dr")]
+    for s in out: s["after"] = DR_SMOKE_AFTER
+    return out
+
+
+def dr1():
+    """W1-02 DRQP-MULTI (gate G1-DR): DR11/DR12 x 5 datasets, one job per (DR_BS, DR_MS) cell (review: 9 per dataset)."""
+    out = []
+    for d in DATA5:
+        for x in ("DR11", "DR12"):
+            for B in (2, 3, 4):
+                for m in (1000, 10000, 90000):
+                    out.append(S(DS[d], [J(f"directions --data {d} --dir {x} --seed 0{SUB.get(d, '')}", 105 if d == "dbp" else 95,
+                                           {"DR_BS": str(B), "DR_MS": str(m)})], "r5w1dr", gate="G1-DR"))
+    return out
+
+
+def ma():
+    """W0-01 MARGIN-SYNTH: MA01-MA04 on synthetic problems built in dirs_ma (placeholder --data), seeds 0,1,2."""
+    jobs = [J(f"directions --data synth:d=64,n=30000 --dir MA0{k} --seed {sd}", 6, ipar=1) for k in (1, 2, 3, 4) for sd in (0, 1, 2)]
+    return pack("", jobs, "r5w0ma", lanes=4, cap=60)
+
+
+def ms01():
+    """W0-02 MSRQ-PILOT: t2i 100k, B 2,3 (default), seeds 0,1,2 (core part only)."""
+    jobs = [J(f"directions --data t2i --nitems 100000 --dir MS01 --seed {sd}", 15, ipar=1) for sd in (0, 1, 2)]
+    return pack(DS["t2i"], jobs, "r5w0ms", lanes=3, cap=60)
+
+
+MS_EST = {"deep": 30, "t2i": 50, "msm": 50, "hpq": 50, "dbp": 90}
+
+
+def ms02():
+    """W1-01 MSRQ-MULTI (gate G1-MS): 5 datasets x B 2,3,4 x seeds 0-4, split core / baselines+calsens (MS_ARMS)."""
+    out = []
+    for d in DATA5:
+        jobs = [J(f"directions --data {d} --dir MS02 --seed {sd}{SUB.get(d, '')}", MS_EST[d] * (1.5 if a != "core" else 1.0),
+                  {"MS_BS": str(B), "MS_ARMS": a}, ipar=1)
+                for sd in range(5) for B in (2, 3, 4) for a in ("core", "baselines,calsens")]
+        out += pack(DS[d], jobs, "r5w1ms", lanes=4, cap=150, gate="G1-MS")
+    return out
+
+
+STAGES = {"ck": ck, "bf0": bf0, "bf1": bf1, "th_smoke": th_smoke, "dr_smoke": dr_smoke, "dr0": dr0, "dr1": dr1, "th_full": th_full, "ma": ma, "ms01": ms01, "ms02": ms02}
 
 
 def load_observed(path):

@@ -1,0 +1,22 @@
+[{"stream_name":"stdout","time":8.610067089,"data":"06:08:05 threads=4 gflops={1: 68.26004784231634, 2: 130.679256103893, 4: 136.03293985916372}\n"}
+,{"stream_name":"stdout","time":8.859695654,"data":"06:08:05 tokens from /kaggle/input/datasets/nhatlong1103/cq-ptq-tokens/tokens_qwen3.npz\n"}
+,{"stream_name":"stderr","time":33.833983055,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":59.220267281,"data":"\rFetching 2 files:   0%|          | 0/2 [00:00\u003c?, ?it/s]\rFetching 2 files:  50%|█████     | 1/2 [00:05\u003c00:05,  5.91s/it]\rFetching 2 files: 100%|██████████| 2/2 [00:23\u003c00:00, 12.50s/it]\rFetching 2 files: 100%|██████████| 2/2 [00:23\u003c00:00, 11.51s/it]\n"}
+,{"stream_name":"stderr","time":62.523862688,"data":"\rLoading weights:   0%|          | 0/311 [00:00\u003c?, ?it/s]\rLoading weights:   0%|          | 1/311 [00:01\u003c07:39,  1.48s/it]\rLoading weights:  37%|███▋      | 114/311 [00:01\u003c00:02, 97.98it/s]\rLoading weights:  54%|█████▍    | 168/311 [00:01\u003c00:01, 117.13it/s]\rLoading weights:  66%|██████▌   | 205/311 [00:02\u003c00:00, 119.36it/s]\rLoading weights:  75%|███████▍  | 233/311 [00:02\u003c00:00, 128.57it/s]\rLoading weights:  83%|████████▎ | 257/311 [00:02\u003c00:00, 125.30it/s]\rLoading weights:  89%|████████▉ | 277/311 [00:02\u003c00:00, 133.70it/s]\rLoading weights:  95%|█████████▌| 296/311 [00:02\u003c00:00, 134.33it/s]\rLoading weights: 100%|██████████| 311/311 [00:02\u003c00:00, 106.12it/s]\n"}
+,{"stream_name":"stdout","time":62.990335853,"data":"06:08:59 loaded Qwen/Qwen3-1.7B (54s)\n"}
+,{"stream_name":"stdout","time":1389.183799229,"data":"06:31:05   ppl seg 20/146 running=16.1574 (66.3s/seg)\n"}
+,{"stream_name":"stdout","time":2694.995583333,"data":"06:52:51   ppl seg 40/146 running=15.5354 (65.8s/seg)\n"}
+,{"stream_name":"stdout","time":4013.620201052,"data":"07:14:50   ppl seg 60/146 running=15.7465 (65.8s/seg)\n"}
+,{"stream_name":"stdout","time":5337.606974155,"data":"07:36:54   ppl seg 80/146 running=16.1715 (65.9s/seg)\n"}
+,{"stream_name":"stdout","time":6654.620261193,"data":"07:58:51   ppl seg 100/146 running=16.7319 (65.9s/seg)\n"}
+,{"stream_name":"stdout","time":7976.333668624,"data":"08:20:52   ppl seg 120/146 running=16.8216 (65.9s/seg)\n"}
+,{"stream_name":"stdout","time":9294.579619625,"data":"08:42:51   ppl seg 140/146 running=16.5332 (65.9s/seg)\n"}
+,{"stream_name":"stdout","time":9691.074007382,"data":"08:49:27 RESULT Qwen/Qwen3-1.7B fp b=None g=128 rot=none: wikitext2 PPL 16.6697\n"}
+,{"stream_name":"stdout","time":9691.079971078,"data":"08:49:27 DONE\n"}
+,{"stream_name":"stderr","time":9698.642478438,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":9698.642533708,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":9698.991868599,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":9698.991903416,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":9700.370366659,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":9701.863855047,"data":"[NbConvertApp] Writing 427399 bytes to __results__.html\n"}
+]

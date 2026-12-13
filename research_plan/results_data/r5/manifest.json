@@ -1084,8 +1084,8 @@
    "name": "e1-q06-L0-14",
    "owner": "huyenco",
    "kid": "huyenco/cq-e1-q06-l0-14",
-   "status": "NO_TOKEN",
-   "files": 0
+   "status": "COMPLETE",
+   "files": 18
   },
   {
    "wave": "jobs_w1.json",
@@ -1108,16 +1108,16 @@
    "name": "e2-q06-gptq-b2-g128-none",
    "owner": "mxuanquy",
    "kid": "mxuanquy/cq-e2-q06-gptq-b2-g128-none",
-   "status": "NO_TOKEN",
-   "files": 0
+   "status": "COMPLETE",
+   "files": 4
   },
   {
    "wave": "jobs_w1.json",
    "name": "e2-q06-gptq-b2-g128-haar0",
    "owner": "huyenco",
    "kid": "huyenco/cq-e2-q06-gptq-b2-g128-haar0",
-   "status": "NO_TOKEN",
-   "files": 0
+   "status": "COMPLETE",
+   "files": 4
   },
   {
    "wave": "jobs_w1.json",
@@ -1140,16 +1140,16 @@
    "name": "e2-q06-gptq-b4-g128-none",
    "owner": "mxuanquy",
    "kid": "mxuanquy/cq-e2-q06-gptq-b4-g128-none",
-   "status": "NO_TOKEN",
-   "files": 0
+   "status": "COMPLETE",
+   "files": 4
   },
   {
    "wave": "jobs_w1.json",
    "name": "e2-q06-gptq-b4-g128-haar0",
    "owner": "huyenco",
    "kid": "huyenco/cq-e2-q06-gptq-b4-g128-haar0",
-   "status": "NO_TOKEN",
-   "files": 0
+   "status": "COMPLETE",
+   "files": 4
   },
   {
    "wave": "jobs_w1.json",
@@ -1172,16 +1172,16 @@
    "name": "e1-q17-L0-7",
    "owner": "mxuanquy",
    "kid": "mxuanquy/cq-e1-q17-l0-7",
-   "status": "NO_TOKEN",
-   "files": 0
+   "status": "COMPLETE",
+   "files": 11
   },
   {
    "wave": "jobs_w1.json",
    "name": "e1-q17-L7-14",
    "owner": "huyenco",
    "kid": "huyenco/cq-e1-q17-l7-14",
-   "status": "NO_TOKEN",
-   "files": 0
+   "status": "COMPLETE",
+   "files": 11
   },
   {
    "wave": "jobs_w1.json",
@@ -1204,16 +1204,16 @@
    "name": "e2-q17-fp",
    "owner": "mxuanquy",
    "kid": "mxuanquy/cq-e2-q17-fp",
-   "status": "NO_TOKEN",
-   "files": 0
+   "status": "COMPLETE",
+   "files": 4
   },
   {
    "wave": "jobs_w1.json",
    "name": "e1-l1b-L0-8",
    "owner": "huyenco",
    "kid": "huyenco/cq-e1-l1b-l0-8",
-   "status": "NO_TOKEN",
-   "files": 0
+   "status": "COMPLETE",
+   "files": 12
   },
   {
    "wave": "jobs_w1.json",
@@ -1236,16 +1236,16 @@
    "name": "e3-q06-L0-14",
    "owner": "mxuanquy",
    "kid": "mxuanquy/cq-e3-q06-l0-14",
-   "status": "NO_TOKEN",
-   "files": 0
+   "status": "COMPLETE",
+   "files": 18
   },
   {
    "wave": "jobs_w2.json",
    "name": "e3-q06-L14-28",
    "owner": "huyenco",
    "kid": "huyenco/cq-e3-q06-l14-28",
-   "status": "NO_TOKEN",
-   "files": 0
+   "status": "COMPLETE",
+   "files": 18
   },
   {
    "wave": "jobs_w2.json",
@@ -1268,8 +1268,8 @@
    "name": "e2-q06-tiered0234-R2p14062",
    "owner": "mxuanquy",
    "kid": "mxuanquy/cq-e2-q06-tiered0234-r2p14062",
-   "status": "NO_TOKEN",
-   "files": 0
+   "status": "COMPLETE",
+   "files": 4
   },
   {
    "wave": "jobs_w2.json",
@@ -1284,24 +1284,24 @@
    "name": "e2-q06-gptqmse-b2-g128-none",
    "owner": "huyenco",
    "kid": "huyenco/cq-e2-q06-gptqmse-b2-g128-none",
-   "status": "NO_TOKEN",
-   "files": 0
+   "status": "COMPLETE",
+   "files": 4
   },
   {
    "wave": "jobs_w3.json",
    "name": "e2-q06-gptqmse-b3-g128-none",
    "owner": "huyenco",
    "kid": "huyenco/cq-e2-q06-gptqmse-b3-g128-none",
-   "status": "NO_TOKEN",
-   "files": 0
+   "status": "COMPLETE",
+   "files": 4
   },
   {
    "wave": "jobs_w3.json",
    "name": "e2-q06-gptqlut-b2-g128-none",
    "owner": "huyenco",
    "kid": "huyenco/cq-e2-q06-gptqlut-b2-g128-none",
-   "status": "NO_TOKEN",
-   "files": 0
+   "status": "COMPLETE",
+   "files": 4
   },
   {
    "wave": "jobs_w3.json",
@@ -1348,24 +1348,24 @@
    "name": "e4-q17-L0-7",
    "owner": "mxuanquy",
    "kid": "mxuanquy/cq-e4-q17-l0-7",
-   "status": "NO_TOKEN",
-   "files": 0
+   "status": "COMPLETE",
+   "files": 11
   },
   {
    "wave": "jobs_w3.json",
    "name": "e4-q17-L7-14",
    "owner": "huyenco",
    "kid": "huyenco/cq-e4-q17-l7-14",
-   "status": "NO_TOKEN",
-   "files": 0
+   "status": "COMPLETE",
+   "files": 11
   },
   {
    "wave": "jobs_w3.json",
    "name": "e4-q17-L14-21",
    "owner": "huyenco",
    "kid": "huyenco/cq-e4-q17-l14-21",
-   "status": "NO_TOKEN",
-   "files": 0
+   "status": "COMPLETE",
+   "files": 11
   },
   {
    "wave": "jobs_w3.json",
@@ -1380,8 +1380,8 @@
    "name": "e4-l1b-L0-4",
    "owner": "mxuanquy",
    "kid": "mxuanquy/cq-e4-l1b-l0-4",
-   "status": "NO_TOKEN",
-   "files": 0
+   "status": "COMPLETE",
+   "files": 8
   },
   {
    "wave": "jobs_w3.json",
@@ -1404,8 +1404,8 @@
    "name": "e4-l1b-L12-16",
    "owner": "mxuanquy",
    "kid": "mxuanquy/cq-e4-l1b-l12-16",
-   "status": "NO_TOKEN",
-   "files": 0
+   "status": "COMPLETE",
+   "files": 8
   },
   {
    "wave": "jobs_w4.json",
@@ -1420,8 +1420,8 @@
    "name": "e2-l1b-gptq-b3-g128-none",
    "owner": "mxuanquy",
    "kid": "mxuanquy/cq-e2-l1b-gptq-b3-g128-none",
-   "status": "NO_TOKEN",
-   "files": 0
+   "status": "COMPLETE",
+   "files": 4
   },
   {
    "wave": "jobs_w4.json",

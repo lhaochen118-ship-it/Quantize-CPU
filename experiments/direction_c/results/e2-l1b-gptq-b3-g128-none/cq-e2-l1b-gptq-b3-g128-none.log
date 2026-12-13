@@ -1,0 +1,38 @@
+[{"stream_name":"stdout","time":9.743578109,"data":"09:57:59 threads=4 gflops={1: 67.9602035269711, 2: 130.9191694092348, 4: 134.22317478691974}\n"}
+,{"stream_name":"stdout","time":9.979722299,"data":"09:57:59 tokens from /kaggle/input/datasets/nhatlong1103/cq-ptq-tokens/tokens_llama3.npz\n"}
+,{"stream_name":"stderr","time":37.832513744,"data":"Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.\n"}
+,{"stream_name":"stderr","time":58.252620947,"data":"\rLoading weights:   0%|          | 0/146 [00:00\u003c?, ?it/s]\rLoading weights:   1%|          | 1/146 [00:01\u003c02:33,  1.06s/it]\rLoading weights:  53%|█████▎    | 77/146 [00:01\u003c00:00, 89.53it/s]\rLoading weights:  80%|████████  | 117/146 [00:01\u003c00:00, 95.69it/s]\rLoading weights:  99%|█████████▊| 144/146 [00:01\u003c00:00, 98.41it/s]\rLoading weights: 100%|██████████| 146/146 [00:01\u003c00:00, 80.62it/s]\n"}
+,{"stream_name":"stdout","time":58.43156068,"data":"09:58:47 loaded unsloth/Llama-3.2-1B (48s)\n"}
+,{"stream_name":"stdout","time":60.440033071,"data":"09:58:49 captured layer-0 inputs (128, 2048, 2048)\n"}
+,{"stream_name":"stdout","time":1055.072803002,"data":"10:15:24 layer 0 quantized (997s)\n"}
+,{"stream_name":"stdout","time":2042.467396759,"data":"10:31:51 layer 1 quantized (1984s)\n"}
+,{"stream_name":"stdout","time":2979.170859409,"data":"10:47:28 layer 2 quantized (2921s)\n"}
+,{"stream_name":"stdout","time":3923.368261048,"data":"11:03:12 layer 3 quantized (3865s)\n"}
+,{"stream_name":"stdout","time":4865.582480325,"data":"11:18:55 layer 4 quantized (4807s)\n"}
+,{"stream_name":"stdout","time":5801.037472476,"data":"11:34:30 layer 5 quantized (5743s)\n"}
+,{"stream_name":"stdout","time":6736.792974965,"data":"11:50:06 layer 6 quantized (6678s)\n"}
+,{"stream_name":"stdout","time":7678.583623413,"data":"12:05:48 layer 7 quantized (7620s)\n"}
+,{"stream_name":"stdout","time":8618.292408634,"data":"12:21:27 layer 8 quantized (8560s)\n"}
+,{"stream_name":"stdout","time":9556.94343056,"data":"12:37:06 layer 9 quantized (9499s)\n"}
+,{"stream_name":"stdout","time":10498.443000481,"data":"12:52:47 layer 10 quantized (10440s)\n"}
+,{"stream_name":"stdout","time":11436.00165271,"data":"13:08:25 layer 11 quantized (11378s)\n"}
+,{"stream_name":"stdout","time":12373.535017471,"data":"13:24:03 layer 12 quantized (12315s)\n"}
+,{"stream_name":"stdout","time":13318.252092885,"data":"13:39:47 layer 13 quantized (13260s)\n"}
+,{"stream_name":"stdout","time":14262.495647089,"data":"13:55:32 layer 14 quantized (14204s)\n"}
+,{"stream_name":"stdout","time":15218.510694392,"data":"14:11:28 layer 15 quantized (15160s)\n"}
+,{"stream_name":"stdout","time":16148.610377132,"data":"14:26:58   ppl seg 20/141 running=45.6991 (46.4s/seg)\n"}
+,{"stream_name":"stdout","time":17026.440044545,"data":"14:41:35   ppl seg 40/141 running=35.3370 (45.2s/seg)\n"}
+,{"stream_name":"stdout","time":17902.504061701,"data":"14:56:12   ppl seg 60/141 running=39.7055 (44.7s/seg)\n"}
+,{"stream_name":"stdout","time":18785.621420351,"data":"15:10:55   ppl seg 80/141 running=46.4532 (44.6s/seg)\n"}
+,{"stream_name":"stdout","time":19687.169074413,"data":"15:25:56   ppl seg 100/141 running=47.0514 (44.7s/seg)\n"}
+,{"stream_name":"stdout","time":20564.838387423,"data":"15:40:34   ppl seg 120/141 running=45.6029 (44.5s/seg)\n"}
+,{"stream_name":"stdout","time":21435.286996884,"data":"15:55:04   ppl seg 140/141 running=43.8473 (44.4s/seg)\n"}
+,{"stream_name":"stdout","time":21478.831351996,"data":"15:55:48 RESULT unsloth/Llama-3.2-1B gptq b=3 g=128 rot=none: wikitext2 PPL 43.7307\n"}
+,{"stream_name":"stdout","time":21479.04187879,"data":"15:55:48 DONE\n"}
+,{"stream_name":"stderr","time":21487.441699495,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":21487.441744887,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":21488.125593524,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":21488.125629437,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":21489.328866792,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":21491.377087461,"data":"[NbConvertApp] Writing 534552 bytes to __results__.html\n"}
+]

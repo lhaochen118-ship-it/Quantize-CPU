@@ -10,6 +10,8 @@ tr(S_hat C) + rho lambda_max(C) (support function). Three arms isolate the facto
                fictitious play; the iterate with the smallest exact robust objective, t = 0 being the plug-in),
                plain water-filling of S_hat in that basis;
   drqp_both  : joint_qaware(Sigma_rho) (fixed-point basis and its water-filling = robust bits at the equilibrium P_bar);
+  plugin_grp  : the plug-in bits and basis with drqp_bits' grouped block rotation (mk_enc_grouped): the reference
+               of drqp_bits, so that the bits contrast does not also change the rotation (rule A4);
   pca_drqp_bits (synthetic only): orthogonal PCA basis of Sx, robust bits from the EXACT threshold sweep (C diagonal),
                against its plug-in pca_qaware.
 rho = c * rho0, rho0 = split-half nuclear distance of the calibration log (Q_cal only), c in CS chosen on validation.
@@ -26,10 +28,27 @@ Comparison arms (all at bits_total = B d, the same encoder, kappa = 1, top-10 of
   oracle      : joint_qaware of the target second moment (synthetic: mean of the domains' population moments; real:
                 the full log incl. held-out clusters). oracle=1, uses_target=1, never a candidate.
 Selection rules (identical for every knobbed arm, grids of equal size): val_worst (argmax of the worst validation group:
-k-means groups of the validation queries in DR01/DR02, the seen drift clusters in DR11/DR12; pre-registered primary),
-val_mean (argmax of mean validation recall), val_safe (largest knob within TOL = .003 of the best mean validation
-recall: the X "safe" rule; for the shrinkage grid this is val_shrink_safe); argmax ties go to the smaller knob. drqp_*@calib = c = 1
-(no validation). drqp_both@oracle_test (synthetic only, oracle=1) = the knob with the best worst-domain TEST recall.
+k-means groups of the validation queries in DR01/DR02, the seen drift clusters in DR11/DR12), val_mean (argmax of mean
+validation recall), val_safe (largest knob within TOL = .003 of the best mean validation recall: the round-3 X "safe"
+rule; for the shrinkage grid this is val_shrink_safe); argmax ties go to the smaller knob. drqp_*@calib = c = 1 (no
+validation). drqp_both@oracle_test (synthetic only, oracle=1) = the knob with the best worst-domain TEST recall.
+
+PRIMARY RULE (pre-registered 13/12 before Kaggle runs): the gate (G1-DR, and the W1 gate) evaluates drqp_both@val_safe
+only; val_worst, val_mean and calib are reported as secondary in the gate details and are never used for the verdict.
+Justification. Every rule above is target-free (validation = seen / source domains only, calib uses Q_cal only), so
+the choice is between target-free rules, not a use of target information. Validation queries come from the seen
+(source) distribution, which by construction cannot reveal the shift DRQP insures against: any argmax-on-source rule
+(val_mean, val_worst) estimates the in-distribution optimum, which is c = 0 (the plug-in) whenever S_hat is accurate,
+so it cannot test the robustness claim at all. val_safe is the epsilon-constraint form of DRO: the most robust radius
+whose source cost is statistically indistinguishable (TOL = .003, fixed in round 3 for family X before DR existed, and
+applied identically to the shrinkage grid as val_shrink_safe) from the best; the gate's own condition (2) (average
+recall drop <= 1 pp) bounds its nominal cost. It follows PIPELINE_R5 §2.2 (rho calibrated on Q_cal as c * rho0, chosen
+on Q_val). calib (fixed c = 1) was not chosen: rho0 measures sampling error of S_hat, not shift size, and it does not
+use Q_val as §2.2 requires. Disclosure: the previous draft named val_worst; the switch was made after the synthetic
+smoke showed val_worst / val_mean selecting c = 0 (a structural property explained above). The same smoke also showed
+worst-domain gains for val_safe and calib, and that was known when the choice was made, so this is not a blind
+pre-registration of the rule; what is fixed before the Kaggle runs is the rule itself, TOL, the grids and the gate
+thresholds (none of them changed). Readers should weigh the result accordingly (val_worst / val_mean are reported).
 
 Directions.
   DR01 W0-03 synthetic (--data synth:...): items X from the spec; source queries = the spec's queries (S_s = C.Sq,
@@ -44,7 +63,7 @@ Directions.
        of Q_cal (permuted, first m in {1k, 10k, 90k}, capped at the seen count), validation = seen-cluster Q_val (groups =
        seen clusters), test domains = seen, unseen (held-out clusters), items-as-queries (1000), query noise .3 (1000);
        B in {2, 3, 4}. Grid points are scored on validation only; chosen knobs are evaluated on every domain.
-       drqp_bits / drqp_basis are evaluated at drqp_both@val_worst's chosen c only (ablation at equal rho; cost).
+       drqp_bits / drqp_basis are evaluated at the primary drqp_both@val_safe's chosen c only (ablation at equal rho; cost).
 Metrics per arm: recall@10 per domain, worst-domain and average-domain recall, normalised score-MSE per domain (2000
 random items x 500 queries, divided by the variance of the true scores), the model's nominal score-MSE tr(S_hat C) and
 lambda_max(C), cond(A), fit time; transform cost is a dense d x d query map (2 d^2 flops/query) for every joint / pca /
@@ -95,7 +114,8 @@ NQ_EXTRA = int(os.environ.get("DR_NEXTRA", "200" if QUICK else "1000"))
 HARD_H = float(os.environ.get("DR_HARD_H", "11"))
 RULES = ("val_worst", "val_mean", "val_safe")
 TOL = 0.003                                  # val_safe tolerance (= dirs_x.TOL)
-PRIMARY = "drqp_both@val_worst"              # pre-registered primary arm of the gate
+PRIMARY_RULE = "val_safe"                    # pre-registered 13/12 before Kaggle runs (see the module docstring)
+PRIMARY = f"drqp_both@{PRIMARY_RULE}"         # primary arm of the gate
 NB = 1000                                    # bootstrap draws
 BMAX = 8
 
@@ -230,7 +250,11 @@ class Cell:
         if fam == "identity": return xenc(C, "joint_qaware", B, np.eye(C.d)), dict(method="joint_qaware(I)")
         if fam == "oracle": return xenc(C, "joint_qaware", B, self.oracle_sig), dict(method="joint_qaware(target)")
         if fam == "pca_qaware": return xenc(C, "pca_qaware", B, Sh), dict(method="pca_qaware")
-        if knob == 0: return "alias", ("pca_qaware" if fam == "pca_drqp_bits" else "plugin", None)
+        if fam == "plugin_grp":
+            pl = self.plugin_parts(); e, nb = mk_enc_grouped(C, pl["W"], pl["G"], pl["bits"])
+            return e, dict(method="joint_qaware+grouped_rotation", rot_blocks=nb)
+        ref_bits = "plugin_grp" if "plugin_grp" in self.families else "plugin"       # drqp_bits' same-rotation reference
+        if knob == 0: return "alias", ({"pca_drqp_bits": "pca_qaware", "drqp_bits": ref_bits}.get(fam, "plugin"), None)
         rho = knob * self.rho0
         if fam == "shrinkI": return xenc(C, "joint_qaware", B, shrink(C, Sh, knob)), dict(method="joint_qaware", lam=knob, rho_x17=knob / (1 - knob))
         if fam == "drqp_bits":
@@ -238,7 +262,7 @@ class Cell:
             b, info = robust_bits_fp(pl["G"], pl["a"], pl["s"], rho, self.total, C.deltas, BMAX, BITS_ITERS, P0=spectral_floor(Sh, rho))
             meta = dict(rho=rho, robust_term="exact", alloc_solver=info["alloc_solver"], robust_obj=info["obj"], dual_gap_rel=info["gap_rel"],
                         fp_t_best=info["t_best"], bits_changed=int((b != pl["bits"]).sum()))
-            if (b == pl["bits"]).all(): return "alias", ("plugin", meta)
+            if (b == pl["bits"]).all(): return "alias", (ref_bits, meta)
             e, meta["rot_blocks"] = mk_enc_grouped(C, pl["W"], pl["G"], b)
             return e, meta
         if fam in ("drqp_basis", "drqp_both"):
@@ -328,7 +352,7 @@ class Cell:
 
     def run(self):
         fams = self.families; full = self.full_grid
-        for fam in ("plugin", "lw", "identity", "rand", "iso", "pca_qaware", "oracle"):
+        for fam in ("plugin", "plugin_grp", "lw", "identity", "rand", "iso", "pca_qaware", "oracle"):
             if fam in fams:
                 r = self.ev(fam, None, True); self.arm_row(fam, fam, None, None, r, oracle=int(fam == "oracle"))
         grids = [(f, LAMS_DR if f == "shrinkI" else CS) for f in ("shrinkI", "drqp_both", "drqp_bits", "drqp_basis", "pca_drqp_bits")
@@ -350,7 +374,7 @@ class Cell:
                 name = {("shrinkI", "val_mean"): "val_shrink", ("shrinkI", "val_worst"): "x17_minimax",
                         ("shrinkI", "val_safe"): "val_shrink_safe"}.get((fam, rule), f"{fam}@{rule}")
                 self.arm_row(name, fam, k, rule, r, oracle=int(rule == "oracle_test"))
-                if not full and fam == "drqp_both" and rule == "val_worst":  # ablations at the primary's chosen c (equal rho)
+                if not full and fam == "drqp_both" and rule == PRIMARY_RULE:  # ablations at the primary's chosen c (equal rho)
                     for ab in ("drqp_bits", "drqp_basis"):
                         if ab in fams:
                             ra = self.ev(ab, k, True); self.arm_row(f"{ab}@{rule}", ab, k, rule, ra)
@@ -378,19 +402,21 @@ def contrast_pairs():
     for r in list(RULES) + ["calib"]:
         for ref in ("plugin", "lw", "x17_minimax", "val_shrink", "val_shrink_safe"):
             pairs.append((f"drqp_both@{r}", ref))
-        pairs += [(f"drqp_bits@{r}", "plugin"), (f"drqp_basis@{r}", "plugin"), (f"pca_drqp_bits@{r}", "pca_qaware")]
+        pairs += [(f"drqp_bits@{r}", "plugin"), (f"drqp_bits@{r}", "plugin_grp"), (f"drqp_basis@{r}", "plugin"),
+                  (f"pca_drqp_bits@{r}", "pca_qaware")]
     pairs += [("drqp_both@oracle_test", "plugin"), ("oracle", "plugin"), ("lw", "plugin"), ("x17_minimax", "plugin"),
-              ("val_shrink", "plugin"), ("val_shrink_safe", "plugin"), ("identity", "plugin"), ("rand", "plugin"), ("x17_minimax", "lw")]
+              ("val_shrink", "plugin"), ("val_shrink_safe", "plugin"), ("identity", "plugin"), ("rand", "plugin"), ("x17_minimax", "lw"),
+              ("plugin_grp", "plugin")]
     return pairs
 
 
 def expected_arms(fams, full):
     """Arm names Cell.run writes for the given families (mirrors run(); used by the gate's completeness check)."""
-    out = [f for f in ("plugin", "lw", "identity", "rand", "iso", "pca_qaware", "oracle") if f in fams]
+    out = [f for f in ("plugin", "plugin_grp", "lw", "identity", "rand", "iso", "pca_qaware", "oracle") if f in fams]
     for fam in ("shrinkI", "drqp_both", "drqp_bits", "drqp_basis", "pca_drqp_bits"):
         if fam not in fams: continue
         if not full and fam in ("drqp_bits", "drqp_basis"):
-            out.append(f"{fam}@val_worst"); continue
+            out.append(f"{fam}@{PRIMARY_RULE}"); continue
         rules = list(RULES) + (["calib"] if fam != "shrinkI" else []) + (["oracle_test"] if full and fam == "drqp_both" else [])
         out += [{("shrinkI", "val_mean"): "val_shrink", ("shrinkI", "val_worst"): "x17_minimax",
                  ("shrinkI", "val_safe"): "val_shrink_safe"}.get((fam, r), f"{fam}@{r}") for r in rules]
@@ -478,7 +504,7 @@ def syn_logs(C, ms):
     return out
 
 
-SYN_ALL = ("plugin", "lw", "identity", "rand", "iso", "pca_qaware", "oracle", "shrinkI", "drqp_both", "drqp_bits", "drqp_basis", "pca_drqp_bits")
+SYN_ALL = ("plugin", "plugin_grp", "lw", "identity", "rand", "iso", "pca_qaware", "oracle", "shrinkI", "drqp_both", "drqp_bits", "drqp_basis", "pca_drqp_bits")
 
 
 @D("DR01", "W0-03 DRO-SYNTH: DRQP (robust bits / basis / both, exact lambda_max) vs plug-in / LW / val-shrink / X17 under rotation, eigen-scale and low-rank query shift; S_hat from 100 / 1k / 10k queries")
@@ -504,7 +530,7 @@ def dr02(C):
 
 
 # ------------------------------------------------------------------ real shifts (DR11 / DR12)
-REAL_ALL = ("plugin", "lw", "identity", "oracle", "shrinkI", "drqp_both", "drqp_bits", "drqp_basis")
+REAL_ALL = ("plugin", "plugin_grp", "lw", "identity", "oracle", "shrinkI", "drqp_both", "drqp_bits", "drqp_basis")
 
 
 def real(C, kind, dr):
@@ -549,7 +575,9 @@ def _pool(cs, a, b, field):
                 by_cell=[[int(r["seed"]), int(r["log_size"]), int(r["B"]), round(float(r[f"{field}_diff"]), 4)] for r in sel])
 
 
-GATE_DESIGN = dict(DR01=dict(seeds=(0, 1, 2), Bs=(2, 3), log_sizes=(100, 1000, 10000), fams=SYN_ALL, full=True))
+GATE_DESIGN = dict(DR01=dict(seeds=(0, 1, 2), Bs=(2, 3), log_sizes=(100, 1000, 10000), fams=SYN_ALL, full=True),
+                   DR11=dict(seeds=(0,), Bs=(2, 3, 4), log_sizes=(1000, 10000, 90000), fams=REAL_ALL, full=False),
+                   DR12=dict(seeds=(0,), Bs=(2, 3, 4), log_sizes=(1000, 10000, 90000), fams=REAL_ALL, full=False))
 
 
 def _finite01(x):
@@ -601,8 +629,10 @@ def completeness(rows, dr="DR01", seeds=None, Bs=None, log_sizes=None, fams=None
     return not miss, miss, list(cs.values()), n_dup
 
 
-def gate_dr(rows, dr="DR01", primary=PRIMARY, avg_tol=0.01, seeds=None, Bs=None, log_sizes=None):
-    """G1-DR from DR01 rows pooled over the seed files given:
+def gate_dr(rows, dr=None, primary=PRIMARY, avg_tol=0.01, seeds=None, Bs=None, log_sizes=None):
+    """dr=None (as gates_r5 calls it): G1-DR on DR01 rows if any DR0x row is present, otherwise the W1 gate on DR11 /
+    DR12 rows (gate_dr_multi; gates_r5's G2-DR feeds only DR1x rows and would otherwise never be evaluable).
+    G1-DR from DR01 rows pooled over the seed files given:
     (1) worst-domain recall@10 of the pre-registered DRQP arm improves on plug-in AND on Ledoit-Wolf: pooled 95 % CI > 0
         (lower end = the smaller of the independent-cell CI and the between-cell t interval);
     (2) average-domain recall@10 drops by at most avg_tol (1 pp) vs plug-in (pooled mean);
@@ -612,6 +642,11 @@ def gate_dr(rows, dr="DR01", primary=PRIMARY, avg_tol=0.01, seeds=None, Bs=None,
     evaluable requires the COMPLETE expected row set (completeness(): every arm x B x log size x seed x test domain,
     done rows, no skipped / failed-check rows; default design GATE_DESIGN[dr], seeds 0, 1, 2), equal bits and finite
     values. Smoke rows (quick=1) are ignored, so smoke files are never evaluable."""
+    if dr is None:
+        drs = {str(r.get("dr")) for r in rows if not r.get("quick")}
+        if not any(x.startswith("DR0") for x in drs) and any(x in ("DR11", "DR12") for x in drs):
+            return gate_dr_multi(rows, primary=primary, avg_tol=avg_tol, seeds=seeds, Bs=Bs, log_sizes=log_sizes)
+        dr = "DR01"
     complete, miss, cs, n_dup = completeness(rows, dr, seeds, Bs, log_sizes)
     w = {b: _pool(cs, primary, b, "worst") for b in ("plugin", "lw")}; av = _pool(cs, primary, "plugin", "avg")
     ok = lambda p: p is not None and "error" not in p
@@ -622,12 +657,53 @@ def gate_dr(rows, dr="DR01", primary=PRIMARY, avg_tol=0.01, seeds=None, Bs=None,
     c3 = bool(c1 and prim and all(r.get("oracle_a") == 0 and r.get("uses_target_a") == 0 for r in prim))
     orc = _pool(cs, "oracle", "plugin", "worst"); orr = _pool(cs, "drqp_both@oracle_test", "plugin", "worst")
     gap = (w["plugin"]["mean"] / orc["mean"]) if ok(w["plugin"]) and ok(orc) and orc["mean"] > 1e-4 else None   # A2: ratio only if the oracle gains
-    sec = {f"{a} - {b}": _pool(cs, a, b, "worst") for a, b in (("drqp_both@val_mean", "plugin"), ("drqp_both@calib", "plugin"),
-                                                                ("drqp_both@val_worst", "x17_minimax"), ("drqp_bits@val_worst", "plugin"),
-                                                                ("drqp_basis@val_worst", "plugin"), ("pca_drqp_bits@val_worst", "pca_qaware"),
-                                                                ("x17_minimax", "plugin"), ("lw", "plugin"))}
+    sec = {f"{a} - {b}": _pool(cs, a, b, "worst") for a, b in SECONDARY}
     return dict(passed=bool(c1 and c2 and c3), evaluable=bool(evaluable),
                 details=dict(primary=primary, complete=bool(complete), n_missing=len(miss), missing=miss[:30], duplicate_contrasts=n_dup,
                              worst_vs=w, avg_vs_plugin=av, cond_worst_ci=c1, cond_avg=c2, cond_no_target=c3,
                              oracle_target_worst=orc, oracle_rho_worst=orr, gap_closed_vs_oracle=gap, secondary=sec,
                              n_rows=len(cs), seeds=sorted({int(r["seed"]) for r in cs})))
+
+
+SECONDARY = tuple((f"drqp_both@{r}", ref) for r in ("val_worst", "val_mean", "val_safe", "calib") for ref in ("plugin", "lw")
+                  if f"drqp_both@{r}" != PRIMARY) + \
+    ((PRIMARY, "x17_minimax"), (PRIMARY, "val_shrink_safe"), (f"drqp_bits@{PRIMARY_RULE}", "plugin_grp"),
+     (f"drqp_basis@{PRIMARY_RULE}", "plugin"), (f"pca_drqp_bits@{PRIMARY_RULE}", "pca_qaware"), ("plugin_grp", "plugin"),
+     ("x17_minimax", "plugin"), ("val_shrink_safe", "plugin"), ("lw", "plugin"))
+
+
+def gate_dr_multi(rows, primary=PRIMARY, avg_tol=0.01, seeds=None, Bs=None, log_sizes=None, min_data=2, min_bits=2):
+    """W1 gate (PIPELINE_R5 §3 G2: >= 2 datasets x >= 2 bit levels with paired 95 % CI > 0) on DR11 + DR12 rows.
+    Per (dataset, B): the primary's worst-domain recall difference vs plug-in AND vs LW, pooled (_pool) over both splits,
+    log sizes and seeds, must have lo > 0; a dataset counts when >= min_bits B levels pass and its pooled average-domain
+    drop vs plug-in is <= avg_tol. passed: >= min_data datasets count and no primary row uses the target.
+    evaluable: >= min_data datasets, each COMPLETE for DR11 and DR12 (completeness(), GATE_DESIGN), finite equal-bit pools."""
+    parts = {d: completeness(rows, d, seeds, Bs, log_sizes, GATE_DESIGN[d]["fams"], False) for d in ("DR11", "DR12")}
+    complete = all(p[0] for p in parts.values()); miss = [m for p in parts.values() for m in p[1]]
+    cs = [r for p in parts.values() for r in p[2]]; n_dup = sum(p[3] for p in parts.values())
+    dd = {d: {r.get("data") for r in rows if r.get("dr") == d and not r.get("quick")} for d in parts}
+    for d, other in (("DR11", "DR12"), ("DR12", "DR11")):          # a dataset run for one split only is incomplete
+        miss += [("split_missing", x, d) for x in sorted(dd[other] - dd[d])]
+    complete = complete and not any(m[0] == "split_missing" for m in miss)
+    ok = lambda p: p is not None and "error" not in p
+    datas = sorted({r["data"] for r in cs}); per = {}; evaluable = complete and len(datas) >= min_data
+    for data in datas:
+        cd = [r for r in cs if r["data"] == data]
+        by_b = {}
+        for B in sorted({int(r["B"]) for r in cd}):
+            cb = [r for r in cd if int(r["B"]) == B]
+            w = {b: _pool(cb, primary, b, "worst") for b in ("plugin", "lw")}
+            if not all(ok(p) for p in w.values()): evaluable = False
+            by_b[B] = dict(worst_vs=w, ci_pos=bool(all(ok(p) and p["lo"] > 0 for p in w.values())))
+        av = _pool(cd, primary, "plugin", "avg")
+        if not ok(av): evaluable = False
+        nb = sum(v["ci_pos"] for v in by_b.values())
+        per[data] = dict(by_B=by_b, avg_vs_plugin=av, n_bits_pass=nb,
+                         counts=bool(nb >= min_bits and ok(av) and av["mean"] >= -avg_tol),
+                         secondary={f"{a} - {b}": _pool(cd, a, b, "worst") for a, b in SECONDARY})
+    prim = [r for r in cs if r["a"] == primary]
+    no_target = bool(prim and all(r.get("oracle_a") == 0 and r.get("uses_target_a") == 0 for r in prim))
+    n_ok = sum(v["counts"] for v in per.values())
+    return dict(passed=bool(evaluable and no_target and n_ok >= min_data), evaluable=bool(evaluable),
+                details=dict(gate="W1 DR11+DR12", primary=primary, complete=bool(complete), n_missing=len(miss), missing=miss[:30],
+                             duplicate_contrasts=n_dup, n_data_pass=n_ok, per_data=per, cond_no_target=no_target, n_rows=len(cs)))

@@ -106,7 +106,7 @@ $W^{-\top}\Sigma_qW^{-1}=U^\top\Sigma_q^{-1/2}\Sigma_q\Sigma_q^{-1/2}U=I$, so $G
 The code (`qvs.methods.predicted_mse`, `allocate_bits` weights) uses $\sum_k a_k s_k\delta(b_k)$, where $\delta(b)$ is the
 MSE of the uniform midrise quantiser with MSE-optimal clip $\alpha_b\sigma$ on $\mathcal N(0,1)$ (`clip_table.json`).
 
-It equals $\mathbb E\eta^2$ **exactly** iff three conditions hold:
+It equals $\mathbb E\eta^2$ **exactly** if the following three conditions hold (sufficient, not necessary: errors in (a) and (b) can cancel):
 - (a) $\sum_{k\ne l}G_{kl}M_{kl}=0$, for example $M$ diagonal (Cor. 1.2);
 - (b) $M_{kk}=s_k\delta(b_k)$ for every coordinate. This holds when $y_k/\sigma_k\sim\mathcal N(0,1)$ exactly and the clip is $\alpha_{b_k}\sigma_k$, i.e. $\kappa=1$. For $b=0$, $\delta(0)=1$ is exact for centred $y_k$;
 - (c) the queries and items are independent (Thm 1.1).
@@ -146,8 +146,9 @@ independent of $y$.
 2. For fixed $y$, $z/\Delta$ is uniform on an interval of length 1. So $\{z/\Delta\}\sim\mathrm{Unif}[0,1)$, whatever $y$ is.
 3. The conditional law of $\varepsilon$ given $y$ therefore does not depend on $y$. $\square$
 
-Consequences, with independent dithers across items and coordinates:
+Consequences, with independent dithers across items and coordinates, **and every coordinate coded with $b_k\ge1$**:
 - $M=\mathrm{diag}(\Delta_k^2/12)$ exactly, and $b=0$.
+- A zero-bit coordinate decodes to 0 (also in `dirs_th.dither_decode`), so its error $-y_k$ is a deterministic function of the item and keeps the full selection coupling. With zero-bit coordinates the statements below hold only for the coded part $\sum_{k:b_k\ge1}q'_k\varepsilon_k$ (review 13/12; deep 50k smoke: `zero_bit_coords` = 18 at $B=2$, 3 at $B=3$ for joint_qaware).
 - $\varepsilon$ is independent of $x$ and of $q$. So Theorem 1.1 holds **also for items selected by their true scores**: the selection coupling disappears.
 - This is the only setting in which §3 is a theorem without a model assumption.
 
@@ -187,6 +188,14 @@ error-sd. The top-10 items exceed the clip range on 18.5% (2 bits) and 14.6% (3 
 The per-item dither does **not** remove this (TH04: top-10/random MSE ratio 248× / 480×), because the top items are the
 **overloaded** ones, which is exactly where Prop. 1.4 does not apply.
 
+Review check (13/12, `synth:d=96,n=30000`, joint_qaware $B=3$, per-item dither): split by entry, the in-range part of the
+top-10 error has standardised shift −0.01 and MSE ratio 0.85 (as Prop. 1.4 predicts); the overloaded entries carry the
+whole shift (−5.7). Kaggle smoke on **deep 50k** (real data, smoke only): the top-10 items are *not* clipped more often than
+random items (4.0% vs 4.8% at $B=2$), yet `mse_top10_ratio` is 8.7 / 7.6 and the dither leaves it unchanged. So the
+clip *frequency* is not the right diagnostic: what matters is overload in the directions where $q'$ is large (and, with
+zero-bit coordinates, their deterministic error). Treat the §1.6 explanation as a hypothesis on real data until TH04 reports
+the in-range / overload / zero-bit split of `sel_shift_top10`.
+
 Real-data values are pending (TH on Kaggle). If they look similar, the paper may state §3 as a theorem only for the
 dithered, non-overloaded part and must model the boundary errors with the measured selection shift.
 
@@ -220,7 +229,7 @@ form. **OPEN** in closed form; it is an SDP.
 **Proposition 2.2 (other uncertainty sets).**
 - (i) **Operator ball** $\|S-\hat S\|_{op}\le\rho$: $\sup=\operatorname{tr}(\hat SC)+\rho\operatorname{tr}C$, attained at $\hat S+\rho I$. **PROVED**: $\operatorname{tr}(\Delta C)=\operatorname{tr}(C^{1/2}\Delta C^{1/2})\le\lambda_{\max}(\Delta)\operatorname{tr}C$. So the robust objective is $\operatorname{tr}((\hat S+\rho I)C)$: the `Sq + rho I` shrinkage of round-4 X17 is exactly the robust counterpart for the **operator-norm** ball, not the nuclear ball [T: test_support_function_operator_ball_and_trace_constraint].
 - (ii) **Frobenius ball**: $\sup=\operatorname{tr}(\hat SC)+\rho\|C\|_F$, attained at $\hat S+\rho C/\|C\|_F$. **PROVED** by Cauchy–Schwarz; the maximiser is psd.
-- (iii) **Trace-preserving nuclear ball** ($\operatorname{tr}S=\operatorname{tr}\hat S$). Then $\operatorname{tr}\Delta_+=\operatorname{tr}\Delta_-=t\le\rho/2$ and $\sup\le\operatorname{tr}(\hat SC)+\tfrac\rho2(\lambda_{\max}-\lambda_{\min})$. Equality is attained by $\hat S+\tfrac\rho2(v_{\max}v_{\max}^\top-v_{\min}v_{\min}^\top)$ iff that matrix is psd; for $\hat S\succ0$ this is iff $\tfrac\rho2v_{\min}^\top\hat S^{-1}v_{\min}\le1$ (Schur complement). Otherwise, in particular for singular $\hat S$ with $v_{\min}\notin\operatorname{range}\hat S$, the value is an SDP. A feasible lower bound for $\rho\le2\operatorname{tr}\hat S$ is $(1-\tfrac{\rho}{2\operatorname{tr}\hat S})\operatorname{tr}(\hat SC)+\tfrac\rho2\lambda_{\max}(C)$, from $S=(1-\tfrac\rho{2\operatorname{tr}\hat S})\hat S+\tfrac\rho2vv^\top$. Status: **PROVED** (bound, and closed form under the psd condition); closed form in general **OPEN** [T: same test].
+- (iii) **Trace-preserving nuclear ball** ($\operatorname{tr}S=\operatorname{tr}\hat S$). Then $\operatorname{tr}\Delta_+=\operatorname{tr}\Delta_-=t\le\rho/2$ and $\sup\le\operatorname{tr}(\hat SC)+\tfrac\rho2(\lambda_{\max}-\lambda_{\min})$. Equality is attained by $\hat S+\tfrac\rho2(v_{\max}v_{\max}^\top-v_{\min}v_{\min}^\top)$ when that matrix is psd, i.e. iff $\tfrac\rho2v_{\min}^\top(\hat S+\tfrac\rho2v_{\max}v_{\max}^\top)^{-1}v_{\min}\le1$ for $\hat S\succ0$ (Schur complement). The simpler condition $\tfrac\rho2v_{\min}^\top\hat S^{-1}v_{\min}\le1$ is sufficient but **not** necessary (review 13/12: $\hat S=\begin{psmallmatrix}1&0.9\\0.9&1\end{psmallmatrix}$, $v_{\max}=e_1$, $v_{\min}=e_2$, $\rho/2=0.2$ fails it, value 1.05, yet the matrix is psd, min eigenvalue 0.078). Whether a non-psd candidate still leaves the bound attained by another maximiser is not settled here. Otherwise, in particular for singular $\hat S$ with $v_{\min}\notin\operatorname{range}\hat S$, the value is an SDP. A feasible lower bound for $\rho\le2\operatorname{tr}\hat S$ is $(1-\tfrac{\rho}{2\operatorname{tr}\hat S})\operatorname{tr}(\hat SC)+\tfrac\rho2\lambda_{\max}(C)$, from $S=(1-\tfrac\rho{2\operatorname{tr}\hat S})\hat S+\tfrac\rho2vv^\top$. Status: **PROVED** (bound, and closed form under the psd condition); closed form in general **OPEN** [T: same test].
 - (iv) **Mean shift.** $\Sigma=\Sigma_c+mm^\top$ with $\Sigma_c$ fixed and $\|m-\hat m\|\le r$. **PROVED**:
   - $\sup=\operatorname{tr}(\Sigma_cC)+\max_{\|m-\hat m\|\le r}m^\top Cm\le\operatorname{tr}(\Sigma_cC)+(\|C^{1/2}\hat m\|+r\sqrt{\lambda_{\max}(C)})^2$, by the triangle inequality for $\|C^{1/2}\cdot\|$.
   - Equality holds when $\hat m$ is a top eigenvector of $C$ or $\hat m=0$. The exact maximum is a trust-region subproblem: no closed form, solvable by a 1-D secular equation.
@@ -285,9 +294,9 @@ brute force.
   So the empirical score-MSE of **every** code (any $A$, $b$, quantiser) is within $\|\Delta\|_{op}\operatorname{tr}C$ of the population value. If $\rho\ge\|\hat\Sigma-\Sigma\|_*$, the DRQP objective upper-bounds the population risk of every code simultaneously (a certificate). The same holds for covariance **drift** $\Sigma_{\rm test}\ne\Sigma_{\rm cal}$ if $\rho$ bounds the drift in nuclear norm.
 - (ii) **Concentration. PROVED under bounded queries**, via matrix Bernstein (Tropp, *An Introduction to Matrix Concentration Inequalities*, 2015). Let the queries be i.i.d. with $\|q\|^2\le L$ a.s. Put $X_i=(q_iq_i^\top-\Sigma)/m$. Then $\|X_i\|\le L/m$ (both terms are psd with norm $\le L$) and $\|\sum\mathbb EX_i^2\|\le L\|\Sigma\|/m$. With probability $\ge1-\delta$,
   $$\|\hat\Sigma-\Sigma\|_{op}\le\sqrt{\frac{2L\|\Sigma\|\ell}{m}}+\frac{2L\ell}{3m},\qquad\ell=\log\frac{2d}{\delta}.$$
-  Since $L\ge\operatorname{tr}\Sigma=r(\Sigma)\|\Sigma\|$, the relative error is at least of order $\sqrt{r(\Sigma)\ell/m}$: the number of calibration queries must exceed the effective rank times $\log d$. For unit-norm embeddings, $L=1$. Tropp's intrinsic-dimension version replaces $2d$ by a multiple of an intrinsic dimension; it is not restated here. For Gaussian queries, effective-rank bounds of order $\|\Sigma\|(\sqrt{r/m}+r/m)$ in expectation are known (Koltchinskii & Lounici, Bernoulli 2017). [T: test_matrix_bernstein_generalisation]: the bound held in 40/40 trials, $d=20$, $m=400$.
+  Since $L\ge\operatorname{tr}\Sigma=r(\Sigma)\|\Sigma\|$, this bound on the relative error is at least of order $\sqrt{r(\Sigma)\ell/m}$: the number of calibration queries must exceed the effective rank times $\log d$. For unit-norm embeddings, $L=1$. Tropp's intrinsic-dimension version replaces $2d$ by a multiple of an intrinsic dimension; it is not restated here. For Gaussian queries, effective-rank bounds of order $\|\Sigma\|(\sqrt{r/m}+r/m)$ in expectation are known (Koltchinskii & Lounici, Bernoulli 2017). [T: test_matrix_bernstein_generalisation]: the bound held in 40/40 trials, $d=20$, $m=400$.
 - (iii) **Looseness.** $\|\Delta\|_*\le\operatorname{rank}(\Delta)\|\Delta\|_{op}\le d\|\Delta\|_{op}$, so a nuclear radius from concentration is loose by up to a factor $d$. This is why PIPELINE_R5 calibrates $\rho$ by bootstrap and selects it on $Q_{val}$. Then **no certificate** holds; say so in the paper.
-- (iv) **Counterexample: the relative error is unbounded.** Water-filling deliberately puts error where queries do not look. With $\Sigma=\mathrm{diag}(1,\epsilon)$ and $C=\mathrm{diag}(0,c)$, $\operatorname{tr}(\Sigma C)=\epsilon c$ while the deviation can be of order $c/\sqrt m$. Low-rank or singular $\Sigma_q$ makes the population risk of the chosen code arbitrarily larger than its empirical risk in relative terms.
+- (iv) **Counterexample: the relative error is unbounded.** Water-filling deliberately puts error where queries do not look. With $\Sigma=\mathrm{diag}(1,\epsilon)$ and $C=\mathrm{diag}(0,c)$, $\operatorname{tr}(\Sigma C)=\epsilon c$. If $\hat\Sigma_{22}=0$ (for example $m<d$, or a sparse second coordinate that is 0 in all $m$ calibration queries), a code chosen on $\hat\Sigma$ can put any error $c$ there: empirical risk $0$, population risk $\epsilon c>0$. For Gaussian queries with $\hat\Sigma_{22}>0$ the deviation is only of order $\epsilon c/\sqrt m$, so the unbounded ratio needs the singular or sparse case (corrected at review 13/12; the earlier text claimed a deviation of order $c/\sqrt m$ without proof). Low-rank or singular $\Sigma_q$ makes the population risk of the chosen code arbitrarily larger than its empirical risk in relative terms.
 
 ---
 
@@ -488,7 +497,7 @@ Empirical per-coordinate distortion tables can be non-convex: real coordinates, 
 | 6 | $\sum a_ks_k\delta(b_k)$ exact | PROVED under Gaussian coordinates, $\kappa=1$, diagonal $M$, independence; real data: MODEL | §1.3; TH01 `pred_model_ratio` |
 | 7 | $c\,4^{-b}$ with constant $c$ | FALSE as an identity (high-resolution only; $\delta(b)4^b$ grows 1.45→5.88) | §1.3 [T] |
 | 8 | Identity for selected (top-K) items | FALSE for the deterministic code (synthetic: 250–500×); PROVED for dither without overload | §1.4–1.6; TH01, TH04 |
-| 9 | Dither: uniform, independent error; deterministic vs randomised | PROVED (no overload); FALSE with overload | Prop 1.4 [T]; TH04 |
+| 9 | Dither: uniform, independent error; deterministic vs randomised | PROVED (no overload, all $b_k\ge1$); FALSE with overload or zero-bit coordinates | Prop 1.4 [T]; TH04 |
 | 10 | Shared dither independence across items | FALSE (exact cross-covariance) | Rem 1.5 [T] |
 | 11 | Support function of the nuclear ball, attainment, all maximisers, psd intersection | PROVED | Prop 2.1 [T] |
 | 12 | Trace / mean / condition-number constraints | Trace: PROVED under psd condition, bounds otherwise. Mean: PROVED bound + inclusion, exact = trust region. Condition number: SDP, OPEN closed form | Prop 2.2 |
@@ -500,7 +509,7 @@ Empirical per-coordinate distortion tables can be non-convex: real coordinates, 
 | 18 | Convexity in $A$ | FALSE | Prop 2.5(c) [T] |
 | 19 | Threshold sweep + constrained greedy exact (orthogonal $A$) | PROVED | Prop 2.6 [T] |
 | 20 | Generalisation vs sample size / effective rank | PROVED under bounded $\|q\|^2$ (matrix Bernstein, cited). Nuclear certificate loose by ≤ $d$. Relative error unbounded for ill-conditioned $\Sigma_q$ (counterexample) | Prop 2.7 [T] |
-| 21 | Covariance drift | PROVED: robust objective is an upper bound iff $\rho\ge\|\Sigma_{test}-\Sigma_{cal}\|_*$. $\rho$ is not identifiable from $Q_{cal}$, so it is measured | Prop 2.7(i); TH01 `pred_full_cal_ratio` (K2) |
+| 21 | Covariance drift | PROVED: the robust objective upper-bounds the test risk of every code if $\rho\ge\|\Sigma_{test}-\Sigma_{cal}\|_*$. Not iff: for all $C\succeq0$ simultaneously the exact condition is $\rho\ge\operatorname{tr}(\Sigma_{test}-\Sigma_{cal})_+$ (take $C$ = projector on the positive part; review 13/12). $\rho$ is not identifiable from $Q_{cal}$, so it is measured | Prop 2.7(i); TH01 `pred_full_cal_ratio` (K2) |
 | 22 | Pair lemma $e^{-m^2/2v}$ | PROVED under sub-Gaussianity. THEOREM for the dithered code (no overload). MODEL for the deterministic code | Lemma 3.1 [T]; TH02/TH03 |
 | 23 | Heavy tails | FALSE (t3 ×9.2, Laplace ×6800) | §3.6 [T] |
 | 24 | Tiny margins / ties | Bound vacuous (→ 1) | §3.6 |

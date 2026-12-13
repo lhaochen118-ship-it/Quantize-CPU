@@ -14,55 +14,54 @@ results_data files: 260
 
 | status | count |
 |---|---|
-| COMPLETE | 25 |
+| COMPLETE | 46 |
 | NOT_PUSHED | 7 |
-| NO_TOKEN | 21 |
 
 | job | owner | status | files |
 |---|---|---|---|
-| e1-q06-L0-14 | huyenco | NO_TOKEN | 0 |
+| e1-q06-L0-14 | huyenco | COMPLETE | 18 |
 | e1-q06-L14-28 | loinguyentran | COMPLETE | 18 |
 | e2-q06-fp | mucnokieu | COMPLETE | 4 |
-| e2-q06-gptq-b2-g128-none | mxuanquy | NO_TOKEN | 0 |
-| e2-q06-gptq-b2-g128-haar0 | huyenco | NO_TOKEN | 0 |
+| e2-q06-gptq-b2-g128-none | mxuanquy | COMPLETE | 4 |
+| e2-q06-gptq-b2-g128-haar0 | huyenco | COMPLETE | 4 |
 | e2-q06-gptq-b3-g128-none | loinguyentran | COMPLETE | 4 |
 | e2-q06-gptq-b3-g128-haar0 | mucnokieu | COMPLETE | 4 |
-| e2-q06-gptq-b4-g128-none | mxuanquy | NO_TOKEN | 0 |
-| e2-q06-gptq-b4-g128-haar0 | huyenco | NO_TOKEN | 0 |
+| e2-q06-gptq-b4-g128-none | mxuanquy | COMPLETE | 4 |
+| e2-q06-gptq-b4-g128-haar0 | huyenco | COMPLETE | 4 |
 | e2-q06-rtn-b3-g128-none | loinguyentran | COMPLETE | 4 |
 | e2-q06-rtn-b4-g128-none | mucnokieu | COMPLETE | 4 |
-| e1-q17-L0-7 | mxuanquy | NO_TOKEN | 0 |
-| e1-q17-L7-14 | huyenco | NO_TOKEN | 0 |
+| e1-q17-L0-7 | mxuanquy | COMPLETE | 11 |
+| e1-q17-L7-14 | huyenco | COMPLETE | 11 |
 | e1-q17-L14-21 | loinguyentran | COMPLETE | 11 |
 | e1-q17-L21-28 | mucnokieu | COMPLETE | 11 |
-| e2-q17-fp | mxuanquy | NO_TOKEN | 0 |
-| e1-l1b-L0-8 | huyenco | NO_TOKEN | 0 |
+| e2-q17-fp | mxuanquy | COMPLETE | 4 |
+| e1-l1b-L0-8 | huyenco | COMPLETE | 12 |
 | e1-l1b-L8-16 | loinguyentran | COMPLETE | 12 |
 | e2-l1b-fp | mucnokieu | COMPLETE | 4 |
-| e3-q06-L0-14 | mxuanquy | NO_TOKEN | 0 |
-| e3-q06-L14-28 | huyenco | NO_TOKEN | 0 |
+| e3-q06-L0-14 | mxuanquy | COMPLETE | 18 |
+| e3-q06-L14-28 | huyenco | COMPLETE | 18 |
 | e2-q06-tiered0248-R2p14062 | loinguyentran | COMPLETE | 4 |
 | e2-q06-tiered0248-R2p5 | mucnokieu | COMPLETE | 4 |
-| e2-q06-tiered0234-R2p14062 | mxuanquy | NO_TOKEN | 0 |
+| e2-q06-tiered0234-R2p14062 | mxuanquy | COMPLETE | 4 |
 | e2-q06-tiered0234-R2p5 | mucnokieu | COMPLETE | 4 |
-| e2-q06-gptqmse-b2-g128-none | huyenco | NO_TOKEN | 0 |
-| e2-q06-gptqmse-b3-g128-none | huyenco | NO_TOKEN | 0 |
-| e2-q06-gptqlut-b2-g128-none | huyenco | NO_TOKEN | 0 |
+| e2-q06-gptqmse-b2-g128-none | huyenco | COMPLETE | 4 |
+| e2-q06-gptqmse-b3-g128-none | huyenco | COMPLETE | 4 |
+| e2-q06-gptqlut-b2-g128-none | huyenco | COMPLETE | 4 |
 | e2-q06-gptqlut-b3-g128-none | loinguyentran | COMPLETE | 4 |
 | e4-q06-L0-7 | loinguyentran | COMPLETE | 11 |
 | e4-q06-L7-14 | mucnokieu | COMPLETE | 11 |
 | e4-q06-L14-21 | mucnokieu | COMPLETE | 11 |
 | e4-q06-L21-28 | mucnokieu | COMPLETE | 11 |
-| e4-q17-L0-7 | mxuanquy | NO_TOKEN | 0 |
-| e4-q17-L7-14 | huyenco | NO_TOKEN | 0 |
-| e4-q17-L14-21 | huyenco | NO_TOKEN | 0 |
+| e4-q17-L0-7 | mxuanquy | COMPLETE | 11 |
+| e4-q17-L7-14 | huyenco | COMPLETE | 11 |
+| e4-q17-L14-21 | huyenco | COMPLETE | 11 |
 | e4-q17-L21-28 | loinguyentran | COMPLETE | 11 |
-| e4-l1b-L0-4 | mxuanquy | NO_TOKEN | 0 |
+| e4-l1b-L0-4 | mxuanquy | COMPLETE | 8 |
 | e4-l1b-L4-8 | loinguyentran | COMPLETE | 8 |
 | e4-l1b-L8-12 | loinguyentran | COMPLETE | 8 |
-| e4-l1b-L12-16 | mxuanquy | NO_TOKEN | 0 |
+| e4-l1b-L12-16 | mxuanquy | COMPLETE | 8 |
 | e2-l1b-gptq-b4-g128-none | mucnokieu | COMPLETE | 4 |
-| e2-l1b-gptq-b3-g128-none | mxuanquy | NO_TOKEN | 0 |
+| e2-l1b-gptq-b3-g128-none | mxuanquy | COMPLETE | 4 |
 | e2-l1b-gptqmse-b2-g128-none | mucnokieu | COMPLETE | 4 |
 | e2-l1b-gptqlut-b2-g128-none | loinguyentran | COMPLETE | 4 |
 | e2-l1b-gptqmse-b3-g128-none | None | NOT_PUSHED | 0 |

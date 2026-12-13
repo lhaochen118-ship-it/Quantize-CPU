@@ -35,7 +35,7 @@ def _files(dirs):
         for d, subs, fs in sorted(os.walk(os.path.join(ROOT, top))):
             subs[:] = sorted(s for s in subs if s not in ("__pycache__", "state", "tests", ".git"))
             for f in sorted(fs):
-                if f.endswith((".py", ".json", ".yaml", ".yml", ".txt", ".sh")):
+                if f.endswith((".py", ".json", ".yaml", ".yml", ".txt", ".sh", ".cpp", ".c", ".h", ".hpp")):
                     yield os.path.join(d, f)
 
 

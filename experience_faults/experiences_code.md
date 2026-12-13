@@ -60,3 +60,4 @@ _Nguồn: HMM-Develop nhánh `hmm-core-localization` (27/11–08/12/2026); mã `
 - File `dir_<ID>_<data>_s<seed>.json` là **list** các dòng (dict), không phải dict: lọc theo khoá `contrast`/`verdict`, đừng gọi `.get` trên cả file.
 - `observed.jsonl`: khoá đầy đủ có dạng `directions --data dbp --dir V01 --seed 0 --nitems 300000`, tức `--nitems` đứng **sau** `--seed` ở vòng 3 và **trước** ở smoke. Regex phải chịu được cả hai thứ tự.
 - `aggregate_dirs.py --fams` so khớp bằng `in` trên chuỗi, nên `--fams AAABACADAE` lọc được họ hai chữ cái.
+- **`aggregate_dirs.py --fams` so khớp `in` cũng bắt họ MỘT chữ cái** (13/12): `--fams AAABACADAE` chứa các chữ A–E, nên r4.json kéo theo 149 khoá sót của vòng 1 (A01–E10) cùng 200 khoá smoke. Khi tổng hợp phải lọc lại theo tiền tố hai chữ cái (ví dụ regex `^(AA|AB|AC|AD|AE)\d`) hoặc sửa `--fams` thành danh sách tách dấu phẩy.

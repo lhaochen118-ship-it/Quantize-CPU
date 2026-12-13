@@ -523,5 +523,8 @@ Người dùng đã dán token Kaggle và HF trực tiếp vào chat (nhiều l�
 - Báo cáo: `research_plan/RESULTS_R4.md`. Kết luận chính đưa vào `positive_findings/` và `negative_findings/findings_research.md`.
 - FaTRQ (2601.09985) đã đọc: rủi ro novelty thấp (`LITERATURE_SCAN.md`).
 - Vòng lặp 4 vòng TẠM DỪNG theo kế hoạch, chờ người dùng.
-- File npz theo query của AA20 chỉ có ở scratchpad (`$SP/w1/k/**`); container có thể bị thu hồi. Muốn giữ thì phải tải lên dataset Kaggle.
+- Toàn bộ 254 file npz theo query của wave w1r (AA20 27 file, V20 11, core_* 144, btq_* 72; 19 MB) + `MANIFEST.csv` (file → phiên) đã lưu PUBLIC tại `nhatlong1103/qsa-perquery-npz` (13/12, 255 file, đã đếm đủ qua 13 trang × 20 file). Ghi trong `DATASETS.md`.
+- Lịch tổng kết 07:15 UTC (`trig_01EGBLuibckYz7AhwRsL35oh`) đã xoá sau khi tổng kết xong. Lịch tự khởi động lại mỗi giờ "Resume round 4 after limit" (`trig_01XYoEFQCsgTAwDAQZUGHApA`) đã **tắt** (enabled=false) theo lệnh người dùng 13/12; bật lại khi có wave mới.
+- Orchestrator bị container khởi động lại giết thêm 2 lần (≈05:00 và ≈06:00 UTC 13/12); lần 06:09 khởi động lại thì wave đã xong, nên không mất việc. 12 tài khoản giữ lại không còn job; có thể trả nếu người dùng cần.
+- RESULTS_R4 do một agent phụ viết theo brief khớp định dạng R3 (≈16 phút, 122 lệnh); script phân tích của nó ở `$SP/r4an/` (load.py, con.py, pool.py, sanity.py, sm.py), không commit.
 

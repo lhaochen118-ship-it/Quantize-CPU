@@ -5,7 +5,7 @@ Ngày viết: 11/12/2026. Trạng thái: vòng 1 (A–J) và vòng 2 (K–U) đ�
 Tài liệu này dành cho một phiên làm việc mới chưa từng thấy dự án. Đọc hết file này là hiểu toàn bộ nghiên cứu: câu hỏi, toán, mọi giả thuyết và trạng thái, dữ liệu, giao thức, kết quả dương và âm, các lỗi đã làm hỏng số liệu, lịch sử từng vòng, đánh giá trung thực về khả năng NeurIPS, và các hướng tiếp theo.
 
 **Quy ước trích dẫn.** Mọi con số đều lấy từ một file trong repo, ghi trong ngoặc vuông:
-- `[R1]` = `research_plan/RESULTS_R1.md`, `[R2]` = `research_plan/RESULTS_R2.md`;
+- `[R1]` = `research_plan/RESULTS_R1.md`, `[R2]` = `research_plan/RESULTS_R2.md`, `[R3]`/`[R4]` = `RESULTS_R3.md`/`RESULTS_R4.md`;
 - `[D1]` / `[D2]` / `[D3]` = `research_plan/DIRECTIONS_100.md` / `DIRECTIONS_R2.md` / `DIRECTIONS_R3.md`;
 - `[MP §x]` = master plan PDF, mục x; nguồn markdown ở `research_plan/src/p*.md`;
 - `[PF]` / `[NF]` = `positive_findings/findings_research.md` / `negative_findings/findings_research.md`;
@@ -705,7 +705,7 @@ Mỗi hướng có: mục tiêu, phép thử bác bỏ được, và tiêu chí 
 | `research_plan/sims/` | Mô phỏng Level 1 (`sim1`, `sim1b`, `sim3b`, `sim4`, `sim5`, `sim5b`) |
 | `research_plan/README.md`, `PIPELINE.md` | Cách build PDF; pipeline wave 1 và cổng D-U1 |
 | `research_plan/DIRECTIONS_100.md`, `DIRECTIONS_R2.md`, `DIRECTIONS_R3.md` | 100 hướng mỗi vòng, tiêu chí giữ; R3 có tự đánh giá trước vòng 3 |
-| `research_plan/RESULTS_R1.md`, `RESULTS_R2.md` | Kết quả từng hướng, verdict, danh sách đáng ngờ (R2 có phần giải quyết) |
+| `research_plan/RESULTS_R1.md` … `RESULTS_R4.md` | Kết quả từng hướng, verdict, danh sách đáng ngờ (R2 có phần giải quyết) |
 | `research_plan/R3_IMPLEMENTATION_BRIEF.md` | Brief cho người cài họ V–Z (quy tắc cứng, Ctx API, smoke). Chưa commit |
 | `research_plan/results_data/` | `r1.md/json`, `r2.md/json` (bảng thô), `r3smoke.md/json` (smoke vòng 3, 160 job, t2i + dbp 50k), `wave1_aggregate.json` (rc_clip, predictors, decomposition, btq). Chưa commit; các file `.json` r1/r2/r3smoke là JSON một dòng |
 | `research_plan/HANDOFF_RESEARCH.md` | File này |
@@ -1061,3 +1061,42 @@ Trạng thái: wave đầy đủ đang chạy, chưa tổng hợp. Mọi số d�
 - Bộ điều phối tự phát hiện tài khoản kẹt: phiên ở QUEUED > 20 phút thì tự hạ `cpu_slot_caps` và rút phiên về hàng đợi.
 - Bộ điều phối sống sót qua container khởi động lại. Hiện chỉ có tác vụ lên lịch mỗi giờ; cân nhắc hook SessionStart trong repo nếu người dùng muốn.
 - Nếu AA20 ghép 5 seed giữ được kết quả: viết bài với bảng chính (AA01/AA20), bóc tách (AA10/AA11), baseline mạnh (AA03–AA05: RaBitQ, LVQ, LeanVec-OOD), giải thích Deep (AB), lý thuyết σ∂ (AC), recall–QPS thật (AD).
+
+## 11. Vòng 4: kết quả cuối (13/12/2026; thay phần tạm thời ở §10)
+
+Nguồn: `research_plan/RESULTS_R4.md` (851 dòng, verdict từng hướng, danh sách đáng ngờ S1–S24), `results_data/r4.{json,md}.gz`, mảng theo query `nhatlong1103/qsa-perquery-npz`. 825/825 khoá full có mặt; 133 job bỏ có chủ đích; 0 NaN, 0 recall ngoài [0,1], 0 contrast lệch `bits_total`.
+
+### 11.1 Claim chính (AA20, gộp 5 seed, joint+ − baseline tốt nhất chọn trên Q_val, cùng `bits_total`; [CI query] [CI query+seed])
+| dataset | B=1 | B=2 |
+|---|---|---|
+| t2i | +.0135 [.0087,.0183] [.0069,.0208] | +.0554 [.0507,.0598] [.0456,.0645] |
+| msm | +.0451 [.0384,.0517] [.0378,.0527] | +.0493 [.0457,.0528] [.0450,.0538] |
+| hpq | +.0712 [.0664,.0761] [.0637,.0783] | +.0454 [.0420,.0486] [.0406,.0495] |
+| dbp 300k | +.0533 vs OPQ [.0508,.0557] [.0493,.0573] | +.0492 vs AVQ [.0471,.0516] [.0462,.0523] |
+| deep | −.0361 [−.0420,−.0307] [−.0505,−.0200] | −.0231 [−.0288,−.0171] [−.0361,−.0123] |
+Không seed nào đảo dấu. **Đứng trên 4/5 dataset; deep thua bền.** So với số tạm thời seed 0 ở §10.1: t2i 1 bit giảm từ +.022 xuống +.0135 khi gộp seed (vẫn có ý nghĩa).
+
+### 11.2 Đếm verdict theo họ (KEEP/NEG/NULL/MIXED/DIAG/SUSP)
+AA 8/0/1/3/8/0 (đạt tiêu chí họ); AB 2/3/1/4/7/3 (không đạt); AC 6/6/0/3/5/0 (đạt đúng như văn bản: LOFO < .02 trong từng dataset); AD 5/2/2/3/8/0 (đạt nhưng yếu, S17); AE 0/4/5/9/1/1 (không đạt nhóm nào).
+
+### 11.3 Suy luận
+1. **Lợi ích chủ yếu không đến từ dịch chuyển query.** Không log query, joint+ vẫn thắng AVQ trên msm, hpq, dbp (AA17, AB17, AB19). Cơ sở joint + phân bit water-filling gánh phần chính (khớp AA11: bước joint/water-filling đóng góp nhiều nhất). Chỉ t2i (query khác phân phối item) cần log. → Cách kể chuyện cho bài nên là "phân bit theo phổ có trọng số query" thay vì "học từ log query".
+2. **Bộ chọn joint+ là greedy theo tầng, không phải cấu hình tốt nhất trên Q_val** (S1, ridge ở biên lưới). Trên deep 1 bit mất ≈.045 ở 3/5 seed; lấy cấu hình tốt nhất trên Q_val thì deep 1 bit ≈ hoà AVQ.
+3. **Deep cứu được**: dịch chuyển có kiểm soát lật thành +.09/+.10 (AB02); co về Σ_x +.053 (AE04); clip thực nghiệm +.034 (AE08); cơ sở PCA ở 2 bit .5769 vs AVQ .5715 (AA10). Giả thuyết: deep (d=96, item ≈ query, phổ phẳng) là trường hợp ít lợi từ xoay/water-filling, và AVQ (loss anisotropic) đã gần tối ưu.
+4. **Luật recall** xếp hạng mọi họ mã (LOFO .003–.017; phân bit lý thuyết cách greedy ≤ .0031; chọn κ không nhãn regret ≤ .001) nhưng không chuyển giữa dataset/B/dữ liệu tổng hợp (kiểm tra chéo offline .022–.029). → cần thêm hạng tử quy mô theo dataset.
+5. **Hệ thống**: quét joint+ nhanh ngang PQ-LUT cùng engine; ít hơn 2–5× lần đọc float để đạt recall 95% sau rerank; dừng sớm theo bit-plane nhanh 1.3–3.6×. Nhưng thông lượng IVF bị probing/rerank chi phối (S17), dbp 4 luồng joint+ 8.5 vs PQ 16.6 q/s (S18) → bằng chứng tốc độ còn yếu.
+
+### 11.4 Điểm đáng ngờ chính (chi tiết S1–S24 trong RESULTS_R4)
+S1 bộ chọn greedy + ridge ở biên; S2 dbp ma trận toàn cục +504 bit/item (+14–15%), hoà vốn ≈ 9M item; S3 T của AVQ chạm biên dưới, OPQ học trên 20k item; S4 baseline yếu ở AA01 dbp và AC05/07/10/20; S6 npz AA20 thiếu `B2_best_baseline_rt`; S10 số deep của joint+ khác giữa AA20 và đường code AB/AE; S14 dữ liệu tổng hợp AB14–16 AVQ thua .34 khi không dịch chuyển (nghi lỗi); S15 phần chéo dataset (AB13, AC07/AC20) chưa được tính; S16 dbp với ≤300 query log cho r10=0 (thiếu guard); S17 thông lượng IVF như nhau giữa các phương pháp; S18 co giãn luồng dbp; S20 tier theo độ phổ biến (AE15) tăng r10 +.07–.12 nhưng recall sau rerank t2i .96→.73, chi phí tier-id không hiện trong hàng; S22 companding không thấy chiều đuôi dày nào, kể cả msm.
+
+### 11.5 Hướng đề xuất tiếp (thứ tự ưu tiên)
+1. Sửa bộ chọn lấy cấu hình tốt nhất trên Q_val, thêm các đòn bẩy deep (co Σ_x, clip thực nghiệm, PCA ở 2 bit); chạy lại AA20 deep 5 seed.
+2. Làm mạnh baseline (AVQ T < .1, OPQ học trên ≥200k item) và báo cáo tổng bộ nhớ; với dbp dùng cơ sở có cấu trúc/hạng thấp để bỏ chi phí 504 bit/item.
+3. Cho PQ/OPQ cùng phân bit water-filling để tách "phân bit" khỏi "biết query".
+4. Gỡ lỗi AVQ trên dữ liệu tổng hợp; chạy các ô d=384 và ν=5 còn thiếu.
+5. Chạy tổng hợp chéo dataset (`AB_PRIOR`, `aggregate_ac`) và thêm hạng tử quy mô theo dataset vào luật recall.
+6. Đo riêng thời gian quét mã với probing và rerank; viết quét SIMD thật.
+7. Lặp lại tier theo độ phổ biến với nhiều seed, kiểm chi phí tier-id, báo cáo recall sau rerank.
+
+### 11.6 Novelty
+FaTRQ (2601.09985) đã đọc 13/12: rủi ro thấp (xem `LITERATURE_SCAN.md`). Vòng lặp 4 vòng đã **tạm dừng** theo yêu cầu gốc; chờ người dùng chọn bước tiếp.

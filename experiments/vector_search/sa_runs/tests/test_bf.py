@@ -45,6 +45,9 @@ def test_prober_never_raises():
         assert c["numpy_like"]["status"] == "available" and c["numpy_like"]["install_mode"] == "preinstalled"
         assert c["numpy_like"]["attrs"] == {"dot": True, "nope": False} and c["numpy_like"]["version"]
         assert any("--no-deps" in x for x in calls), "second pip attempt (--no-deps) missing"
+        assert any("--upgrade" in x for x in calls), "preinstalled module lacking a symbol: upgrade attempt missing"
+        assert res["host"]["pypi_reachable"] is False                    # fake pip fails
+        assert "lacks" in c["numpy_like"]["reason"] or any("upgrade" in s["step"] for s in c["numpy_like"]["steps"])
         assert os.path.isfile(out)
         res2 = bf_env.probe(no_install=True, out=out)
         assert res2["candidates"]["nopkg"]["status"] == "not_installed" and res2["no_install"] is True
@@ -102,6 +105,9 @@ def test_gate():
     g = bf.gate_bf(mat + [dict(impl="official", stage="final", status="unsupported", baseline="faiss_pq", B=2)]); assert not g["passed"]
     g = bf.gate_bf([dict(m, no_install=True) for m in mat] + ok + chk); assert not g["evaluable"] and not g["passed"]
     g = bf.gate_bf([]); assert g == dict(passed=False, evaluable=False, details=g["details"])
+    off = [dict(summary="host", host_pypi_reachable=False)]                  # installs allowed, PyPI unreachable
+    g = bf.gate_bf(off + mat + ok); assert not g["passed"] and not g["evaluable"], g
+    g = bf.gate_bf(off + mat + ok + chk); assert g["passed"] and g["evaluable"], g   # preinstalled official ran: still decided
     print("gate OK")
 
 

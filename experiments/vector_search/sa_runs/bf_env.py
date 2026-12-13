@@ -215,10 +215,11 @@ def _constraints(path):
     return lines
 
 
-def _pip(spec, timeout, cfile, binary_only=True, no_deps=False):
+def _pip(spec, timeout, cfile, binary_only=True, no_deps=False, upgrade=False):
     cmd = [sys.executable, "-m", "pip", "install", "--disable-pip-version-check", "--no-input", "-c", cfile]
     if binary_only: cmd.append("--only-binary=:all:")
     if no_deps: cmd.append("--no-deps")
+    if upgrade: cmd.append("--upgrade")
     r = run_cmd(cmd + [spec], timeout)
     r["cmd"] = " ".join(cmd[3:] + [spec]); return r
 
@@ -241,7 +242,25 @@ def probe_candidate(c, no_install, src_root, deadline, cfile):
             p = import_probe(mod, attrs, c.get("pip"), c.get("api_re"))
             rec["steps"].append(dict(step="import (pre-installed)", ok=p.get("ok"), err=p.get("error")))
             if p.get("ok"):
-                _fill(rec, p); rec["install_mode"] = "preinstalled"; rec["status"] = "available"; return rec
+                _fill(rec, p); rec["install_mode"] = "preinstalled"; rec["status"] = "available"
+                # review r5: an OLD preinstalled build (e.g. faiss without IndexRaBitQ / multi-bit RaBitQ) must not hide the
+                # official API that a pip upgrade provides; one upgrade attempt, the preinstalled build is kept if it fails
+                want = [a for a, v in (p.get("attrs") or {}).items() if not v]
+                if mod == "faiss" and not p.get("rabitq_multibit"): want.append("IndexRaBitQ(d, metric, nb_bits)")
+                if want and not no_install and c.get("pip") and time.time() < deadline:
+                    r = _pip(c["pip"], int(os.environ.get("BF_PIP_TIMEOUT", "900")), cfile, upgrade=True)
+                    rec["steps"].append(dict(step="pip --upgrade (preinstalled lacks %s)" % want, cmd=r["cmd"], rc=r["rc"],
+                                             secs=r["secs"], err=r["err"] if r["rc"] else ""))
+                    if r["rc"] == 0:
+                        importlib.invalidate_caches(); p2 = import_probe(mod, attrs, c.get("pip"), c.get("api_re"))
+                        rec["steps"].append(dict(step="import (after upgrade)", ok=p2.get("ok"), err=p2.get("error")))
+                        if p2.get("ok"): _fill(rec, p2); rec["install_mode"] = "preinstalled -> pip --upgrade"
+                        else:
+                            rec["status"] = "installed_no_import"; rec["install_mode"] = "pip --upgrade"
+                            rec["reason"] = "upgrade installed but import failed: " + str(p2.get("error"))[:300]
+                elif want:
+                    rec["reason"] = "preinstalled build lacks %s; upgrade not attempted" % want
+                return rec
         if not c.get("pip") and not c.get("repo"):
             rec["status"] = "no_location"
             rec["reason"] = "no official code location known (supply BF_REPO_%s / BF_PIP_%s once confirmed); not substituted" % (
@@ -381,13 +400,21 @@ def probe(keys=None, no_install=None, out=None):
         cfile = os.path.join(src_root, "bf_constraints.txt"); pins = _constraints(cfile)
     except OSError as e:
         cfile = os.devnull; pins = [f"constraints not written: {e}"]
+    host = host_info(); host["pypi_reachable"] = None                  # None: not checked (no-install smoke)
+    if not no_install:                                                  # review r5: tells "no internet" from "not installable"
+        try:
+            r = run_cmd([sys.executable, "-m", "pip", "index", "versions", "--disable-pip-version-check", "pip"], 120)
+            host["pypi_reachable"] = r["rc"] == 0
+            if r["rc"] != 0: host["pypi_check_err"] = str(r.get("err"))[:200]
+        except Exception as e:
+            host["pypi_check_err"] = repr(e)[:200]
     for c in CANDIDATES:
         if keys is not None and c["key"] not in keys: continue
         c = _env_loc(c); t = time.time()
         rec = probe_candidate(c, no_install, src_root, deadline, cfile); rec["probe_s"] = round(time.time() - t, 1)
         cands[c["key"]] = rec
         print(f"[bf_env] {c['key']}: {rec['status']} {rec.get('version') or ''} {rec['reason'][:160]}", flush=True)
-    res = dict(no_install=no_install, host=host_info(), pins=pins, candidates=cands, matrix=baseline_matrix(cands),
+    res = dict(no_install=no_install, host=host, pins=pins, candidates=cands, matrix=baseline_matrix(cands),
                probe_s=round(time.time() - t0, 1), time=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
     out = out or os.path.join(os.environ.get("JOB_OUT", os.path.join(os.getcwd(), "sa_out")), "bf_env.json")
     try:

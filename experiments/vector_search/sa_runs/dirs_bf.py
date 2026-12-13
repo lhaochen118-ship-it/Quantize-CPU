@@ -356,12 +356,12 @@ def off_faiss_rabitq(C, B, env):
 
 def off_scann(C, B, env):
     scann = bf_env.import_module(env, "scann"); dpb = SCANN_DPB[int(B)]
-    Xs = C.X[rsample(C, 100_000, seed=C.seed + 7)].astype(F64); rms = float(np.sqrt((Xs ** 2).sum(1).mean())); del Xs
+    Xs = C.X[rsample(C, 100_000, seed=C.seed + 7)].astype(F64); nrm = np.sqrt((Xs ** 2).sum(1)); rms = float(np.sqrt((nrm ** 2).mean())); del Xs
     assert rms > 0 and np.isfinite(rms), rms
     acc = acct_scann(C.d, B); nt = int(min(C.n, ntrain_off()))
 
-    def build(cfg):
-        Tabs = float(cfg["t"] * rms); t = time.time()
+    def build(cfg):                           # frac_norm_le_T: items with |x| <= T, where ScaNN's anisotropic cost ratio
+        Tabs = float(cfg["t"] * rms); t = time.time()   # T^2 / (|x|^2 - T^2) is not positive (recorded, review r5)
         sr = scann.scann_ops_pybind.builder(C.X, L_TOP, "dot_product").score_ah(
             dpb, anisotropic_quantization_threshold=Tabs, training_sample_size=nt).build()
         tb = time.time() - t
@@ -369,7 +369,8 @@ def off_scann(C, B, env):
         def srch(Q, k):
             return np.asarray(sr.search_batched(np.ascontiguousarray(Q, F32), final_num_neighbors=int(k))[0], np.int64)
         return srch, sr, acc, dict(train_s=round(tb, 2), encode_s=None, build_s=round(tb, 2), T_abs=round(Tabs, 6),
-                                   rms_norm=round(rms, 6), dims_per_block=dpb, ntrain=nt, hash="lut16")
+                                   rms_norm=round(rms, 6), dims_per_block=dpb, ntrain=nt, hash="lut16",
+                                   frac_norm_le_T=round(float(np.mean(nrm <= Tabs)), 6))
     best, tune = _search_tune(C, [dict(t=t) for t in SCANN_TS], build)
     return _search_final(C, B, "scann_ah", best), tune, dict(best["cfg"])
 
@@ -587,7 +588,7 @@ def flush_arrs(C):
 @D("BF01", "pilot: every supported OFFICIAL baseline (faiss PQ / OPQ / SQ / fast-scan / RaBitQ, ScaNN AH) at B = 2, 4 (knobs on Q_val), "
            "+ the in-repo proxy of each on the same split (proxy_check); feasibility matrix rows")
 def bf01(C):
-    env = setup(C, "BF01"); g = Guard(); Bs = parse_B(BF01_B); bases = parse_bases(); prox = _env_f("BF_PROXY", 1) > 0
+    g = Guard(); env = setup(C, "BF01"); Bs = parse_B(BF01_B); bases = parse_bases(); prox = _env_f("BF_PROXY", 1) > 0
     drop = plan(C, "BF01", Bs, bases, prox, env); rng = np.random.default_rng(C.seed)
     for B in Bs:
         for name in bases:
@@ -605,7 +606,7 @@ def bf01(C):
 @D("BF02", "fair table: OFFICIAL baselines (Q_val-tuned) vs joint_qaware (kappa=1), joint (kappa on Q_val) and joint+ rebuilt at "
            "EXACTLY each baseline's bits_total, B in {1,2,3,4}, paired bootstrap CI (split by BF_B / BF_BASE)")
 def bf02(C):
-    env = setup(C, "BF02"); g = Guard(); Bs = parse_B(BF02_B); bases = parse_bases()
+    g = Guard(); env = setup(C, "BF02"); Bs = parse_B(BF02_B); bases = parse_bases()
     drop = plan(C, "BF02", Bs, bases, False, env); rng = np.random.default_rng(C.seed); cal = calib_top(C); jc = {}
     for B in Bs:
         for name in bases:
@@ -650,8 +651,11 @@ def gate_bf(rows):
     unsup = sorted({r["baseline"] for r in rows if r.get("impl") == "official" and r.get("status") in ("unsupported", "failed")})
     failed = sorted({r["baseline"] for r in rows if r.get("impl") == "official" and r.get("status") == "failed"})
     verdicts = {(r.get("B"), r["baseline"]): r.get("verdict") for r in rows if r.get("summary") == "proxy_check"}
-    evaluable = bool(real)
+    # review r5: with installation allowed but PyPI unreachable (pip probe failed), a FAIL says nothing about the
+    # official code: not evaluable unless an official baseline actually ran and was checked
+    offline = any(r.get("summary") == "host" and r.get("host_pypi_reachable") is False for r in rows)
+    evaluable = bool(real) and (bool(both) or not offline)
     return dict(passed=bool(evaluable and both), evaluable=evaluable,
                 details=dict(official_ok=ran, proxy_checked=chk, official_ok_and_checked=both, unsupported_or_failed=unsup,
-                             failed=failed, proxy_verdicts={f"B{k[0]}:{k[1]}": v for k, v in verdicts.items()},
+                             failed=failed, pypi_unreachable=offline, proxy_verdicts={f"B{k[0]}:{k[1]}": v for k, v in verdicts.items()},
                              supported_in_matrix=sorted({r["baseline"] for r in real if r.get("status") == "supported"})))

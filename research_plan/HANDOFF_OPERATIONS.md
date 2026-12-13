@@ -485,7 +485,7 @@ Người dùng đã dán token Kaggle và HF trực tiếp vào chat (nhiều l�
 | ~11:15 | 4 tài khoản Hoa Viên dùng CPU (GPU chỉ thứ Sáu). Đỉnh: 59 tài khoản. |
 | ~13:35 | Người dùng cần xong trước 7:00 sáng 13/12 giờ VN. Giữ 21, trả 39 (danh sách và token đã gửi trong chat). |
 | ~15:50 | Trả thêm 9, giữ 12: yuan1103, anderson1202, hieuho669, nguynduylm, quynhtran35, synchan5704, bichthuy93, phatle1578, duylnng, lelynhan, linhmai24, thanhnhan2007. |
-| 15:53–20:47 | **Bộ điều phối chết gần 5 giờ** (container khởi động lại, tác vụ lên lịch 18:09 không tới vì tiến trình phiên cũng khởi động lại). Hạn 7:00 bị lỡ. |
+| 15:53–20:47 | **Bộ điều phối chết gần 5 giờ** (container khởi động lại, tác vụ lên lịch 18:09 không tới vì tiến trình phiên cũng khởi động lại). Hạn 7:00 bị lỡ: phiên vòng 4 cuối thu về 13/12 05:12 UTC (12:12 giờ VN), trễ ≈5 giờ 12 phút, gần đúng bằng thời gian bộ điều phối chết. |
 | 21:09, 00:09, 01:30, 02:09, 03:09 | Container khởi động lại liên tục, mỗi lần đều phải chạy lại. Tác vụ "Resume round 4 after limit" đổi từ 3 giờ/lần sang **mỗi giờ** (cron `9 * * * *`). |
 | 13/12 03:10 | Còn 101 planned, 58 đang chạy/vừa đẩy, 2693 collected. |
 
@@ -497,7 +497,7 @@ Người dùng đã dán token Kaggle và HF trực tiếp vào chat (nhiều l�
   - DỪNG vòng lặp 4 vòng, báo cáo người dùng.
   - Các mốc 20:45 và 01:30 đã bị dời vì còn quá nhiều job.
 - Sau khi xong: tắt hoặc xoá tác vụ `trig_01XYoEFQCsgTAwDAQZUGHApA` (khi người dùng đồng ý).
-- 8 job dbp 100k (AA02/06/09/14 seed 0 và 1…) có thể chạm giới hạn 12 giờ. Nếu fail thì chạy lại ở 50k và ghi rõ.
+- 8 job dbp 100k (AA02/06/09/14 seed 0 và 1…) có thể chạm giới hạn 12 giờ. Nếu fail thì chạy lại ở 50k và ghi rõ. **Kết quả (13/12):** không job nào fail; xem §19.
 
 ### 18.3 Trạng thái tài khoản (13/12)
 - Đang dùng: 12 tài khoản ở trên.
@@ -518,7 +518,7 @@ Người dùng đã dán token Kaggle và HF trực tiếp vào chat (nhiều l�
 - Tổng hợp tạm thời 13/12 04:04 UTC (1058 job) đã được thay bằng tổng hợp cuối `research_plan/results_data/r4.{json,md}.gz` (13/12 06:10 UTC, 1174 job). Kết quả test và review cục bộ vòng 4: `research_plan/results_data/r4_local_smoke/`.
 
 ## 19. Kết thúc vòng 4 (13/12/2026 06:10 UTC)
-- Wave w1r xong: 2852 collected, 2 failed (2 phiên V dbp 50k của vòng 1, không thuộc vòng 4), 133 dropped có chủ đích. Đủ 825/825 khoá full của vòng 4.
+- Wave w1r xong: 2852 collected, 2 failed (`qsa-cpu-w1r-756-r1` và `-759-r1`: smoke vòng 3, note `d3smoke`, V01–V05 và V16–V20 trên dbp 50k, hỏng sau 2 lần thử; kết quả full của V đã có nên không cần chạy lại; không thuộc vòng 4), 133 dropped có chủ đích. Đủ 825/825 khoá full của vòng 4.
 - Tổng hợp: `aggregate_dirs.py $SP/w1/k research_plan/results_data/r4.md --json r4.json --fams AAABACADAE` rồi gzip. r4.json còn chứa khoá vòng 1 sót (A01–E10) và 200 khoá smoke; RESULTS_R4 loại chúng ra.
 - Báo cáo: `research_plan/RESULTS_R4.md`. Kết luận chính đưa vào `positive_findings/` và `negative_findings/findings_research.md`.
 - FaTRQ (2601.09985) đã đọc: rủi ro novelty thấp (`LITERATURE_SCAN.md`).
@@ -527,4 +527,9 @@ Người dùng đã dán token Kaggle và HF trực tiếp vào chat (nhiều l�
 - Lịch tổng kết 07:15 UTC (`trig_01EGBLuibckYz7AhwRsL35oh`) đã xoá sau khi tổng kết xong. Lịch tự khởi động lại mỗi giờ "Resume round 4 after limit" (`trig_01XYoEFQCsgTAwDAQZUGHApA`) đã **tắt** (enabled=false) theo lệnh người dùng 13/12; bật lại khi có wave mới.
 - Orchestrator bị container khởi động lại giết thêm 2 lần (≈05:00 và ≈06:00 UTC 13/12); lần 06:09 khởi động lại thì wave đã xong, nên không mất việc. 12 tài khoản giữ lại không còn job; có thể trả nếu người dùng cần.
 - RESULTS_R4 do một agent phụ viết theo brief khớp định dạng R3 (≈16 phút, 122 lệnh); script phân tích của nó ở `$SP/r4an/` (load.py, con.py, pool.py, sanity.py, sm.py), không commit.
+- **Số đo thời gian vòng 4** (từ `state_w1r.json`, thời gian = đẩy → thu về, gồm cả chờ hàng đợi và độ trễ poll):
+  - 1025 phiên vòng 4 trên 51 tài khoản; đẩy đầu 12/12 00:10 UTC, thu cuối 13/12 05:12 UTC (≈29 giờ, mất ≈5 giờ do container khởi động lại 15:53–20:47 ngày 12/12); tổng ≈3761 phiên-giờ.
+  - Trung vị/max (phút) theo họ: AA 226/832, AB 214/853, AC 51/516, AD 138/644, AE 106/645. Max > 720 là do thời gian chờ QUEUED, không phải chạy quá 12 giờ.
+  - **8 phiên dbp 100k** (AA02 seed 0–4, AA06/AA09/AA14 seed 0): ước lượng 164 phút, thật 558–593 phút (**3.4–3.6× ước lượng**, còn cách giới hạn 12 giờ ≈2 giờ). Tỉ số 0.35 chung của vòng 4 **không** áp dụng cho job đổi `--nitems` mà giữ est cũ.
+- **GPU dự phòng**: người dùng hỏi 12/12 cần bao nhiêu GPU cho 8 giờ cuối; trả lời **0**, vì mọi job vòng 4 là CPU (numpy/numba), GPU không giúp gì.
 

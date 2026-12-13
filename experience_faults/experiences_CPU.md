@@ -39,3 +39,4 @@ _Nguồn: HMM-Develop nhánh `hmm-core-localization` (27/11–08/12/2026); mã `
 | 19 | Phiên thường chiếm slot tài khoản chủ dữ liệu bị ghim | việc bị ghim phải chờ |
 | 20 | Nhiều nguồn cùng cấp một thư mục mà chỉ symlink cả thư mục nguồn đầu | nguồn sau bị che → runner phải **hợp nhất theo từng file** |
 | 21 | Giả định cấu trúc dữ liệu (ví dụ số fold) thay vì đọc từ dữ liệu | phải chạy thêm đợt (A90) |
+| 22 | Đổi `--nitems` của job (dbp 50k → 100k) nhưng giữ `est_min` cũ (164 phút) | thật 558–593 phút (3.5×), suýt chạm giới hạn 12 giờ; khi đổi kích thước phải ước lượng lại theo tỉ lệ đo được (dbp 300k/50k là 1–6.3×), và ưu tiên đẩy các job này sớm nhất |

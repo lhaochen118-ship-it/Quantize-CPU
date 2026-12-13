@@ -1,5 +1,8 @@
 # Chuyển giao vận hành: mọi việc đang chạy, tiến độ, cách tiếp tục (11/12/2026 ~01:30 UTC)
 
+> **Trạng thái hiện tại (13/12/2026 ~09:30 UTC):** đã chạy xong cả 4 vòng (100 hướng mỗi vòng); kết quả ở `research_plan/RESULTS_R1.md` … `RESULTS_R4.md`, tóm tắt vòng 4 ở `research_plan/HANDOFF_RESEARCH.md` §11. Vòng lặp **TẠM DỪNG** chờ người dùng chọn bước tiếp (đề xuất: HANDOFF_RESEARCH §11.5). Không còn phiên Kaggle nào chạy; orchestrator đã dừng (wave w1r kết thúc, ORCH_EXIT 0); tác vụ tự khởi động lại mỗi giờ đã tắt. Mảng npz theo query: dataset `nhatlong1103/qsa-perquery-npz`.
+
+
 Tài liệu này dành cho một phiên chat mới chưa từng thấy dự án. Đọc kèm:
 - `research_plan/HANDOFF_RESEARCH.md`: giả thuyết, suy luận, findings, hướng phát triển.
 - `CLAUDE.md`: quy tắc repo, bắt buộc.
@@ -489,17 +492,17 @@ Người dùng đã dán token Kaggle và HF trực tiếp vào chat (nhiều l�
 | 21:09, 00:09, 01:30, 02:09, 03:09 | Container khởi động lại liên tục, mỗi lần đều phải chạy lại. Tác vụ "Resume round 4 after limit" đổi từ 3 giờ/lần sang **mỗi giờ** (cron `9 * * * *`). |
 | 13/12 03:10 | Còn 101 planned, 58 đang chạy/vừa đẩy, 2693 collected. |
 
-### 18.2 Việc còn treo
-- Tác vụ tổng hợp lúc **05:00 UTC 13/12** (`trig_013EwiggjbW4KG8pShZAkyUa`). Các bước:
+### 18.2 Việc còn treo (**đã xử lý hết ngày 13/12**, xem §19)
+- ~~Tác vụ tổng hợp lúc **05:00 UTC 13/12** (`trig_013EwiggjbW4KG8pShZAkyUa`)~~ → dời 07:15 (`trig_01EGBLuibckYz7AhwRsL35oh`), rồi làm sớm lúc 06:10 khi wave xong; tác vụ 07:15 đã xoá. Các bước (đều XONG):
   - tổng hợp kết quả vòng 4 vào `results_data/r4.*` (kiểm `--fams` với họ hai chữ cái: `aggregate_dirs.py` dùng `m.group(1).rstrip("0123456789") not in fams`, nên phải truyền danh sách hoặc sửa để nhận "AA,AB,…");
   - viết `RESULTS_R4.md` và cập nhật findings;
   - đọc 2601.09985 (FaTRQ);
   - DỪNG vòng lặp 4 vòng, báo cáo người dùng.
   - Các mốc 20:45 và 01:30 đã bị dời vì còn quá nhiều job.
-- Sau khi xong: tắt hoặc xoá tác vụ `trig_01XYoEFQCsgTAwDAQZUGHApA` (khi người dùng đồng ý).
+- Sau khi xong: tắt hoặc xoá tác vụ `trig_01XYoEFQCsgTAwDAQZUGHApA` (khi người dùng đồng ý). **XONG: người dùng đồng ý, đã tắt (enabled=false) 13/12.**
 - 8 job dbp 100k (AA02/06/09/14 seed 0 và 1…) có thể chạm giới hạn 12 giờ. Nếu fail thì chạy lại ở 50k và ghi rõ. **Kết quả (13/12):** không job nào fail; xem §19.
 
-### 18.3 Trạng thái tài khoản (13/12)
+### 18.3 Trạng thái tài khoản (13/12; từ 06:10 UTC cả 12 tài khoản giữ lại cũng không còn job)
 - Đang dùng: 12 tài khoản ở trên.
 - Đã trả, không nhận job mới (job đang chạy vẫn được thu): 47 tài khoản còn lại. Token nằm trong `$SP/secrets/accounts.tsv`; danh sách trả lại nằm ở `$SP/released_2026-12-12.tsv`.
 - `$SP/w1/orch/cpu_slot_caps.json` = 1 cho 11 tài khoản kẹt hoặc giới hạn (quandeptraivodich, nhatnammai, vuxxuv, nhannguyen24, nhtgiangc, dangnguyenngoc, internswe, nhtnguyn1234, anhho99, bundau123, tn7012). Các tài khoản này hiện đã nằm ngoài danh sách.

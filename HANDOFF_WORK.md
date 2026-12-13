@@ -1,5 +1,9 @@
 # HANDOFF CÔNG VIỆC & TIẾN TRÌNH — cập nhật 10/12/2026, ~10:30 UTC (17:30 giờ VN)
 
+> **[Mới nhất] Trạng thái hiện tại (13/12/2026 ~09:30 UTC):** đã chạy xong cả 4 vòng (100 hướng mỗi vòng); kết quả ở `research_plan/RESULTS_R1.md` … `RESULTS_R4.md`, tóm tắt vòng 4 ở `research_plan/HANDOFF_RESEARCH.md` §11. Vòng lặp **TẠM DỪNG** chờ người dùng chọn bước tiếp (đề xuất: HANDOFF_RESEARCH §11.5). Không còn phiên Kaggle nào chạy; orchestrator đã dừng (wave w1r kết thúc, ORCH_EXIT 0); tác vụ tự khởi động lại mỗi giờ đã tắt. Mảng npz theo query: dataset `nhatlong1103/qsa-perquery-npz`.
+> File này viết 10/12 và đã cũ; phần vận hành mới nhất ở `research_plan/HANDOFF_OPERATIONS.md` (§17–§19).
+
+
 > File này để một khung chat mới **tiếp quản ngay**: việc đang chạy, tài khoản nào làm gì, dataset, code ở đâu, quyết định đã có, và việc cần làm tiếp. Nội dung khoa học (giả thuyết, findings, số liệu) nằm ở [`HANDOFF_RESEARCH.md`](HANDOFF_RESEARCH.md).
 >
 > **Không có token nào trong repo này.** Token Kaggle chỉ được Long dán trong chat; khi chạy thì truyền qua biến môi trường từng lệnh (`KAGGLE_API_TOKEN`, hoặc `KG_<account>` cho `launch.py`). Không bao giờ ghi token ra file, repo hay memory.

@@ -1,5 +1,8 @@
 # HANDOFF NGHIÊN CỨU: Selection-Aware Scalar Quantization cho MIPS (CPU-only, mục tiêu NeurIPS 2027)
 
+> **Trạng thái hiện tại (13/12/2026 ~09:30 UTC):** đã chạy xong cả 4 vòng (100 hướng mỗi vòng); kết quả ở `research_plan/RESULTS_R1.md` … `RESULTS_R4.md`, tóm tắt vòng 4 ở `research_plan/HANDOFF_RESEARCH.md` §11. Vòng lặp **TẠM DỪNG** chờ người dùng chọn bước tiếp (đề xuất: HANDOFF_RESEARCH §11.5). Không còn phiên Kaggle nào chạy; orchestrator đã dừng (wave w1r kết thúc, ORCH_EXIT 0); tác vụ tự khởi động lại mỗi giờ đã tắt. Mảng npz theo query: dataset `nhatlong1103/qsa-perquery-npz`.
+
+
 Ngày viết: 11/12/2026. Trạng thái: vòng 1 (A–J) và vòng 2 (K–U) đã chạy đủ trên dữ liệu thật; vòng 3 (V–Z) **đang chạy** (mới có smoke 50k item trên t2i và dbp trong repo).
 
 Tài liệu này dành cho một phiên làm việc mới chưa từng thấy dự án. Đọc hết file này là hiểu toàn bộ nghiên cứu: câu hỏi, toán, mọi giả thuyết và trạng thái, dữ liệu, giao thức, kết quả dương và âm, các lỗi đã làm hỏng số liệu, lịch sử từng vòng, đánh giá trung thực về khả năng NeurIPS, và các hướng tiếp theo.
@@ -555,7 +558,7 @@ Danh sách đầy đủ lỗi code Q1–Q24 ở `experience_faults/experiences_c
   - chưa có tốc độ CPU thật, IVF đầu-cuối, kế toán bộ nhớ đủ.
 - **Đổi thiết kế vòng 3:** năm họ, mỗi họ 20 hướng: V (baseline trung thực), W (lượng tử hoá bền / joint+), X (độ bền dưới query shift), Y (σ∂ như lý thuyết thống nhất, kiểm ngoài mẫu), Z (hệ thống CPU đầu-cuối).
 
-### 5.4 Vòng 3 (V–Z, đang chạy) [D3; docstrings; R3s]
+### 5.4 Vòng 3 (V–Z; lúc viết đang chạy, **đã xong 11/12**, kết quả `RESULTS_R3.md`) [D3; docstrings; R3s]
 
 - **Code:**
   - `dirs_v.py`: AVQ-PQ đúng ScaNN (loss |r|² + (η−1)⟨r,u⟩² trên toàn vector, coordinate descent, cập nhật LS, η = (d−1)T²/(1−T²)), OPQ 10 vòng, RaBitQ, ext-RaBitQ 64 mức, LVQ, faiss SQ, ITQ, PQ fast-scan 16 centroid. Mọi mã giải mã thành float và chấm cùng một bộ máy top-k.
@@ -722,7 +725,7 @@ Mỗi hướng có: mục tiêu, phép thử bác bỏ được, và tiêu chí 
 | `sa_runs/directions.py` | Runner + registry `@D`, Ctx (`C.row`, `C.enc`, `C.eval_enc`, `C.sigma_b`, …) |
 | `sa_runs/dirs_a.py … dirs_j.py` | Vòng 1 |
 | `sa_runs/dirs_k.py … dirs_u.py` (không có `o`) | Vòng 2. `dirs_m.py` chứa `CTiers` (calibration); `dirs_n.py` chứa `formula_recall`, `hits_in`; `dirs_g.py` chứa `subctx` |
-| `sa_runs/dirs_v.py`, `dirs_w.py`, `dirs_x.py`, `dirs_y.py`, `dirs_z.py` | Vòng 3 (đang chạy) |
+| `sa_runs/dirs_v.py`, `dirs_w.py`, `dirs_x.py`, `dirs_y.py`, `dirs_z.py` | Vòng 3 (xong; vòng 4 ở `dirs_aa.py` … `dirs_ae.py`) |
 | `sa_runs/baselines.py` | AVQ-PQ (ScaNN) và OPQ trung thực |
 | `sa_runs/make_jobs.py`, `aggregate_dirs.py` | Sinh job theo đợt; tổng hợp kết quả hướng (`--fams`, file mới nhất thắng) |
 | `sa_runs/tests/`, `experiments/vector_search/tests/` | Unit test (κ=1 trùng code cũ, top-K so với brute force, σ∂, bảng clip) |
@@ -1017,7 +1020,7 @@ Các quan sát đáng giữ:
 
 ## 10. Vòng 4: kết quả tạm thời, suy luận và hướng đề xuất (12–13/12/2026)
 
-Trạng thái: wave đầy đủ đang chạy, chưa tổng hợp. Mọi số dưới đây là **seed 0, chưa ghép seed**. Kết luận chính thức lấy từ `RESULTS_R4.md` (AA20 ghép 5 seed).
+Trạng thái lúc viết: wave đầy đủ đang chạy, chưa tổng hợp. Mọi số dưới đây là **seed 0, chưa ghép seed**. **Đã thay bằng số cuối ở §11** (13/12). Kết luận chính thức lấy từ `RESULTS_R4.md` (AA20 ghép 5 seed).
 
 ### 10.1 AA20 seed 0: joint+ so với baseline, cùng `bits_total`, recall@10 trên Q_test, Δ kèm CI 95% (bootstrap ghép cặp theo query)
 | Dataset (n) | B | joint+ | AVQ-PQ (chọn trên Q_val) | Δ vs AVQ-PQ | OPQ | Δ vs OPQ | Δ vs joint(κ_val) |
@@ -1091,8 +1094,8 @@ Bảng phụ (từ `results_data/r4_analysis/pool.txt`, gộp 5 seed): r10 tuy�
 | dbp B2 | .9517 | .9024 AVQ | +.0554 | +.0055 |
 Suy ra: (i) clip/gain/hệ số thêm +.005–.05 trên joint κ_val ở mọi ô trừ msm 1 bit; (ii) trên deep joint+ vẫn thắng OPQ và joint κ_val, chỉ thua AVQ, và độ lệch chuẩn theo seed của deep lớn gấp ≈2–16 lần dataset khác (B1 .018 vs .002–.007; B2 .013 vs .001–.006) → bộ chọn không ổn định trên deep (khớp S1); (iii) c_AA01: joint κ_val − AVQ trên t2i 1 bit = −.0045 (dấu theo seed 00--0), tức joint thuần không thắng AVQ ở t2i 1 bit, phần thắng đến từ clip/gain/hệ số. So với số tạm thời seed 0 ở §10.1: t2i 1 bit giảm từ +.022 xuống +.0135 khi gộp seed (vẫn có ý nghĩa).
 
-### 11.2 Đếm verdict theo họ (KEEP/NEG/NULL/MIXED/DIAG/SUSP)
-AA 8/0/1/3/8/0 (đạt tiêu chí họ); AB 2/3/1/4/7/3 (không đạt); AC 6/6/0/3/5/0 (đạt đúng như văn bản: LOFO < .02 trong từng dataset); AD 5/2/2/3/8/0 (đạt nhưng yếu, S17); AE 0/4/5/9/1/1 (không đạt nhóm nào).
+### 11.2 Đếm verdict theo họ (KEEP/NEG/NULL/MIXED/DIAG/SUSP; bản máy đọc: `results_data/r4_verdicts.json`)
+AA 8/0/1/3/8/0 (đạt tiêu chí họ); AB 2/3/1/4/7/3 (không đạt); AC 6/6/0/3/5/0 (đạt đúng như văn bản: LOFO < .02 trong từng dataset); AD 5/2/2/2/9/0 (đạt nhưng yếu, S17; báo cáo của agent ghi 3 MIXED/8 DIAG, đếm lại theo từng hướng trong RESULTS_R4 thì là 2/9: AD05–AD07 chung một verdict DIAG); AE 0/4/5/9/1/1 (không đạt nhóm nào).
 
 ### 11.3 Suy luận
 1. **Lợi ích chủ yếu không đến từ dịch chuyển query.** Không log query, joint+ vẫn thắng AVQ trên msm, hpq, dbp (AA17, AB17, AB19). Cơ sở joint + phân bit water-filling gánh phần chính (khớp AA11: bước joint/water-filling đóng góp nhiều nhất). Chỉ t2i (query khác phân phối item) cần log. → Cách kể chuyện cho bài nên là "phân bit theo phổ có trọng số query" thay vì "học từ log query".

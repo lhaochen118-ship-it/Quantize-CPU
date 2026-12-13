@@ -6,6 +6,8 @@ Các hướng cần GPU đã được tách ra và do một khung chat khác x�
 👉 **Đọc trước:** [`HANDOFF_WORK.md`](HANDOFF_WORK.md) (việc đang chạy, tài khoản, dataset, bước tiếp theo) và
 [`HANDOFF_RESEARCH.md`](HANDOFF_RESEARCH.md) (giả thuyết, findings, số liệu).
 
+👉 **Hướng B, nghiên cứu lượng tử hoá biết query (mới nhất, 13/12/2026):** đã chạy xong 4 vòng × 100 hướng, đang tạm dừng. Đọc [`research_plan/HANDOFF_RESEARCH.md`](research_plan/HANDOFF_RESEARCH.md) §11 (kết quả cuối vòng 4, hướng đề xuất), [`research_plan/RESULTS_R4.md`](research_plan/RESULTS_R4.md) và [`research_plan/HANDOFF_OPERATIONS.md`](research_plan/HANDOFF_OPERATIONS.md) §17–§19 (vận hành Kaggle).
+
 ## Các hướng giữ lại (CPU)
 
 | Hướng | Nội dung | Trạng thái | Code / kết quả |

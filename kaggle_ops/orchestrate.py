@@ -51,7 +51,7 @@ class KaggleBackend:
         """Cross-process token gate (01/12: 6 orchestrators polling at once hit Kaggle's per-IP rate limit). A lock file in
         the shared state dir holds 'last_call_time cooldown_until'; callers serialise on it and sleep as needed."""
         import fcntl
-        p = os.path.join(self.scratch, ".kaggle_gate")
+        p = os.environ.get("KAGGLE_OPS_GATE") or os.path.join(self.scratch, ".kaggle_gate")   # E4: ONE gate file for all processes
         with open(p, "a+") as f:
             fcntl.flock(f, fcntl.LOCK_EX)
             try:

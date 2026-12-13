@@ -103,6 +103,7 @@ def run(i):
     thr = str(max(1, NCPU // (PAR * ipar)))
     env = dict(os.environ, KAGGLE_OPS_DATA=DATA, JOB_PAR=str(ipar), JOB_OUT=os.path.join(jd, "out"), OMP_NUM_THREADS=thr,
                OPENBLAS_NUM_THREADS=thr, MKL_NUM_THREADS=thr, PYTHONPATH=jd)
+    env.update({str(k): str(v) for k, v in (j.get("env") or {}).items()})   # per-job knobs (round 5: BF_B, CK_METHODS, ...)
     t = time.time(); log = os.path.join(jd, "job.log"); peak = [0.0]
     p = subprocess.Popen([sys.executable, "-m"] + j["cmd"].split(), cwd=jd, env=env, stdout=open(log, "w"), stderr=subprocess.STDOUT)
     hb = time.time()

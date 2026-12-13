@@ -98,3 +98,10 @@ Người dùng giao "tự chạy tiếp 12 tiếng". Mẫu đã dùng:
 - **Giao tổng hợp kết quả cho helper đọc JSON** (10–11/12/2026): helper đọc `*.json` bằng python (không nạp markdown lớn, `r3smoke.md` 1.3 MB), trả bảng ngắn; coordinator chỉ kiểm điểm đáng ngờ và viết "Resolution" (HANDOFF_OPERATIONS §9.3).
 - **Mỗi helper chỉ viết đúng một file `dirs_<x>.py` theo brief chung** (`research_plan/R3_IMPLEMENTATION_BRIEF.md`): 5 họ × 20 hướng chạy song song không đụng nhau; registry `@D` gom tự động.
 - **Chuẩn bị vòng sau trong khi vòng trước chạy** (người dùng chốt 11/12/2026, `quy_tac_toi_uu/08_KHONG_DE_SLOT_TRONG.md`): code + review + smoke vòng N+1 xong trước khi vòng N kết thúc.
+
+## Vòng 4, 12/12/2026: cách làm hiệu quả
+- **Chẩn đoán tài khoản kẹt bằng kernel thử tối giản**: một kernel "hello" không dataset (probe-a) và một kernel gắn đúng dataset của job (probe-b). Cả hai cùng QUEUED thì lỗi nằm ở tài khoản, không ở job. Rà mọi kernel của tài khoản để loại trừ chuyện bị chiếm chỗ.
+- **Lấy username từ token**: chạy `kaggle kernels list --mine` với KAGGLE_API_TOKEN rồi đọc tên chủ. Không cần hỏi người dùng. Token đi thẳng từ transcript vào `secrets/accounts.tsv` bằng script, không in ra.
+- **`after`** để chặn job đầy đủ cho tới khi smoke xong. **Trạng thái `dropped`** (trong `TERMINAL`) để bỏ job dư mà không tính là lỗi. **`cpu_slot_caps.json`** (đọc lại mỗi vòng) để giới hạn phiên theo tài khoản mà không cần khởi động lại bộ điều phối.
+- **Cắt job dư**: bỏ các seed không thêm thông tin (chỉ số chi phí, đếm bộ nhớ, bootstrap tự thân, chẩn đoán phụ) và job lấp chỗ của vòng đã đóng. Vòng 4 bỏ 133 job, tiết kiệm ~200 phiên-giờ ước lượng.
+- **Trả bớt tài khoản theo hạn**: tính phiên-giờ còn lại theo thời gian thật, giữ đủ slot cộng dự phòng, trả tài khoản không có job nặng đang chạy, và ghi kèm giờ rảnh muộn nhất.

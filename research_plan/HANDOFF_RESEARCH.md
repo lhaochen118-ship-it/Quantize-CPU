@@ -1014,3 +1014,50 @@ Các quan sát đáng giữ:
 3. **Định luật σ∂ (7.2).** Viết dưới dạng "xếp hạng + hiệu chỉnh LOFO". Phải chuẩn hoá theo gap khi gộp dataset (Y18). Báo cáo trung thực rằng họ PQ không đạt MAE < 0.02 trên deep.
 4. **Hệ thống (7.3).** Proxy numpy chưa cho thấy mã nén nhanh hơn float khi chạy batch. Bắt buộc phải có kernel thật mới có câu chuyện QPS.
 5. **"AVQ trong cơ sở joint" (7.9) có tín hiệu âm trên synth** (9.2.6). Chỉ làm nếu dữ liệu thật nói khác.
+
+## 10. Vòng 4: kết quả tạm thời, suy luận và hướng đề xuất (12–13/12/2026)
+
+Trạng thái: wave đầy đủ đang chạy, chưa tổng hợp. Mọi số dưới đây là **seed 0, chưa ghép seed**. Kết luận chính thức lấy từ `RESULTS_R4.md` (AA20 ghép 5 seed).
+
+### 10.1 AA20 seed 0: joint+ so với baseline, cùng `bits_total`, recall@10 trên Q_test, Δ kèm CI 95% (bootstrap ghép cặp theo query)
+| Dataset (n) | B | joint+ | AVQ-PQ (chọn trên Q_val) | Δ vs AVQ-PQ | OPQ | Δ vs OPQ | Δ vs joint(κ_val) |
+|---|---|---|---|---|---|---|---|
+| t2i (1M, d=200) | 1 | .2437 | .2218 | +.022 [.014, .030] | .1961 | +.048 | +.020 [.013, .027] |
+| t2i | 2 | .5308 | .4818 | +.049 [.041, .057] | .4466 | +.084 | +.022 [.015, .030] |
+| msm (1M, d=384) | 1 | .5558 | .5111 | +.045 [.036, .054] | .3355 | +.220 | +.0006 [−.006, .007] (hoà) |
+| msm | 2 | .7971 | .7440 | +.053 [.047, .059] | .6026 | +.195 | +.014 [.008, .019] |
+| hpq (1M, d=384) | 1 | .5851 | .5079 | +.077 [.070, .084] | .4835 | +.102 | +.027 [.021, .033] |
+| hpq | 2 | .7900 | .7449 | +.045 [.039, .051] | .6917 | +.098 | +.012 [.007, .017] |
+- joint(κ_val) đơn thuần đã thắng AVQ-PQ ở 2 bit trên cả 3 dataset (t2i +.027, msm +.040, hpq +.033). Ở 1 bit: msm +.044, hpq +.050, t2i hoà (+.002 [−.006, .010]).
+- So với vòng 3 (W20): t2i 2 bit +.049 (vòng 3: +.041); hpq 1 bit +.077 (+.083); msm 1 bit +.045 (+.053). Cùng chiều, cùng cỡ.
+
+### 10.2 AA11 seed 0: bóc tách cộng dồn, B=1, recall@10
+| Dataset | iso | +joint & water-filling | +clip (Q_val) | +gain | +hệ số |
+|---|---|---|---|---|---|
+| t2i | .1791 | .2032 | .2235 | .2354 | .2437 |
+| msm | .1912 | .5230 | .5553 | .5553 | .5558 |
+| hpq | .4197 | .5373 | .5618 | .5726 | .5851 |
+- CI 95% từng bước:
+  - bước joint: t2i [.017, .032], msm [.322, .342], hpq [.109, .126];
+  - bước clip: t2i [.016, .025], msm [.027, .038], hpq [.020, .029].
+
+### 10.3 Suy luận và giả thuyết
+1. Lợi thế chính đến từ **cơ sở joint + water-filling theo Σ_q**, nhất là msm (+.33 ở 1 bit). Gain theo chiều và hệ số theo vector chỉ thêm +.01–.02 (t2i, hpq), gần 0 trên msm.
+   - Giả thuyết: msm có phổ Σ_q lệch mạnh khỏi Σ_x, nên chọn cơ sở là đủ; phần dư sau đó không còn cấu trúc theo vector.
+   - Kiểm bằng AB01/AB04 (chỉ số lệch phổ) khi có kết quả.
+2. Clip chọn trên Q_val có ích ở cả 3 dataset (+.02–.03), dù vòng 3 đo kurtosis joint ≤ 1.01 ngoài msm.
+   - Giả thuyết: lợi ích đến từ việc cắt ngưỡng tối ưu cho tiêu chí xếp hạng (top-k), không phải từ đuôi nặng.
+   - AC09 (thêm số hạng clip vào σ∂) sẽ kiểm.
+3. Deep và dbp ở quy mô đầy đủ chưa có trong AA20.
+   - Deep vòng 3: hoà ở 1 bit, −.018 ở 2 bit. AB là họ giải thích chỗ này.
+   - dbp: ma trận toàn cục của joint+ tốn thêm ~460 bit/item ở n=300k. Bài phải báo cáo bộ nhớ đầy đủ (AA19), hoặc dùng n lớn hơn, nơi chi phí này khấu hao hết.
+4. Rủi ro trùng ý tưởng: 2110.08919 thấp–vừa (đã đọc). 2601.09985 (FaTRQ) **chưa đọc**, phải đọc trước khi viết bài.
+
+### 10.4 Hướng phát triển đề xuất (sau vòng 4)
+- Thêm tham số `--B` cho `directions.py` (chạy riêng từng mức bit). Lý do: job dbp nặng (smoke 50k > 6 giờ) phải tách theo B mới không chạm giới hạn 12 giờ; hiện chỉ đổi được `--nitems`.
+- Sửa 2 lỗi chung còn treo:
+  - `dirs_w.pq_baselines` đệm 0 ở cuối (W20 ở B=1.5/3 không được trích);
+  - `dirs_w.joint_plus` cố định `rsample` seed 1.
+- Bộ điều phối tự phát hiện tài khoản kẹt: phiên ở QUEUED > 20 phút thì tự hạ `cpu_slot_caps` và rút phiên về hàng đợi.
+- Bộ điều phối sống sót qua container khởi động lại. Hiện chỉ có tác vụ lên lịch mỗi giờ; cân nhắc hook SessionStart trong repo nếu người dùng muốn.
+- Nếu AA20 ghép 5 seed giữ được kết quả: viết bài với bảng chính (AA01/AA20), bóc tách (AA10/AA11), baseline mạnh (AA03–AA05: RaBitQ, LVQ, LeanVec-OOD), giải thích Deep (AB), lý thuyết σ∂ (AC), recall–QPS thật (AD).

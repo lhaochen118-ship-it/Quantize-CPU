@@ -58,3 +58,15 @@ _Nguồn: HMM-Develop nhánh `hmm-2nd-idea` + `hmm-navigation-5` (28/10–11/11/
   - `directions.py` ghi `dir_<D>_<dataset>_s<seed>.json` mà tên không chứa tham số synth, nên hai smoke synth chạy song song đè file của nhau. Cách tránh: mỗi run dùng một `JOB_OUT` riêng.
   - 6 job song song với BLAS mặc định đẩy load lên 26 trên máy 4 lõi. Cách tránh: đặt `OMP/OPENBLAS/MKL_NUM_THREADS=1` cho smoke cục bộ chạy song song.
   - `pkill -f sa_runs.directions` của một reviewer có thể giết smoke của reviewer khác. Cách tránh: chỉ kill theo PID của mình.
+
+## Vòng 4, 12–13/12/2026
+- **Bộ điều phối chết gần 5 giờ, lỡ hạn đã hứa (7:00 sáng 13/12 giờ VN).**
+  - Container khởi động lại lúc 15:53 UTC. Tác vụ lên lịch 3 giờ/lần ở 18:09 không tới được vì tiến trình phiên cũng khởi động lại, nên tới 20:47 mới chạy lại.
+  - Sau đó container khởi động lại gần như mỗi giờ.
+  - Cách tránh:
+    - tác vụ tự khởi động lại phải chạy mỗi giờ (mức tối thiểu cho phép);
+    - khi hứa giờ xong, tính thêm dự phòng cho thời gian chết vì khởi động lại;
+    - sau khi trả bớt tài khoản, giữ dư biên lớn hơn.
+- **Ước tính giờ xong sai**: lấy hệ số "thật/ước lượng" của job đã xong áp cho job đang chạy, ra mọi job "đã xong". Cách đúng: cận trên `t_push + min(est, 720 phút)`.
+- **Vòng kiểm tra chạy nền dừng sớm khi bị rate limit**: vòng lặp `case *QUEUED*` coi chuỗi "rate limited" là trạng thái mới. Cách tránh: chỉ dừng khi gặp đúng RUNNING/COMPLETE/ERROR; giãn cách ≥ 3 giây; không chạy nhiều vòng kiểm tra cùng lúc với bộ điều phối.
+- **Bộ điều phối ưu tiên job dài nhất**, nên job đầy đủ có ước lượng bị chặn trần lên trước smoke của chính nó. Đã ghi trong `experiences_accounts.md`. Dùng `after`.

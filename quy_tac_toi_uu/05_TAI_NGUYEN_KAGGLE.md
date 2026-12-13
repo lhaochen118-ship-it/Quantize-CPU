@@ -43,3 +43,11 @@ Với 40 tài khoản: tối đa 280 phiên chạy cùng lúc. Cổng API 40 l�
 2. `gpu_probe` trên pool GPU (grant, tên GPU, tài khoản T4).
 3. Canary 2–3 ô trên CPU Kaggle.
 4. Lập kế hoạch → chạy → collect tự động.
+
+## Luật người dùng chốt ngày 12/12/2026
+- **Tài khoản Hoa Viên** (vhonghoavin, elisevo, seeksnap, vohoanghoavien): GPU chỉ dùng vào **thứ Sáu**; CPU không giới hạn, dùng thoải mái.
+- **Tài khoản được giao "chỉ CPU"** (nhannguyen24, nhtgiangc, dangnguyenngoc, internswe, nhtnguyn1234, anhho99, bundau123, trnthm12, duykhangh, thnhnhtmonster, longnguyen999): không chạy GPU.
+- **Khi người dùng đặt hạn**: tính số tài khoản tối thiểu cần giữ để kịp hạn (cộng dự phòng). Trả phần thừa, gửi **tên + token ngay trong khung chat** nếu người dùng yêu cầu, kèm giờ job cuối cùng của mình trên tài khoản đó chắc chắn xong. Tài khoản đã trả không nhận job mới; job đang chạy để chạy xong rồi thu kết quả.
+- Tài khoản người dùng lấy lại thì không dùng nữa, kể cả khi token vẫn còn trong file, trừ khi người dùng cho lại.
+- **tn7012** có nguy cơ lỗi (người dùng cảnh báo): Kaggle chỉ cho 1 phiên CPU và phiên đó cũng QUEUED.
+- **Ít token nhất mà không giảm chất lượng** (người dùng 12/12): không theo dõi định kỳ dày đặc; dùng tác vụ lên lịch để tự khởi động lại; tổng hợp một lần khi gần xong.

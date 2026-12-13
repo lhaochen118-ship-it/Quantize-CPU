@@ -468,3 +468,51 @@ Người dùng đã dán token Kaggle và HF trực tiếp vào chat (nhiều l�
 - 12/12 khoảng 11:15 UTC: người dùng cho dùng **CPU** của 4 tài khoản "Hoa Viên" (vhonghoavin, elisevo, seeksnap, vohoanghoavien) vì giới hạn "chỉ thứ 6" chỉ áp dụng cho GPU. Token vohoanghoavien đã thay bằng token mới. Tổng 59 tài khoản. Có 11 tài khoản bị giới hạn 1 phiên CPU qua `cpu_slot_caps.json`, xem `experience_faults/experiences_accounts.md`.
 - 12/12 13:35 UTC: người dùng yêu cầu xong trước 7:00 sáng 13/12 giờ VN (00:00 UTC). Giữ đúng **21 tài khoản gốc** (`st["accounts"][:21]`) và trả 39 tài khoản (38 thêm hôm nay + congducdinh). Tài khoản đã trả không nhận job mới; job đang chạy trên đó vẫn được thu kết quả. Đã xoá 8 phiên kẹt QUEUED và kernel `qsa-probe-a`.
 - 12/12 15:50 UTC: trả thêm 9 tài khoản (dinhthinh, huuhien95, nguyenhoa99, quynhle07, nhatlong1103, huyenco, loinguyentran, mucnokieu, phuongnehe); giữ 12. Dataset nguồn nằm trên nhatlong1103 nên không được xoá.
+
+## 18. Vận hành vòng 4, 12–13/12/2026 (bổ sung đầy đủ)
+
+### 18.1 Diễn biến
+| Giờ UTC | Việc |
+|---|---|
+| 12/12 ~03:10 | Container khởi động lại, bộ điều phối dừng; chạy lại. |
+| ~03:50 | 13 smoke AA trên dbp 50k vẫn RUNNING sau 2,9–3 giờ (không treo). Thêm `after` để 25 job dbp đầy đủ của AA01/02/06/09/14 chờ smoke tương ứng. AA01 smoke xong ngay nên seed 2 lọt qua. |
+| ~06:50 | 4 smoke dbp (AA02/06/09/14) chạy 6 giờ chưa xong. Người dùng: đổi 20 job dbp đó sang `--nitems 100000`, không chờ smoke. |
+| ~07:05 | Người dùng cho dùng lại mxuanquy, yeshenhi (`config.json` → `excluded` rỗng). |
+| ~07:30 | Thêm 6 tài khoản (domanh704, longayay, nhungnguyen0204, nguyennhatlongus, nguyenvo102, luongsosad), rồi nguyenptnz và congducdinh. |
+| ~09:30 | congducdinh kẹt QUEUED; rút về. Người dùng đồng ý bỏ 133 job (trạng thái `dropped`). |
+| ~10:00 | Thí nghiệm `qsa-probe-a/b` trên congducdinh: cả kernel "hello" cũng QUEUED, nên lỗi nằm ở tài khoản. Thêm 7 tài khoản (trnthm12, duykhangh, thnhnhtmonster, longnguyen999, mandeotv, nguynkhctriu, hung200504), rồi 10 tài khoản (quandeptraivodich, nhatnammai, vuxxuv, thnliu, caotienminh1, nguyenmanh0404, hai1108, namhunhh, duckzuykobip, caohuyen74). |
+| ~10:40 | Thêm 7 tài khoản chỉ CPU (nhannguyen24, nhtgiangc, dangnguyenngoc, internswe, nhtnguyn1234, anhho99, bundau123) và tn7012 (khoá kiểu cũ). 11 tài khoản chạy được 0–1 phiên, nên thêm `cpu_slot_caps.json` và rút 40 phiên thừa về hàng đợi. |
+| ~11:15 | 4 tài khoản Hoa Viên dùng CPU (GPU chỉ thứ Sáu). Đỉnh: 59 tài khoản. |
+| ~13:35 | Người dùng cần xong trước 7:00 sáng 13/12 giờ VN. Giữ 21, trả 39 (danh sách và token đã gửi trong chat). |
+| ~15:50 | Trả thêm 9, giữ 12: yuan1103, anderson1202, hieuho669, nguynduylm, quynhtran35, synchan5704, bichthuy93, phatle1578, duylnng, lelynhan, linhmai24, thanhnhan2007. |
+| 15:53–20:47 | **Bộ điều phối chết gần 5 giờ** (container khởi động lại, tác vụ lên lịch 18:09 không tới vì tiến trình phiên cũng khởi động lại). Hạn 7:00 bị lỡ. |
+| 21:09, 00:09, 01:30, 02:09, 03:09 | Container khởi động lại liên tục, mỗi lần đều phải chạy lại. Tác vụ "Resume round 4 after limit" đổi từ 3 giờ/lần sang **mỗi giờ** (cron `9 * * * *`). |
+| 13/12 03:10 | Còn 101 planned, 58 đang chạy/vừa đẩy, 2693 collected. |
+
+### 18.2 Việc còn treo
+- Tác vụ tổng hợp lúc **05:00 UTC 13/12** (`trig_013EwiggjbW4KG8pShZAkyUa`). Các bước:
+  - tổng hợp kết quả vòng 4 vào `results_data/r4.*` (kiểm `--fams` với họ hai chữ cái: `aggregate_dirs.py` dùng `m.group(1).rstrip("0123456789") not in fams`, nên phải truyền danh sách hoặc sửa để nhận "AA,AB,…");
+  - viết `RESULTS_R4.md` và cập nhật findings;
+  - đọc 2601.09985 (FaTRQ);
+  - DỪNG vòng lặp 4 vòng, báo cáo người dùng.
+  - Các mốc 20:45 và 01:30 đã bị dời vì còn quá nhiều job.
+- Sau khi xong: tắt hoặc xoá tác vụ `trig_01XYoEFQCsgTAwDAQZUGHApA` (khi người dùng đồng ý).
+- 8 job dbp 100k (AA02/06/09/14 seed 0 và 1…) có thể chạm giới hạn 12 giờ. Nếu fail thì chạy lại ở 50k và ghi rõ.
+
+### 18.3 Trạng thái tài khoản (13/12)
+- Đang dùng: 12 tài khoản ở trên.
+- Đã trả, không nhận job mới (job đang chạy vẫn được thu): 47 tài khoản còn lại. Token nằm trong `$SP/secrets/accounts.tsv`; danh sách trả lại nằm ở `$SP/released_2026-12-12.tsv`.
+- `$SP/w1/orch/cpu_slot_caps.json` = 1 cho 11 tài khoản kẹt hoặc giới hạn (quandeptraivodich, nhatnammai, vuxxuv, nhannguyen24, nhtgiangc, dangnguyenngoc, internswe, nhtnguyn1234, anhho99, bundau123, tn7012). Các tài khoản này hiện đã nằm ngoài danh sách.
+- `kaggle_ops/kag.sh`: token không bắt đầu bằng `KGAT_` thì được dùng như khoá kiểu cũ (KAGGLE_USERNAME/KAGGLE_KEY).
+- Dataset nguồn nằm trên `nhatlong1103` (và các tài khoản trong DATASETS.md): không được xoá hay đặt về riêng tư.
+
+### 18.4 Số đo dùng để lập lịch
+- Thời gian thật / ước lượng (`ins_wave4.py`: `1.3*wall*f+5`, chặn [15, 540]) trên các job vòng 4 đã xong:
+  - trung vị 0.36, có trọng số 0.35;
+  - theo nhóm ước lượng: <100 phút → 0.28, 100–500 phút → 0.21–0.28, ≥500 phút → 0.37.
+  - Kết luận: hệ số `f` (dbp×6, msm/hpq×40…) quá bảo thủ khoảng 3×.
+- Job có ước lượng bị chặn ở 540 phút chạy thật 384–453 phút.
+- **Không** dùng hệ số hiệu chỉnh của job đã xong để đoán giờ xong của job *đang chạy*: cách đó cho kết quả "đã xong" sai. Dùng cận trên `t_push + min(est, 720)`.
+- Smoke dbp 50k của AA: AA11 6, AA03 8, AA04 14, AA05 27, AA10 31, AA16 83, AA07 81, AA15 132, AA13 135, AA12 140, AA01 153, AA17 153, AA18 155, AA08 160, AA20 176 phút; AA02/06/09/14 > 6 giờ.
+- Tỉ lệ thời gian dbp 300k / 50k (vòng 1–3, 97 hướng): thường 1–3×, tối đa 6,3× (V10). Job nặng (>50 phút smoke): 0,8–2,8×.
+- Tổng hợp tạm thời 13/12 04:04 UTC (1058 job vòng 4, gồm cả smoke 50k và full đã xong): `research_plan/results_data/r4_partial.{json,md}.gz`. Kết quả test và review cục bộ vòng 4: `research_plan/results_data/r4_local_smoke/`.

@@ -83,3 +83,5 @@ Chưa có. Ghi kết quả dương tính (cấu hình quantize giữ chính xác
 - σ∂ xếp hạng recall qua mọi họ mã (Y01, Spearman ≥ .989 trên 5 dataset); LOFO MAE < .02 trên 5 dataset (Y02). MSE sai thứ tự AVQ vs PQ 10/10 (Y03).
 - Shrinkage chọn trên val cứu log nhỏ (X01/X11): t2i 2 bit, 100 query .462 vs .199.
 - joint mã hoá nhanh hơn AVQ 50–100×, học .03 s vs 58–101 s (Z04).
+| 12/12/2026 | **(Tạm thời, seed 0) AA20: joint+ thắng AVQ-PQ chọn trên Q_val, cùng `bits_total`**, có ý nghĩa ở cả 6 ô: t2i 1/2 bit +.022/+.049, msm +.045/+.053, hpq +.077/+.045 (CI không chứa 0). Thắng OPQ +.05 đến +.22. | t2i/msm/hpq 1M, Q_test 2000, seed 0 | `research_plan/HANDOFF_RESEARCH.md` §10.1 |
+| 12/12/2026 | **(Tạm thời, seed 0) AA11 bóc tách:** bước cơ sở joint + water-filling đóng góp nhiều nhất (msm +.33, hpq +.12, t2i +.024 ở 1 bit), clip trên Q_val +.02–.03 ở cả 3 dataset; gain và hệ số chỉ thêm +.01–.02 (≈0 trên msm). | t2i/msm/hpq 1M, B=1 | §10.2 |

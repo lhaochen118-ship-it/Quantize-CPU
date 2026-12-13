@@ -54,3 +54,9 @@ _Nguồn: HMM-Develop nhánh `hmm-core-localization` (27/11–08/12/2026); mã `
 ## Q29. Đệm 0 ở cuối khi d không chia hết số không gian con (12/12/2026)
 - Lỗi: PQ/AVQ (`dirs_w.pq_baselines`, bản đầu của `dirs_aa`) đệm 0 vào cuối vector cho đủ bội số của số không gian con, nên có không gian con toàn 0: byte được tính nhưng không mang thông tin (B=1.5: msm/hpq phí 8/72 byte; B=3 ~11%). Baseline bị thiệt khi so "cùng byte". Lặp lại R3 S3.
 - Cách tránh: chia d thành nsub nhóm floor/ceil(d/nsub) chiều thật (không đệm); assert không có không gian con rỗng. Mọi so sánh cùng byte ở B lẻ phải kiểm tra điều này. W20 vòng 3 ở B=1.5/3 bị ảnh hưởng: không trích các điểm đó làm kết luận.
+
+## Lỗi script vặt khi đọc state/kết quả (12/12/2026)
+- `st["sessions"]` có phiên **không có** `slug`/`t_push`: phiên `planned` chưa đẩy, hoặc đã đưa về `planned`. Luôn dùng `s.get("slug")`, `s.get("t_push")` (KeyError 'slug' / 't_push' xảy ra 2 lần).
+- File `dir_<ID>_<data>_s<seed>.json` là **list** các dòng (dict), không phải dict: lọc theo khoá `contrast`/`verdict`, đừng gọi `.get` trên cả file.
+- `observed.jsonl`: khoá đầy đủ có dạng `directions --data dbp --dir V01 --seed 0 --nitems 300000`, tức `--nitems` đứng **sau** `--seed` ở vòng 3 và **trước** ở smoke. Regex phải chịu được cả hai thứ tự.
+- `aggregate_dirs.py --fams` so khớp bằng `in` trên chuỗi, nên `--fams AAABACADAE` lọc được họ hai chữ cái.

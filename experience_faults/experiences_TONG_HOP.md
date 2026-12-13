@@ -274,3 +274,9 @@ Trước mỗi wave, mỗi lần viết hoặc review code hướng mới, và m
 
 **G5. Ghi quy tắc nhưng không áp dụng ngược cho code có sẵn thì sẽ tái phạm.** Ví dụ Q26 (argparse) và Q27 (đoán schema, tái phạm ngay trong lần kiểm tra).
 - Nguyên tắc: khi ghi một quy tắc, grep ngay mọi chỗ đang vi phạm và sửa luôn.
+
+**G6. Đổi tham số của job mà không đổi siêu dữ liệu đi kèm (13/12).** dbp 50k → 100k giữ `est_min` 164 phút, thật ≈580 phút (CPU #22); bộ lọc `--fams AAABACADAE` bắt nhầm cả họ một chữ A–E, kéo 149 khoá vòng 1 vào r4.json (code, 13/12); ghi "2 phiên lỗi của vòng 1" mà không đọc `note` (thật ra là `d3smoke` vòng 3).
+- Nguyên tắc: khi đổi kích thước, bộ lọc hay cách gọi, kiểm lại mọi trường phụ thuộc (ước lượng thời gian, khoá, nhãn), và đọc trường gốc (`note`, `cmd`) trước khi ghi kết luận.
+
+**G7. Một lần liệt kê/đọc chưa chắc là toàn bộ (13/12).** `kaggle datasets files` trả 20 file mỗi trang; `make_jobs | head` gây BrokenPipe; lần audit đầu (13/12) bỏ sót script phân tích nằm ở scratchpad và 5 loại lỗi chưa ghi.
+- Nguyên tắc: lặp hết phân trang; ghi ra file rồi mới cắt; sau audit máy móc (G4), soát thêm theo nghĩa: số đo thời gian, kết cục của các rủi ro đã nêu, câu hỏi người dùng đã trả lời (ví dụ ước lượng GPU), file chỉ có ở scratchpad.

@@ -227,8 +227,19 @@ def run(plan_path, state_dir, wave, backend, accounts=CPU_ACCOUNTS, max_polls_pe
             for k in sorted(waiting):
                 deps[k] = backend.kernel_done(k); polls.append(now)
             dep_next = now + 60.0 * backend_scale(backend)
+        # 0b) result gates (round 5, research_plan/PIPELINE_R5.md §3): a session with "gate": <name> waits until
+        # <state_dir>/gates.json (written by the merge hook, e.g. sa_runs/gates_r5.py) says {"<name>": {"status": "pass"}};
+        # "fail" drops it (kept in the state with note gate_fail, never pushed: the gate's negative result is the outcome)
+        try: gates = json.load(open(os.path.join(state_dir, "gates.json")))
+        except (OSError, ValueError): gates = {}
+        gst = lambda s: (gates.get(s["gate"]) or {}).get("status", "pending") if s.get("gate") else "pass"
+        for s in S:
+            if s["status"] == "planned" and gst(s) == "fail":
+                s.update(status="dropped", note=(s.get("note") or "") + " gate_fail:" + s["gate"]); atomic_json(sp, st)
+                print(f"[orch] gate {s['gate']} FAIL -> drop sid {s['sid']}", flush=True)
         # 1) fill free slots: longest ready session first, highest-priority account with a free slot (pinned -> owner)
-        ready = [s for s in S if s["status"] == "planned" and all(deps.get(k) == "complete" for k in s.get("after", []))]
+        ready = [s for s in S if s["status"] == "planned" and gst(s) == "pass"
+                 and all(deps.get(k) == "complete" for k in s.get("after", []))]
         # per-account CPU caps (file {acc: n}, read every tick): some accounts run fewer than 5 CPU sessions at once
         # (Kaggle queues the rest, or refuses with "Maximum batch CPU session count of 1")
         cf = os.path.join(state_dir, "cpu_slot_caps.json")

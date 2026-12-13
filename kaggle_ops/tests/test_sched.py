@@ -173,6 +173,21 @@ def test_external_full_account_retried():
     assert not any(s.get("avoid") for s in st["sessions"]), "a full account must not be avoided for good"
 
 
+def test_result_gates():
+    """Round-5 gates: sessions with "gate" wait for gates.json; "pass" releases them, "fail" drops them (never pushed)."""
+    d = tempfile.mkdtemp(); acc = cpu_priority()[:1]
+    ses = [dict(sources="x", lanes=1, jobs=[{"cmd": f"m g{i} e", "ipar": 1, "est_min": 5}], est_min=5.0,
+                **({"gate": g} if g else {})) for i, g in enumerate([None, "G-A", "G-B", "G-A"])]
+    pp = os.path.join(d, "plan.json"); json.dump({"sessions": ses, "accounts_used": acc}, open(pp, "w"))
+    st = O.run(pp, d, "gt", O.FakeBackend(scale=0.002), accounts=acc, tick=0.001, prefix="qa", max_ticks=200)
+    by = {s["sid"]: s["status"] for s in st["sessions"]}
+    assert by[0] == "collected" and by[1] == by[2] == by[3] == "planned", by     # gates pending: nothing gated is pushed
+    json.dump({"G-A": {"status": "pass"}, "G-B": {"status": "fail"}}, open(os.path.join(d, "gates.json"), "w"))
+    st = O.run(pp, d, "gt", O.FakeBackend(scale=0.002), accounts=acc, tick=0.001, prefix="qa")
+    by = {s["sid"]: s["status"] for s in st["sessions"]}
+    assert by[1] == by[3] == "collected" and by[2] == "dropped" and "gate_fail:G-B" in st["sessions"][2]["note"], by
+
+
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as t: test_costs(t)
     cm = CostModel(None); jobs = synthetic_jobs()
@@ -184,6 +199,7 @@ if __name__ == "__main__":
     pm, pb = test_mixed_fill_first(cm, jobs)
     test_gpu_book_respected()
     test_external_full_account_retried()
+    test_result_gates()
     print(f"mixed plan: {pm['n_l4_sessions']} L4 + {pm['n_sessions'] - pm['n_l4_sessions']} CPU sessions, makespan "
           f"{pm['makespan_min']} min (CPU only {pb['makespan_min']} min)")
     print(f"SCHED TESTS PASSED | {len(jobs)} synthetic jobs: plan {p['n_sessions']} sessions {p['makespan_min']} min on "
